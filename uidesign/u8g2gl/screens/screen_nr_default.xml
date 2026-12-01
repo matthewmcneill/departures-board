@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/screens/screen_nr_default.xml
+  Description: National Rail, Default layout (Gadec's design), from
+               modules/displayManager/boards/nationalRailBoard/layouts/layoutDefault.json.
+               WO1 skeleton: the static parts only (the two rules, the clock and the
+               no-services label). The location and filters, weather, wifi, service list
+               and message pool are WO2 widgets; their places are marked below.
+-->
+<screen name="nr_default">
+    <view>
+        <!-- WO2: wd_location_filters  x=0   y=0  w=192 h=11, font natrail_small_9 -->
+        <!-- WO2: wd_weather           x=192 y=0  w=12  h=11 -->
+        <!-- WO2: wd_wifi_status       x=204 y=0  w=12  h=11 -->
+
+        <!-- sysClock: HH_MM, blinking, left-aligned. The JSON names no main font, so the
+             legacy widget falls back to its constructor default, UndergroundClock8. -->
+        <u8g2gl_clock name="clock" x="216" y="0" width="40" height="11"
+                      font="underground_clock_8" secondary_font="natrail_clock_small_7"
+                      format="hh_mm" blink="true" bind_time="clock_time" />
+
+        <!-- header_sep: the legacy JSON draws to x2=256, one pixel off the panel -->
+        <u8g2gl_line name="header_sep" x1="0" y1="11" x2="255" y2="11" />
+
+        <!-- WO2: wd_service_list "row0"     x=0 y=13 w=256 h=14, natrail_tall_12, 1 row,
+                  columns 24/L 40/L 120/L 16/C 55/R -->
+        <!-- WO2: wd_service_list "services" x=0 y=26 w=256 h=26, natrail_tall_12, rows 2.., paged
+                  (dwell 5000 ms, scroll 1000 ms), columns as row0 -->
+
+        <!-- noDataLabel: shown in place of the services when there are none -->
+        <u8g2gl_label name="no_data" x="10" y="26" width="236" height="15"
+                      font="natrail_tall_12" align="left" bind_text="no_data_text">
+            <bind_flag_if_eq subject="has_services" ref_value="true" flag="hidden" />
+        </u8g2gl_label>
+
+        <!-- footer_sep -->
+        <u8g2gl_line name="footer_sep" x1="0" y1="51" x2="255" y2="51" />
+
+        <!-- WO2: wd_message_pool "messages" x=0 y=53 w=256 h=12, natrail_small_9 -->
+    </view>
+</screen>

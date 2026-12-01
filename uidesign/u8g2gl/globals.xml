@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/globals.xml
+  Description: The subjects every board reads, and the board's fonts.
+               - Subjects are named for what they mean. String capacities follow the
+                 legacy widgets' buffers (labelWidget 128, locationAndFiltersWidget 128/512,
+                 scrollingMessagePoolWidget 512), less the terminator.
+               - Collections (the services, the train formation, the message pool) are not
+                 subjects ([D-8]): they are rows held by the WO2 widgets and filled from the
+                 sample sets' "rows".
+               - The 12 custom fonts are copies of the legacy BDF sources (Gadec's originals,
+                 modules/displayManager/fonts/source/, which stay the source of truth): <bdf>
+                 reads only files inside the project. fonts/README.md says how to refresh them.
+                 Each range is the font's whole glyph set, which is what the legacy build
+                 compiles (bdfconv -m 0-65535), so the font bytes match the firmware's.
+-->
+<globals>
+    <subjects>
+        <!-- Header: location and filters, clock -->
+        <string name="station_name" value="" max_len="127" />
+        <string name="station_filters" value="" max_len="511" />
+        <time name="clock_time" />
+
+        <!-- National Rail: the platform box (SWR) and the first service's calling points,
+             interleaved into the message pool -->
+        <string name="platform" value="" max_len="15" />
+        <string name="first_service_calling" value="" max_len="511" />
+
+        <!-- Services: whether there are any, and what the board says when there are not.
+             The board shows "Loading data..." before the first update and "No services
+             found." (NR), "No arrivals scheduled." (TfL) or "No scheduled services." (Bus)
+             after it. -->
+        <bool name="has_services" value="false" />
+        <string name="no_data_text" value="No services found." max_len="63" />
+
+        <!-- Status icons -->
+        <bool name="weather_available" value="false" />
+        <int name="weather_condition_id" value="800" />
+        <bool name="weather_is_night" value="false" />
+        <bool name="wifi_connected" value="true" />
+        <int name="wifi_rssi" value="-60" />
+
+        <!-- System boards: splash and loading / firmware download -->
+        <string name="splash_notice" value="" max_len="127" />
+        <string name="loading_heading" value="Departures Board" max_len="63" />
+        <string name="progress_text" value="" max_len="127" />
+        <int name="progress_percent" value="0" />
+        <string name="firmware_version" value="3.0" max_len="15" />
+        <string name="build_time" value="" max_len="31" />
+
+        <!-- System boards: the message board (errors, firmware update states) -->
+        <string name="message_header" value="" max_len="63" />
+        <string name="message_title" value="" max_len="127" />
+        <string name="message_line_1" value="" max_len="127" />
+        <string name="message_line_2" value="" max_len="127" />
+        <string name="message_line_3" value="" max_len="127" />
+        <string name="message_line_4" value="" max_len="127" />
+        <bool name="message_warning" value="false" />
+
+        <!-- System boards: setup help -->
+        <string name="help_title" value="" max_len="63" />
+        <string name="help_line_1" value="" max_len="127" />
+        <string name="help_line_2" value="" max_len="127" />
+        <string name="help_line_3" value="" max_len="127" />
+        <string name="help_line_4" value="" max_len="127" />
+        <string name="help_line_5" value="" max_len="127" />
+
+        <!-- System boards: WiFi setup wizard -->
+        <string name="wizard_ssid" value="Departures-Board" max_len="63" />
+        <string name="wizard_address" value="Connect to configure..." max_len="47" />
+
+        <!-- System boards: sleeping (the date line, which a clock cannot format) -->
+        <string name="sleep_date_text" value="" max_len="19" />
+    </subjects>
+
+    <fonts>
+        <!-- Text -->
+        <bdf name="natrail_small_9" src="fonts/NatRailSmall9.bdf" range="0x20-0x7E,0x80-0xB0" />
+        <bdf name="natrail_tall_12" src="fonts/NatRailTall12.bdf" range="0x20-0x7E,0x80" />
+        <bdf name="underground_10" src="fonts/Underground10.bdf" range="0x20-0x7E,0x80-0x81" />
+        <!-- Clocks and the SWR platform number -->
+        <bdf name="natrail_clock_small_7" src="fonts/NatRailClockSmall7.bdf" range="0x30-0x39" />
+        <bdf name="natrail_clock_large_9" src="fonts/NatRailClockLarge9.bdf" range="0x30-0x3A" />
+        <bdf name="underground_clock_8" src="fonts/UndergroundClock8.bdf" range="0x20,0x30-0x3A" />
+        <bdf name="swr_clock_huge_11" src="fonts/SWRClockHuge11.bdf" range="0x30-0x3A" />
+        <bdf name="swr_clock_mega_13" src="fonts/SWRClockMega13.bdf" range="0x30-0x3A,0x41" />
+        <!-- Icons -->
+        <bdf name="weather_icons_11" src="fonts/WeatherIcons11.bdf" range="0x3F,0x41-0x49" />
+        <bdf name="weather_icons_16" src="fonts/WeatherIcons16.bdf" range="0x3F,0x41-0x49" />
+        <bdf name="wifi_icons_11" src="fonts/WifiIcons11.bdf" range="0x30-0x34,0x58" />
+        <bdf name="formation_icons_7" src="fonts/FormationIcons7.bdf" range="0xE001-0xE003" />
+        <!-- The coach numbers in the train formation (trainFormationWidget) -->
+        <builtin name="u8g2_font_5x7_tr" />
+    </fonts>
+</globals>

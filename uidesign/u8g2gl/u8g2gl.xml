@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/u8g2gl.xml
+  Description: The departures board rebuilt as a U8G2GL project (DB-1). One target: the
+               NHD 256x64 SSD1322 panel the firmware constructs in displayManager.hpp.
+               The layouts it replicates are Gadec's original design.
+-->
+<u8g2gl schema="0.7" name="departures-board" version="0.1.0">
+    <targets>
+        <target name="ssd1322" setup="U8G2_SSD1322_NHD_256X64_F_4W_HW_SPI" rotation="R0" />
+    </targets>
+    <output dir="generated" />
+</u8g2gl>
