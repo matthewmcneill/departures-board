@@ -1,0 +1,30 @@
+{
+  "u8g2gl_samples": 1,
+  "values": {
+    "station_name": "Manchester Piccadilly",
+    "station_filters": "via Crewe",
+    "clock_time": 1775245020,
+    "platform": "9",
+    "first_service_calling": "",
+    "has_services": false,
+    "no_data_text": "No services found.",
+    "weather_available": true,
+    "weather_condition_id": 800,
+    "weather_is_night": false
+  },
+  "rows": {
+    "screens/screen_nr_default.xml": {
+      "row0": [],
+      "services": [],
+      "messages": [
+        {
+          "text": "A reduced train service will be running to and from London Waterloo from Good Friday 3 April to Easter Monday 6 April inclusive"
+        },
+        {
+          "text": "Trains between Norwood Junction / Crystal Palace and New Cross Gate may be delayed by up to 20 minutes, cancelled or diverted. "
+        }
+      ],
+      "formation": []
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "u8g2gl_samples": 1,
+  "values": {
+    "station_name": "Manchester Piccadilly",
+    "station_filters": "via Crewe",
+    "clock_time": 1775245020,
+    "platform": "9",
+    "first_service_calling": "Calling at Stockport (20:00), Macclesfield (20:15), Stoke-on-Trent (20:30), Stafford (20:45), Wolverhampton (21:05), Birmingham",
+    "has_services": true,
+    "no_data_text": "No services found.",
+    "weather_available": true,
+    "weather_condition_id": 800,
+    "weather_is_night": false
+  },
+  "rows": {
+    "screens/screen_nr_default.xml": {
+      "row0": [
+        {
+          "cells": [
+            "1st",
+            "19:55",
+            "London Paddington",
+            "9",
+            "On time"
+          ]
+        }
+      ],
+      "services": [
+        {
+          "cells": [
+            "2nd",
+            "19:38",
+            "London Victoria",
+            "12",
+            "19:41"
+          ]
+        },
+        {
+          "cells": [
+            "3rd",
+            "",
+            "Clapham Junction",
+            "",
+            ""
+          ]
+        },
+        {
+          "cells": [
+            "4th",
+            "19:39",
+            "Epsom Downs",
+            "15",
+            "On time"
+          ]
+        },
+        {
+          "cells": [
+            "5th",
+            "19:39",
+            "London Waterloo",
+            "7",
+            "On time"
+          ]
+        },
+        {
+          "cells": [
+            "6th",
+            "19:39",
+            "London Waterloo",
+            "10",
+            "On time"
+          ]
+        },
+        {
+          "cells": [
+            "7th",
+            "19:40",
+            "Teddington",
+            "5",
+            "On time"
+          ]
+        },
+        {
+          "cells": [
+            "8th",
+            "19:41",
+            "London Victoria",
+            "12",
+            "19:43"
+          ]
+        },
+        {
+          "cells": [
+            "9th",
+            "19:42",
+            "Portsmouth Harbour",
+            "13",
+            "On time"
+          ]
+        },
+        {
+          "cells": [
+            "10th",
+            "19:42",
+            "Guildford",
+            "11",
+            "On time"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "text": "A reduced train service will be running to and from London Waterloo from Good Friday 3 April to Easter Monday 6 April inclusive"
+        },
+        {
+          "text": "Trains between Norwood Junction / Crystal Palace and New Cross Gate may be delayed by up to 20 minutes, cancelled or diverted. "
+        }
+      ],
+      "formation": [
+        {
+          "number": 1,
+          "class_type": "standard",
+          "wheelchair": true,
+          "bike": false,
+          "loading_pct": 30
+        },
+        {
+          "number": 2,
+          "class_type": "standard",
+          "wheelchair": false,
+          "bike": true,
+          "loading_pct": 50
+        },
+        {
+          "number": 3,
+          "class_type": "first",
+          "wheelchair": true,
+          "bike": true,
+          "loading_pct": 80
+        },
+        {
+          "number": 4,
+          "class_type": "standard",
+          "wheelchair": false,
+          "bike": false,
+          "loading_pct": 100
+        },
+        {
+          "number": 5,
+          "class_type": "standard",
+          "wheelchair": false,
+          "bike": false,
+          "loading_pct": 40
+        },
+        {
+          "number": 6,
+          "class_type": "standard",
+          "wheelchair": true,
+          "bike": false,
+          "loading_pct": 20
+        },
+        {
+          "number": 7,
+          "class_type": "standard",
+          "wheelchair": false,
+          "bike": false,
+          "loading_pct": 10
+        },
+        {
+          "number": 8,
+          "class_type": "standard",
+          "wheelchair": false,
+          "bike": true,
+          "loading_pct": 60
+        },
+        {
+          "number": 9,
+          "class_type": "standard",
+          "wheelchair": false,
+          "bike": false,
+          "loading_pct": 90
+        },
+        {
+          "number": 10,
+          "class_type": "standard",
+          "wheelchair": false,
+          "bike": false,
+          "loading_pct": 70
+        },
+        {
+          "number": 11,
+          "class_type": "first",
+          "wheelchair": true,
+          "bike": false,
+          "loading_pct": 5
+        },
+        {
+          "number": 12,
+          "class_type": "standard",
+          "wheelchair": false,
+          "bike": false,
+          "loading_pct": 55
+        }
+      ]
+    }
+  }
+}

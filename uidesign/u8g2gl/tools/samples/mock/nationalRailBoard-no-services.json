@@ -1,0 +1,18 @@
+{
+  "header": {
+    "title": "Manchester Piccadilly",
+    "callingPoint": "via Crewe",
+    "platform": "9",
+    "firstServiceCalling": "",
+    "firstServiceFormation": []
+  },
+  "services": [],
+  "messages": [
+    "A reduced train service will be running to and from London Waterloo from Good Friday 3 April to Easter Monday 6 April inclusive. Also, no trains will call at Queenstown Road (Battersea). More details and the full impact to your journey can be found in <a href=\"https://www.nationalrail.co.uk/engineering-works/queenstown-road-battersea-20260403/\">Status and Disruptions.</a>",
+    "Trains between Norwood Junction / Crystal Palace and New Cross Gate may be delayed by up to 20 minutes, cancelled or diverted. Latest information can be found in <a href=\"https://www.nationalrail.co.uk/service-disruptions/penge-west-20260404/\">Status and Disruptions</a>."
+  ],
+  "weather": {
+    "id": 800,
+    "isNight": false
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "u8g2gl_samples": 1,
+  "values": {
+    "station_name": "Manchester Piccadilly",
+    "station_filters": "via Main Line",
+    "clock_time": 1775244900,
+    "platform": "",
+    "first_service_calling": "",
+    "has_services": true,
+    "no_data_text": "No services found.",
+    "weather_available": true,
+    "weather_condition_id": 800,
+    "weather_is_night": false
+  },
+  "rows": {
+    "screens/screen_nr_default.xml": {
+      "row0": [
+        {
+          "cells": [
+            "1st",
+            "",
+            "Manchester Piccadilly",
+            "3",
+            ""
+          ]
+        }
+      ],
+      "services": [
+        {
+          "cells": [
+            "2nd",
+            "19:36",
+            "Wilmslow",
+            "9",
+            "On time"
+          ]
+        },
+        {
+          "cells": [
+            "3rd",
+            "19:37",
+            "Alderley Edge",
+            "7",
+            "On time"
+          ]
+        },
+        {
+          "cells": [
+            "4th",
+            "19:37",
+            "Liverpool Lime Street",
+            "14",
+            "19:39"
+          ]
+        },
+        {
+          "cells": [
+            "5th",
+            "",
+            "Manchester Piccadilly",
+            "8",
+            ""
+          ]
+        },
+        {
+          "cells": [
+            "6th",
+            "19:43",
+            "Sleaford",
+            "13",
+            "On time"
+          ]
+        },
+        {
+          "cells": [
+            "7th",
+            "19:45",
+            "Holyhead",
+            "14",
+            "On time"
+          ]
+        },
+        {
+          "cells": [
+            "8th",
+            "19:46",
+            "Stoke-on-Trent",
+            "",
+            "Cancelled"
+          ]
+        },
+        {
+          "cells": [
+            "9th",
+            "",
+            "Manchester Piccadilly",
+            "2",
+            ""
+          ]
+        },
+        {
+          "cells": [
+            "10th",
+            "",
+            "Manchester Piccadilly",
+            "",
+            ""
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "text": "Major engineering work is taking place between London Euston and Milton Keynes Central from Good Friday 3 April to Wednesday 8 "
+        },
+        {
+          "text": "Major engineering work is taking place between Preston and Glasgow Central / Edinburgh from Saturday 4 April to Easter Monday 6"
+        }
+      ],
+      "formation": []
+    }
+  }
+}
