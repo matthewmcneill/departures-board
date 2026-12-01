@@ -1,0 +1,101 @@
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+  https://github.com/gadec-uk/departures-board
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+-->
+
+# The parity harness
+
+`parity.mjs` compares one U8G2GL screen with the legacy layout it replicates, for one
+sample set at one time:
+
+1. **Legacy:** layoutsim's Wasm engine (`tools/layoutsim/web/dist/layout_engine.js`,
+   built first if missing), driven as `tools/layoutsim/test_wasm.js` drives it:
+   `initEngine()`, `applyMockData(mock)`, `applyLayout(layout)`, then `renderFrame(ms)`
+   on a fixed step from 0 to *t* (`--step`, default 16.67 ms, the cadence of layoutsim's
+   page), because the legacy widgets advance only when they are called. The host clock is
+   pinned to the set's `clock_time` + *ms*, in UTC.
+2. **U8G2GL:** the **test-run harness** the designer's Run uses (`wasm/harness.cpp` in
+   U8G2GL): the project's generated firmware code, unmodified, with its compiled `<bdf>`
+   fonts and its widgets' C++, linked at -O3 and run headless in Node, with the sample set
+   applied through the generated setters and collection facades, as an application
+   applies data. It is used rather than the editor Wasm because it is the device's half,
+   it compiles C++ widgets and the project's fonts in (the editor Wasm has fonts injected
+   by the browser page), and it renders frames at chosen times. The CLI has no command for
+   it, so the script imports the built CLI's own modules (`cli/dist/node/design/...`).
+   It is given the same frame times as the legacy side.
+3. Writes `tmp/parity/<screen>__<set>__t<ms>-legacy.png`, `-u8g2gl.png` and `-diff.png`
+   (diff: grey both lit, red legacy only, green U8G2GL only) and prints the number of
+   differing pixels.
+
+## Running it
+
+From the repository root, with Emscripten **5.0.3** on PATH (the version the U8G2GL CLI
+requires; layoutsim's own `tools/layoutsim/emsdk` is that version):
+
+```bash
+source tools/layoutsim/emsdk/emsdk_env.sh
+export U8G2GL_ROOT=/path/to/U8G2GL      # a U8G2GL tree whose cli/ is built (npm ci && npm run build)
+export U8G2_SRC=/path/to/u8g2           # only if $U8G2GL_ROOT/extern/u8g2 is not checked out
+node uidesign/u8g2gl/tools/parity/parity.mjs --screen nr_default --set nationalRailBoard --t 0
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--screen` | `nr_default` | A screen from the table below |
+| `--set` | the screen's | A sample set from the table below |
+| `--t` | `0` | The time of the compared frame, in ms |
+| `--step` | `16.67` | The frame step from 0 to *t*, in ms |
+| `--scale` | `1` | PNG pixels per panel pixel |
+| `--u8g2gl` | `$U8G2GL_ROOT`, else `../U8G2GL-db1cli` | The U8G2GL tree |
+| `--u8g2` | `$U8G2_SRC` | U8G2 sources at U8G2GL's pinned commit, when its submodule is empty; copied with the runtime sources into `tmp/parity/framework/` |
+
+**Prerequisites of the legacy side.** Building layoutsim needs the firmware's PlatformIO
+library copies of U8g2 2.36.18 and ArduinoJson 7.4.3 in `.pio/libdeps/esp32dev/`
+(`pio pkg install -e esp32dev` fetches them) and `modules/displayManager/fonts/fonts.cpp`,
+which the script generates with `scripts/build_fonts.py` when it is missing.
+
+**Build output** goes to `tmp/parity/` (git-ignored): the U8G2GL build cache in `cache/`,
+the staged framework in `framework/`, and the PNGs.
+
+## Screens
+
+| Screen | U8G2GL file | Legacy layout | Default set |
+|---|---|---|---|
+| `nr_default` | `screens/screen_nr_default.xml` | `modules/displayManager/boards/nationalRailBoard/layouts/layoutDefault.json` | `nationalRailBoard` |
+| `nr_gadec` | `screens/screen_nr_gadec.xml` | `modules/displayManager/boards/nationalRailBoard/layouts/layoutGadec.json` | `nationalRailBoard` |
+| `nr_replica` | `screens/screen_nr_replica.xml` | `modules/displayManager/boards/nationalRailBoard/layouts/layoutReplica.json` | `nationalRailBoard` |
+| `nr_swr` | `screens/screen_nr_swr.xml` | `modules/displayManager/boards/nationalRailBoard/layouts/layoutSWR.json` | `nationalRailBoard` |
+| `tfl_default` | `screens/screen_tfl_default.xml` | `modules/displayManager/boards/tflBoard/layouts/layoutDefault.json` | `tflBoard` |
+| `bus_default` | `screens/screen_bus_default.xml` | `modules/displayManager/boards/busBoard/layouts/layoutDefault.json` | `busBoard` |
+| `diagnostic` | `screens/screen_diagnostic.xml` | `modules/displayManager/boards/systemBoard/layouts/layoutDiagnostic.json` | none |
+
+Only `nr_default` exists in WO1. The other system screens (Splash, Loading, Message,
+Sleeping, Wizard, Help, Firmware update) have **no layout JSON**: their boards draw in C++,
+so layoutsim cannot render them, and WO5 compares them against firmware screenshots.
+
+## Sample sets and their mock files
+
+| Set (`samples/<set>.json`) | Mock file layoutsim renders |
+|---|---|
+| `nationalRailBoard` | `tools/layoutsim/mock_data/nationalRailBoard.json` |
+| `man` | `tools/layoutsim/mock_data/man.json` |
+| `tflBoard` | `tools/layoutsim/mock_data/tflBoard.json` |
+| `busBoard` | `tools/layoutsim/mock_data/busBoard.json` |
+| `nationalRailBoard-no-services` | `uidesign/u8g2gl/tools/samples/mock/nationalRailBoard-no-services.json` |
+| `nationalRailBoard-disruption` | `uidesign/u8g2gl/tools/samples/mock/nationalRailBoard-disruption.json` |
+
+The sets are made by `../samples/convert-mock.mjs`. Rows a set holds for an element the
+screen does not have yet are left out of the run and counted in the output.
+
+## What the reference cannot show
+
+layoutsim renders a layout's widgets with mock data; it does not run the board code. So
+it never shows what a board decides: the no-services label (the NR, TfL and Bus boards
+show it when there are no services, layoutsim keeps it hidden), the row-0 via toggle, the
+platform the NR board writes, or the fallback system screens. It also draws a layout's
+primitives **before** its widgets, where the generated firmware layout draws them after,
+and it draws a `text` primitive at its x and y without the alignment the firmware applies.
+A difference that comes from one of these is listed as the reference's, not U8G2GL's.
