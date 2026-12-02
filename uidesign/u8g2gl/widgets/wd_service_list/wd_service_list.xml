@@ -20,6 +20,7 @@
         <prop name="max_cols" type="int" default="5" help="Cells per row: ordinal, time, destination, platform, expected. Sizes the storage." />
         <prop name="max_cell_chars" type="int" default="40" help="Usable characters per cell; a longer cell is stored truncated, and drawn with '...' when it is wider than its column." />
         <prop name="row_pitch" type="int" default="13" help="Row height in pixels. Rows per page is the height divided by this. The legacy widget fixes it at 13 for every font." />
+        <prop name="box_height" type="int" default="0" help="The legacy layout's box height, when its box runs off the panel (U8G2GL refuses such geometry, so `height` is cut at the panel): paging and clipping use this. 0 uses `height`." />
         <prop name="scroll_dwell_ms" type="int" default="5000" help="How long each page is held before the next row scrolls in, in ms." />
         <prop name="scroll_duration_ms" type="int" default="1000" help="How long one row's scroll, and the sweep back to the first page, take, in ms." />
         <element name="column" access="add_column" help="One column, left to right. A width of 0 hides the column's cells.">

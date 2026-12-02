@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/widgets/wd_text/wd_text.xml
+  Description: Text drawn as the firmware draws it: drawText() at the top of the box (a
+               layout's `text` primitive, the system boards' lines), or centred in the box's
+               height (labelWidget). The inherited `align` places it across the box, and
+               `bind_text` binds it.
+-->
+<widget name="wd_text" extends="u8g2gl_obj">
+    <api label="Board text" category="Text" description="One line of text placed as the board draws it: top-aligned, or centred in the box's height." icon="type">
+        <prop name="font" type="font" required="true" help="The text's font." />
+        <prop name="text" type="string" default="" help="The text. A bound text wins over it." />
+        <prop name="valign" type="enum" values="top,center" default="top" emit="WD_TEXT_{VALUE^^}" help="top: drawText() at the box's top (layout text primitives). center: centred in the height by the font's ascent - descent (labelWidget)." />
+        <prop name="truncate" type="bool" default="false" help="Cut a text wider than the box and end it with '...'." />
+    </api>
+</widget>

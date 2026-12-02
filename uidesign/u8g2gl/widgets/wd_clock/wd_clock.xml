@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/widgets/wd_clock/wd_clock.xml
+  Description: The board clock (legacy clockWidget, Gadec's design), drawn as the firmware
+               draws it. The inherited `align` prop places it: left, center or right.
+-->
+<widget name="wd_clock" extends="u8g2gl_obj">
+    <api label="Board clock" category="Text" description="HH:MM or HH:MM:SS in fixed digit columns, the colon blinking, seconds in a secondary font." icon="clock">
+        <prop name="font" type="font" required="true" help="Font for the hours and minutes (the legacy default is UndergroundClock8)." />
+        <prop name="secondary_font" type="font" help="Font for the seconds and their colon; unset, the main font." />
+        <prop name="format" type="enum" values="hh_mm,hh_mm_ss" default="hh_mm" emit="WD_CLOCK_{VALUE^^}" help="Hours and minutes, or with seconds." />
+        <prop name="blink" type="bool" default="true" help="Blink the hours-minutes colon, toggling every 500 ms." />
+        <prop name="box_height" type="int" default="0" help="The legacy layout's box height, when its box runs off the panel (U8G2GL refuses such geometry, so `height` is cut at the panel): the vertical centring and the cleared box use this. 0 uses `height`." />
+        <prop name="time" type="int" default="0" help="Epoch seconds, local time. Usually bound to a time subject." />
+        <bind name="bind_time" type="time" setter="bind_time" />
+    </api>
+</widget>
