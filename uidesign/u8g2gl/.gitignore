@@ -1,0 +1,2 @@
+# The design server's session lock (holds its token); never committed.
+.u8g2gl-design.lock
