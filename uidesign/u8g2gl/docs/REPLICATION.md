@@ -220,7 +220,7 @@ decides.**
 | 30 | TfL writes "1 mins" | `tflDataSource.cpp:255-256` | read "1 min" | fix |
 | 31 | TfL/Bus lists pitched at 13 | `serviceListWidget.cpp:179` | (as 2) | keep |
 | 32 | The message title buffer is 32 bytes: the update title prints "A new version of the Departures" | `messageBoard.hpp:39` | show the sentence | fix |
-| 33 | The message board's fourth line is below the panel; the update's "DO NOT REMOVE THE POWER" warning is on line 3 but the auth error's last line is lost | `messageBoard.cpp` `render()` | show four lines | fix |
+| 33 | The message board's fourth line is drawn at y 68, below the panel. The firmware update's SUCCESS state puts "The board will restart in N seconds..." there, so it never shows. (WO5-REPORT.md says the warning and the auth error use it; they fill only three lines) | `messageBoard.cpp` `render()`, `firmwareUpdateBoard.cpp` `render()` | show four lines | fix |
 | 34 | The third line reaches row 63 only through the `y + h - 1` clip | `drawingPrimitives.cpp:139` | — | doesn't matter |
 | 35 | The "checkerboard" progress bar is solid (the draw colour stays 1) | `progressBarWidget.cpp:191-192` | a dotted bar | keep (solid reads better) |
 | 36 | The build line shows `__DATE__ __TIME__`, never the build serial (`#ifdef BUILD_TIME` tests a variable) | `displayManager.cpp:318` | show the serial | fix |
