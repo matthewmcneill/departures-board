@@ -40,8 +40,20 @@
  * Usage (from the repository root, with Emscripten 5.0.3's em++ on PATH):
  *   node uidesign/u8g2gl/tools/parity/parity.mjs [--screen nr_default] [--set <name>]
  *        [--t <ms>[,<ms>...]] [--step <ms>] [--scale <n>] [--u8g2gl <dir>] [--u8g2 <dir>]
- *   A probe, for a widget no committed screen places yet:
+ *   An ad hoc comparison against another project, layout or mock:
  *        --project <dir> --screen <name> --layout <legacy layout JSON> [--mock <mock JSON>]
+ *   The committed probes (probes/<name>.json), one or all:
+ *        --probe <name> | --probes
+ *
+ *              Screens with no layout JSON (the system boards) are compared with the firmware
+ *              reference (firmware-ref/): the legacy boards' own drawing code, compiled with
+ *              stubs, driven with the set's state from tools/samples/system/states.json.
+ *
+ *              An expected entry may name a probe ("probe"): a committed harness case that
+ *              shows the entry's region is otherwise identical. The entry accounts for pixels
+ *              only while that probe is at parity (its result is cached, keyed by every input,
+ *              and re-run when stale); otherwise the entry is refused and its pixels count as
+ *              unexplained.
  *
  * Exported Functions:
  * - SCREENS, SET_MOCKS: The screen and sample-set tables (README.md mirrors them)
@@ -49,7 +61,8 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -63,6 +76,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_PROJECT = resolve(HERE, '..', '..');
 const REPO = resolve(DEFAULT_PROJECT, '..', '..');
 const EXPECTED_DIR = join(HERE, 'expected');
+const PROBES_DIR = join(HERE, 'probes');
+const STATES_FILE = join(DEFAULT_PROJECT, 'tools', 'samples', 'system', 'states.json');
 // The project compared: this one, or a probe copy (--project).
 let PROJECT = DEFAULT_PROJECT;
 const OUT_DIR = join(REPO, 'tmp', 'parity');
@@ -82,6 +97,14 @@ export const SCREENS = {
   tfl_default: { file: 'screens/screen_tfl_default.xml', layout: 'modules/displayManager/boards/tflBoard/layouts/layoutDefault.json', set: 'tflBoard' },
   bus_default: { file: 'screens/screen_bus_default.xml', layout: 'modules/displayManager/boards/busBoard/layouts/layoutDefault.json', set: 'busBoard' },
   diagnostic: { file: 'screens/screen_diagnostic.xml', layout: 'modules/displayManager/boards/systemBoard/layouts/layoutDiagnostic.json', set: null },
+  // No layout JSON: compared with the firmware reference (firmware-ref/).
+  splash: { file: 'screens/screen_splash.xml', ref: 'firmware', set: 'splash' },
+  loading: { file: 'screens/screen_loading.xml', ref: 'firmware', set: 'loading' },
+  message: { file: 'screens/screen_message.xml', ref: 'firmware', set: 'message-comms-error' },
+  sleeping: { file: 'screens/screen_sleeping.xml', ref: 'firmware', set: 'sleeping' },
+  wizard: { file: 'screens/screen_wizard.xml', ref: 'firmware', set: 'wizard' },
+  help: { file: 'screens/screen_help.xml', ref: 'firmware', set: 'help' },
+  firmware_update: { file: 'screens/screen_firmware_update.xml', ref: 'firmware', set: 'firmware-update-warning' },
 };
 
 /** Each sample set's mock file, which layoutsim renders. */
@@ -101,33 +124,58 @@ export const SET_MOCKS = {
 const FALLBACK_CLOCK = Date.UTC(2026, 3, 3, 12) / 1000;
 
 // --- Arguments ---
+
+/** Parses a times list: "500", "0-59000/1000" (from-to/step), comma-separated. */
+export function parseTimes(text) {
+  const out = new Set();
+  for (const part of String(text).split(',')) {
+    const m = /^(\d+)-(\d+)\/(\d+)$/.exec(part.trim());
+    if (m) {
+      for (let t = Number(m[1]); t <= Number(m[2]); t += Number(m[3])) out.add(t);
+    } else if (part.trim() !== '') {
+      out.add(Number(part));
+    }
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
 function parseArgs(argv) {
   const opts = { screen: 'nr_default', t: '0', step: 1000 / 60, scale: 1 };
   for (let i = 0; i < argv.length; i++) {
     const key = argv[i].replace(/^--/, '');
-    if (!['screen', 'set', 't', 'step', 'scale', 'u8g2gl', 'u8g2', 'project', 'layout', 'mock'].includes(key)) {
+    if (key === 'probes') {
+      opts.probes = true;
+      continue;
+    }
+    if (!['screen', 'set', 't', 'step', 'scale', 'u8g2gl', 'u8g2', 'project', 'layout', 'mock', 'probe'].includes(key)) {
       throw new Error(`unknown option ${argv[i]}`);
     }
     opts[key] = argv[++i];
   }
-  opts.times = String(opts.t).split(',').map(Number).sort((a, b) => a - b);
+  opts.times = parseTimes(opts.t);
   opts.step = Number(opts.step);
   opts.scale = Number(opts.scale);
-  if (opts.project !== undefined) PROJECT = resolve(opts.project);
-  if (opts.layout !== undefined) {
-    // A probe: the screen is the project's, the layout and mock are given.
-    opts.layout = resolve(opts.layout);
-    opts.mockFile = opts.mock === undefined ? null : resolve(opts.mock);
-    if (opts.set === undefined) opts.set = null;
-  } else {
-    if (!(opts.screen in SCREENS)) throw new Error(`unknown screen '${opts.screen}'; one of ${Object.keys(SCREENS).join(', ')}`);
-    opts.layout = join(REPO, SCREENS[opts.screen].layout);
-    if (opts.set === undefined) opts.set = SCREENS[opts.screen].set;
-    if (opts.set !== null && !(opts.set in SET_MOCKS)) throw new Error(`unknown set '${opts.set}'; one of ${Object.keys(SET_MOCKS).join(', ')}`);
-    opts.mockFile = opts.mock !== undefined ? resolve(opts.mock) : opts.set === null ? null : join(REPO, SET_MOCKS[opts.set]);
-  }
   if (!opts.times.every((t) => t >= 0) || !(opts.step > 0) || !(opts.scale >= 1)) throw new Error('--t must be >= 0, --step > 0 and --scale >= 1');
   return opts;
+}
+
+/**
+ * @brief A comparison's specification from the command line (not a probe).
+ */
+function specFromArgs(opts) {
+  const project = opts.project !== undefined ? resolve(opts.project) : DEFAULT_PROJECT;
+  if (opts.layout !== undefined) {
+    return { project, screen: opts.screen, set: opts.set ?? null, ref: 'layoutsim', layout: resolve(opts.layout), mock: opts.mock === undefined ? null : resolve(opts.mock), times: opts.times };
+  }
+  if (!(opts.screen in SCREENS)) throw new Error(`unknown screen '${opts.screen}'; one of ${Object.keys(SCREENS).join(', ')}`);
+  const screen = SCREENS[opts.screen];
+  const set = opts.set === undefined ? screen.set : opts.set;
+  if (screen.ref === 'firmware') {
+    return { project, screen: opts.screen, set, ref: 'firmware', times: opts.times };
+  }
+  if (set !== null && !(set in SET_MOCKS)) throw new Error(`unknown set '${set}'; one of ${Object.keys(SET_MOCKS).join(', ')}`);
+  const mock = opts.mock !== undefined ? resolve(opts.mock) : set === null ? null : join(REPO, SET_MOCKS[set]);
+  return { project, screen: opts.screen, set, ref: 'layoutsim', layout: join(REPO, screen.layout), mock, times: opts.times };
 }
 
 // The frame times from 0 to the last compared time on the step, in whole milliseconds,
@@ -206,6 +254,44 @@ async function renderLegacy(layoutFile, mockFile, clockSeconds, times, compared)
   } finally {
     Date.now = realNow;
   }
+}
+
+// =====================================================================================
+// The firmware reference: the legacy system boards' own code (firmware-ref/)
+// =====================================================================================
+
+/** The state a system-screen set gives its board (tools/samples/system-sets.mjs). */
+function firmwareState(set) {
+  const states = JSON.parse(readFileSync(STATES_FILE, 'utf8'));
+  if (!(set in states)) throw new Error(`no firmware state for set '${set}' in ${STATES_FILE}`);
+  return states[set];
+}
+
+/**
+ * @brief The firmware reference's frames at the compared times.
+ * @param state { epoch, input }: the board and its setters' arguments
+ * @return Map of time -> 1 byte per pixel, row-major, 1 lit.
+ */
+async function renderFirmwareRef(state, times, compared) {
+  const { buildFirmwareRef } = await import(pathToFileURL(join(HERE, 'firmware-ref', 'build.mjs')).href);
+  const loader = buildFirmwareRef({ log: () => {} });
+  const require = createRequire(import.meta.url);
+  delete require.cache[loader];
+  const engine = await require(loader)({ print: () => {}, printErr: () => {} });
+  engine._refInit();
+  const ok = engine.ccall('refCall', 'number', ['string'], [JSON.stringify({ ...state.input, epoch: state.epoch })]);
+  if (!ok) throw new Error(`firmware reference refused the state: ${engine.ccall('refLastError', 'string', [], [])}`);
+  const wanted = new Set(compared.map(Math.round));
+  const frames = new Map();
+  for (const ms of times) {
+    const ptr = engine._refRenderFrame(ms);
+    if (!wanted.has(ms)) continue;
+    const rgba = engine.HEAPU8.subarray(ptr, ptr + WIDTH * HEIGHT * 4);
+    const bits = new Uint8Array(WIDTH * HEIGHT);
+    for (let i = 0; i < bits.length; i++) bits[i] = rgba[i * 4] > 0 ? 1 : 0;
+    frames.set(ms, bits);
+  }
+  return frames;
 }
 
 // =====================================================================================
@@ -324,7 +410,7 @@ function testRunSets(stage) {
  * @brief The U8G2GL frames at the compared times.
  * @return Map of time -> 1 byte per pixel, row-major, 1 lit; and what of the sets was left out.
  */
-async function renderU8g2gl(opts, screenName, times, compared) {
+async function renderU8g2gl(opts, screenName, times, compared, set) {
   const u8g2gl = locateU8g2gl(opts.u8g2gl);
   const framework = frameworkRoot(u8g2gl, opts.u8g2);
   const { buildTestRunHarness } = await cliModule(u8g2gl, 'design/test-run/test-run-build.js');
@@ -360,7 +446,7 @@ async function renderU8g2gl(opts, screenName, times, compared) {
   if (!harness.screens.includes(screenName)) {
     throw new Error(`the project has no screen '${screenName}' (it has ${harness.screens.join(', ')})`);
   }
-  const run = await harness.run(screenName, times, opts.set ?? undefined);
+  const run = await harness.run(screenName, times, set ?? undefined);
 
   // --- Step 4: U8G2's vertical_top_lsb buffer to one byte per pixel ---
   const frames = new Map();
@@ -444,23 +530,25 @@ function diffRgb(legacy, ours, unexplained) {
 }
 
 // =====================================================================================
-// Main
+// Expected differences, probes and comparisons
 // =====================================================================================
 
 /**
  * @brief The screen's expected differences that apply to a set and time.
- * Each entry: { id, what, firmware, sets: "*" | [names], times: "*" | [from, to] (ms, inclusive),
- * region: [x, y, w, h], kind: "legacy-only" | "u8g2gl-only" | "either" }.
+ * Each entry: { id, cause, what, firmware, probe?, sets: "*" | [names], times: "*" | [from, to]
+ * (ms, inclusive), region: [x, y, w, h], kind: "legacy-only" | "u8g2gl-only" | "either" }.
  */
-function expectedFor(screen, set, ms) {
-  const file = join(EXPECTED_DIR, `${screen}.json`);
-  if (!existsSync(file)) return [];
-  const entries = JSON.parse(readFileSync(file, 'utf8')).entries ?? [];
+function expectedFor(entries, set, ms) {
   return entries.filter(
     (e) =>
       (e.sets === '*' || e.sets.includes(set ?? 'none')) &&
       (e.times === '*' || (ms >= e.times[0] && ms <= e.times[1])),
   );
+}
+
+function screenEntries(screen) {
+  const file = join(EXPECTED_DIR, `${screen}.json`);
+  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')).entries ?? []) : [];
 }
 
 // Splits a frame's differing pixels into those an expected entry accounts for and the rest.
@@ -488,50 +576,249 @@ function judge(legacy, ours, entries) {
   return { counts, unexplained };
 }
 
+/**
+ * @brief Runs one comparison: the reference's frames and U8G2GL's at the spec's times.
+ * @param spec { project, screen, set, ref: 'layoutsim' | 'firmware', layout?, mock?, times, entries }
+ * @return { results: [{ ms, a, b, counts, unexplained }], info }
+ */
+async function compare(spec, opts) {
+  const previous = PROJECT;
+  PROJECT = spec.project;
+  try {
+    const times = frameTimes(spec.times, opts.step);
+    let clock = FALLBACK_CLOCK;
+    if (spec.set !== null) {
+      const value = JSON.parse(readFileSync(join(PROJECT, 'samples', `${spec.set}.json`), 'utf8')).values?.clock_time;
+      if (Number.isInteger(value)) clock = value;
+    }
+    const reference =
+      spec.ref === 'firmware'
+        ? await renderFirmwareRef(firmwareState(spec.set), times, spec.times)
+        : await renderLegacy(spec.layout, spec.mock, clock, times, spec.times);
+    const ours = await renderU8g2gl(opts, spec.screen, times, spec.times, spec.set);
+    const results = spec.times.map(Math.round).map((ms) => {
+      const a = reference.get(ms);
+      const b = ours.frames.get(ms);
+      return { ms, a, b, ...judge(a, b, expectedFor(spec.entries, spec.set, ms)) };
+    });
+    return { results, info: { frames: times.length, clock, ours } };
+  } finally {
+    PROJECT = previous;
+  }
+}
+
+// --- Probes ---
+
+// Every input a probe's verdict depends on: its definition, the project's sources (not the
+// generated code), the harness, the converters and the firmware reference.
+function fingerprint(def) {
+  const hash = createHash('sha256').update(JSON.stringify(def));
+  const walk = (dir) =>
+    readdirSync(dir)
+      .sort()
+      .flatMap((n) => {
+        const p = join(dir, n);
+        if (statSync(p).isDirectory()) return n === 'generated' || n === 'docs' ? [] : walk(p);
+        return [p];
+      });
+  for (const file of walk(DEFAULT_PROJECT)) hash.update(file).update(readFileSync(file));
+  return hash.digest('hex');
+}
+
+function probeDef(name) {
+  const file = join(PROBES_DIR, `${name}.json`);
+  if (!existsSync(file)) throw new Error(`no probe '${name}' (${file})`);
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
+
+// A layout or mock override: a path, or { from, ... } with the edits to make to a copy.
+function override(value, dir, label) {
+  if (value === undefined || value === null) return value;
+  if (typeof value === 'string') return join(REPO, value);
+  const doc = JSON.parse(readFileSync(join(REPO, value.from), 'utf8'));
+  for (const [id, props] of Object.entries(value.widgets ?? {})) {
+    const w = (doc.widgets ?? []).find((x) => x.id === id);
+    if (w === undefined) throw new Error(`${label}: no widget '${id}' in ${value.from}`);
+    Object.assign(w, props);
+  }
+  if (value.keepWidgets) doc.widgets = (doc.widgets ?? []).filter((w) => value.keepWidgets.includes(w.id));
+  for (const [id, geometry] of Object.entries(value.geometry ?? {})) {
+    doc.widgets.find((x) => x.id === id).geometry = geometry;
+  }
+  if (value.keepPrimitives === false) doc.primitives = [];
+  if (value.primitives) doc.primitives = value.primitives;
+  if (value.prependMessages) doc.messages = [...value.prependMessages, ...(doc.messages ?? [])];
+  const out = join(dir, `${label}.json`);
+  writeFileSync(out, `${JSON.stringify(doc, null, 2)}\n`);
+  return out;
+}
+
+/**
+ * @brief Builds a probe's project: a copy of this one with the probe's edits, files and sets.
+ */
+function buildProbeProject(def, dir) {
+  const project = join(dir, 'project');
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  cpSync(DEFAULT_PROJECT, project, { recursive: true, filter: (src) => !src.startsWith(join(DEFAULT_PROJECT, 'generated')) && !src.startsWith(join(DEFAULT_PROJECT, 'docs')) });
+  const p = def.project ?? {};
+  for (const edit of p.edits ?? []) {
+    const file = join(project, edit.file);
+    let text = readFileSync(file, 'utf8');
+    for (const [from, to] of edit.replace) {
+      if (!text.includes(from)) throw new Error(`probe ${def.name}: '${from}' is not in ${edit.file}`);
+      text = text.split(from).join(to);
+    }
+    writeFileSync(file, text);
+  }
+  for (const [file, text] of Object.entries(p.files ?? {})) writeFileSync(join(project, file), text);
+  for (const c of p.convert ?? []) {
+    const args = [join(DEFAULT_PROJECT, 'tools', 'samples', 'convert-mock.mjs'), join(REPO, c.mock), '--out', join(project, 'samples')];
+    for (const k of ['name', 'board', 'clock', 'cells']) if (c[k] !== undefined) args.push(`--${k}`, String(c[k]));
+    execFileSync(process.execPath, args, { stdio: 'ignore' });
+  }
+  for (const e of p.setEdits ?? []) {
+    const file = join(project, 'samples', `${e.set}.json`);
+    const doc = JSON.parse(readFileSync(file, 'utf8'));
+    Object.assign(doc.values, e.values ?? {});
+    // A row list may be "@rows:<screen file>:<element>": that element's rows in the same set.
+    for (const [screen, elements] of Object.entries(e.rows ?? {})) {
+      doc.rows[screen] = Object.fromEntries(
+        Object.entries(elements).map(([element, rows]) => {
+          if (typeof rows !== 'string') return [element, rows];
+          const [, from, name] = /^@rows:([^:]+):(.+)$/.exec(rows) ?? [];
+          if (!from) throw new Error(`probe ${def.name}: bad row reference '${rows}'`);
+          return [element, doc.rows[from]?.[name] ?? []];
+        }),
+      );
+    }
+    writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);
+  }
+  return project;
+}
+
+/**
+ * @brief Runs a probe, or returns its cached verdict when nothing it depends on changed.
+ * @return { name, parity, frames, worst, cached }
+ */
+async function runProbe(name, opts, { force = false, log = console.log } = {}) {
+  const def = probeDef(name);
+  const dir = join(OUT_DIR, 'probes', name);
+  const key = fingerprint(def);
+  const cacheFile = join(dir, 'result.json');
+  if (!force && existsSync(cacheFile)) {
+    const cached = JSON.parse(readFileSync(cacheFile, 'utf8'));
+    if (cached.key === key) return { ...cached, cached: true };
+  }
+  if ((def.expected ?? []).some((e) => e.probe)) throw new Error(`probe ${name}: its own expected entries may not name probes`);
+  const project = buildProbeProject(def, dir);
+  let frames = 0;
+  let worst = 0;
+  const lines = [];
+  for (const [i, run] of def.runs.entries()) {
+    const screen = SCREENS[run.screen];
+    const spec = {
+      project,
+      screen: run.screen,
+      set: run.set ?? null,
+      ref: 'layoutsim',
+      layout: override(run.layout ?? screen?.layout, dir, `run${i}-layout`),
+      mock: override(run.mock ?? (run.set ? SET_MOCKS[run.set] : null), dir, `run${i}-mock`),
+      times: parseTimes(run.times),
+      entries: def.expected ?? [],
+    };
+    const { results } = await compare(spec, opts);
+    const bad = results.filter((r) => r.counts.unexplained > 0);
+    frames += results.length;
+    worst = Math.max(worst, ...results.map((r) => r.counts.unexplained));
+    const raw = Math.max(...results.map((r) => r.counts.raw));
+    lines.push(`  ${run.screen} / ${run.set ?? 'no set'}: ${results.length} frame(s), largest raw ${raw}, unexplained ${bad.length ? `${worst} at ${bad[0].ms} ms` : 0}`);
+    for (const r of bad.slice(0, 3)) {
+      const stem = join(dir, `${run.screen}__t${r.ms}`);
+      writePng(`${stem}-ref.png`, WIDTH, HEIGHT, toRgb(r.a), opts.scale);
+      writePng(`${stem}-u8g2gl.png`, WIDTH, HEIGHT, toRgb(r.b), opts.scale);
+      writePng(`${stem}-diff.png`, WIDTH, HEIGHT, diffRgb(r.a, r.b, r.unexplained), opts.scale);
+    }
+  }
+  const result = { key, name, parity: worst === 0, frames, worst, lines };
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(cacheFile, `${JSON.stringify(result, null, 2)}\n`);
+  log(`probe ${name}: ${result.parity ? 'PARITY' : 'MISMATCH'} (${frames} frames)`);
+  for (const l of lines) log(l);
+  return { ...result, cached: false };
+}
+
+// --- Main ---
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const times = frameTimes(opts.times, opts.step);
 
-  // --- Step 1: The set's clock, so both clocks show the same time ---
-  let clock = FALLBACK_CLOCK;
-  if (opts.set !== null) {
-    const value = JSON.parse(readFileSync(join(PROJECT, 'samples', `${opts.set}.json`), 'utf8')).values?.clock_time;
-    if (Number.isInteger(value)) clock = value;
+  // --- Probes: one, or all ---
+  if (opts.probe !== undefined || opts.probes) {
+    const names = opts.probes ? readdirSync(PROBES_DIR).filter((n) => n.endsWith('.json')).map((n) => n.replace(/\.json$/, '')).sort() : [opts.probe];
+    let failed = 0;
+    for (const name of names) {
+      const r = await runProbe(name, opts, { force: true });
+      if (!r.parity) failed++;
+    }
+    console.log(`${names.length} probe(s): ${failed === 0 ? 'all at PARITY' : `${failed} not at parity`}`);
+    if (failed) process.exitCode = 2;
+    return;
   }
 
-  // --- Step 2: Both sides' frames ---
-  const legacy = await renderLegacy(opts.layout, opts.mockFile, clock, times, opts.times);
-  const ours = await renderU8g2gl(opts, opts.screen, times, opts.times);
-
-  console.log(`screen ${opts.screen} | set ${opts.set ?? '(none)'} | ${times.length} frame(s) at ${opts.step.toFixed(2)} ms | clock ${new Date(clock * 1000).toISOString()}`);
+  // --- A comparison ---
+  const spec = { ...specFromArgs(opts), entries: screenEntries(opts.screen) };
+  const { results, info } = await compare(spec, opts);
+  const { ours } = info;
+  console.log(`screen ${spec.screen} | set ${spec.set ?? '(none)'} | reference ${spec.ref} | ${info.frames} frame(s) at ${opts.step.toFixed(2)} ms | clock ${new Date(info.clock * 1000).toISOString()}`);
   console.log(`U8G2GL harness: ${ours.build}, ${ours.warnings} warning(s), Emscripten ${ours.toolchain.version} (${ours.toolchain.source})`);
   if (ours.skipped.length > 0) console.log(`left out of the sets (not in the project yet): ${ours.skipped.length}, e.g. ${ours.skipped.slice(0, 3).join('; ')}`);
 
-  // --- Step 3: Per compared time: the diff, the expected differences, the PNGs ---
+  // --- The probes behind the entries that accounted for pixels ---
+  const used = new Set(results.flatMap((r) => [...r.counts.byEntry.keys()]));
+  const refused = new Map();
+  for (const entry of spec.entries.filter((e) => used.has(e.id) && e.probe)) {
+    for (const name of [].concat(entry.probe)) {
+      let r;
+      try {
+        r = await runProbe(name, opts, { log: () => {} });
+      } catch (error) {
+        r = { parity: false };
+        console.log(`probe ${name} could not run: ${error.message}`);
+      }
+      if (!r.parity) refused.set(entry.id, name);
+      else console.log(`entry ${entry.id}: backed by probe ${name} (PARITY, ${r.frames} frames${r.cached ? ', cached' : ''})`);
+    }
+  }
+  for (const [id, name] of refused) console.log(`entry ${id} REFUSED: its probe ${name} is not at parity (tmp/parity/probes/${name}/)`);
+
   mkdirSync(OUT_DIR, { recursive: true });
   const lit = (bits) => bits.reduce((n, b) => n + b, 0);
   let allParity = true;
-  for (const ms of opts.times.map(Math.round)) {
-    const a = legacy.get(ms);
-    const b = ours.frames.get(ms);
-    const { counts, unexplained } = judge(a, b, expectedFor(opts.screen, opts.set, ms));
-    // PNGs for every frame of a short run, and for any frame that is not at parity.
-    if (opts.times.length <= 20 || counts.unexplained > 0) {
-      const stem = join(OUT_DIR, `${opts.screen}__${opts.set ?? 'none'}__t${ms}`);
-      writePng(`${stem}-legacy.png`, WIDTH, HEIGHT, toRgb(a), opts.scale);
-      writePng(`${stem}-u8g2gl.png`, WIDTH, HEIGHT, toRgb(b), opts.scale);
-      writePng(`${stem}-diff.png`, WIDTH, HEIGHT, diffRgb(a, b, unexplained), opts.scale);
+  for (const r of results) {
+    // A refused entry's pixels are unexplained.
+    let { unexplained } = r;
+    let count = r.counts.unexplained;
+    if (refused.size > 0) {
+      const again = judge(r.a, r.b, expectedFor(spec.entries.filter((e) => !refused.has(e.id)), spec.set, r.ms));
+      unexplained = again.unexplained;
+      count = again.counts.unexplained;
     }
-    const explained = [...counts.byEntry].map(([id, n]) => `${id} ${n}`).join(', ');
-    const verdict = counts.unexplained === 0 ? 'PARITY' : 'MISMATCH';
-    if (counts.unexplained !== 0) allParity = false;
+    if (results.length <= 20 || count > 0) {
+      const stem = join(OUT_DIR, `${spec.screen}__${spec.set ?? 'none'}__t${r.ms}`);
+      writePng(`${stem}-legacy.png`, WIDTH, HEIGHT, toRgb(r.a), opts.scale);
+      writePng(`${stem}-u8g2gl.png`, WIDTH, HEIGHT, toRgb(r.b), opts.scale);
+      writePng(`${stem}-diff.png`, WIDTH, HEIGHT, diffRgb(r.a, r.b, unexplained), opts.scale);
+    }
+    const explained = [...r.counts.byEntry].filter(([id]) => !refused.has(id)).map(([id, n]) => `${id} ${n}`).join(', ');
+    if (count !== 0) allParity = false;
     console.log(
-      `t=${ms} ms: lit legacy ${lit(a)}, U8G2GL ${lit(b)} | raw ${counts.raw} (legacy only ${counts.legacyOnly}, U8G2GL only ${counts.oursOnly})` +
-        ` | expected ${counts.raw - counts.unexplained}${explained ? ` [${explained}]` : ''} | unexplained ${counts.unexplained} | ${verdict}`,
+      `t=${r.ms} ms: lit reference ${lit(r.a)}, U8G2GL ${lit(r.b)} | raw ${r.counts.raw} (reference only ${r.counts.legacyOnly}, U8G2GL only ${r.counts.oursOnly})` +
+        ` | expected ${r.counts.raw - count}${explained ? ` [${explained}]` : ''} | unexplained ${count} | ${count === 0 ? 'PARITY' : 'MISMATCH'}`,
     );
   }
-  console.log(`${opts.times.length} compared frame(s): ${allParity ? 'PARITY at every one' : 'MISMATCH at some'}`);
-  console.log(`PNGs: ${join(OUT_DIR, `${opts.screen}__${opts.set ?? 'none'}__t<ms>`)}-{legacy,u8g2gl,diff}.png`);
+  console.log(`${results.length} compared frame(s): ${allParity ? 'PARITY at every one' : 'MISMATCH at some'}`);
+  console.log(`PNGs: ${join(OUT_DIR, `${spec.screen}__${spec.set ?? 'none'}__t<ms>`)}-{legacy,u8g2gl,diff}.png`);
   if (!allParity) process.exitCode = 2;
 }
 

@@ -1,0 +1,70 @@
+{
+  "screen": "diagnostic",
+  "about": "Differences from layoutsim that parity.mjs accepts for screen_diagnostic. Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0.",
+  "entries": [
+    {
+      "id": "corner-boxes-filled",
+      "cause": "firmware",
+      "probe": "diagnostic-frames",
+      "what": "The four 4x4 corner boxes have no isFilled in the JSON. The firmware's generated layout draws such a box with drawBox() (filled); layoutsim draws it with drawFrame(). 4 interior pixels a box. Drawn as frames (the diagnostic-frames probe) the screen is at 0 differing pixels.",
+      "firmware": "tools/layoutsim/scripts/gen_layout_cpp.py:208-212 (a box primitive: drawBox() unless isFilled is false; the generated layoutDiagnostic.cpp draws display.drawBox(0, 0, 4, 4) ...); layoutsim: tools/layoutsim/src/layoutParser.hpp:236 (isFilled absent -> PrimitiveType::FRAME)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        0,
+        4,
+        4
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "corner-boxes-filled",
+      "cause": "firmware",
+      "probe": "diagnostic-frames",
+      "what": "The four 4x4 corner boxes have no isFilled in the JSON. The firmware's generated layout draws such a box with drawBox() (filled); layoutsim draws it with drawFrame(). 4 interior pixels a box. Drawn as frames (the diagnostic-frames probe) the screen is at 0 differing pixels.",
+      "firmware": "tools/layoutsim/scripts/gen_layout_cpp.py:208-212 (a box primitive: drawBox() unless isFilled is false; the generated layoutDiagnostic.cpp draws display.drawBox(0, 0, 4, 4) ...); layoutsim: tools/layoutsim/src/layoutParser.hpp:236 (isFilled absent -> PrimitiveType::FRAME)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        251,
+        0,
+        4,
+        4
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "corner-boxes-filled",
+      "cause": "firmware",
+      "probe": "diagnostic-frames",
+      "what": "The four 4x4 corner boxes have no isFilled in the JSON. The firmware's generated layout draws such a box with drawBox() (filled); layoutsim draws it with drawFrame(). 4 interior pixels a box. Drawn as frames (the diagnostic-frames probe) the screen is at 0 differing pixels.",
+      "firmware": "tools/layoutsim/scripts/gen_layout_cpp.py:208-212 (a box primitive: drawBox() unless isFilled is false; the generated layoutDiagnostic.cpp draws display.drawBox(0, 0, 4, 4) ...); layoutsim: tools/layoutsim/src/layoutParser.hpp:236 (isFilled absent -> PrimitiveType::FRAME)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        59,
+        4,
+        4
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "corner-boxes-filled",
+      "cause": "firmware",
+      "probe": "diagnostic-frames",
+      "what": "The four 4x4 corner boxes have no isFilled in the JSON. The firmware's generated layout draws such a box with drawBox() (filled); layoutsim draws it with drawFrame(). 4 interior pixels a box. Drawn as frames (the diagnostic-frames probe) the screen is at 0 differing pixels.",
+      "firmware": "tools/layoutsim/scripts/gen_layout_cpp.py:208-212 (a box primitive: drawBox() unless isFilled is false; the generated layoutDiagnostic.cpp draws display.drawBox(0, 0, 4, 4) ...); layoutsim: tools/layoutsim/src/layoutParser.hpp:236 (isFilled absent -> PrimitiveType::FRAME)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        251,
+        59,
+        4,
+        4
+      ],
+      "kind": "u8g2gl-only"
+    }
+  ]
+}

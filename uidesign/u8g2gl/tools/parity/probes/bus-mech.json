@@ -1,0 +1,55 @@
+{
+  "name": "bus-mech",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "BUS with layoutsim's own row columns and no credit line: the lists (paging included), the carousel, the header and the clock, against layoutsim. Backs bus_default's board-columns entry.",
+  "project": {
+    "edits": [
+      {
+        "file": "screens/screen_bus_default.xml",
+        "replace": [
+          [
+            " text=\"Powered by bustimes.org\"",
+            ""
+          ],
+          [
+            "max_cols=\"4\"",
+            "max_cols=\"5\""
+          ]
+        ]
+      }
+    ],
+    "convert": [
+      {
+        "mock": "tools/layoutsim/mock_data/busBoard.json",
+        "name": "busBoard",
+        "board": "bus",
+        "clock": "11:14:00",
+        "cells": "layoutsim"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "screen": "bus_default",
+      "set": "busBoard",
+      "times": "0-59000/1000,4900-6300/100,10900-12300/100,500,999"
+    }
+  ],
+  "expected": [
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "what": "The firmware's all-glyph font height (displayManager.cpp:100), which layoutsim does not set; the line-height-text probe shows the rest.",
+      "firmware": "modules/displayManager/displayManager.cpp:100",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        192,
+        0,
+        12,
+        12
+      ],
+      "kind": "either"
+    }
+  ]
+}

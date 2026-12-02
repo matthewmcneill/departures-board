@@ -93,15 +93,47 @@ the staged framework in `framework/`, and the PNGs.
 | `tfl_default` | `screens/screen_tfl_default.xml` | `modules/displayManager/boards/tflBoard/layouts/layoutDefault.json` | `tflBoard` |
 | `bus_default` | `screens/screen_bus_default.xml` | `modules/displayManager/boards/busBoard/layouts/layoutDefault.json` | `busBoard` |
 | `diagnostic` | `screens/screen_diagnostic.xml` | `modules/displayManager/boards/systemBoard/layouts/layoutDiagnostic.json` | none |
-
-The four National Rail screens exist from WO3, TfL and Bus from WO4; Diagnostic comes in WO5.
+| `splash` | `screens/screen_splash.xml` | firmware reference: `splashBoard.cpp` | `splash` |
+| `loading` | `screens/screen_loading.xml` | firmware reference: `loadingBoard.cpp` | `loading` |
+| `message` | `screens/screen_message.xml` | firmware reference: `messageBoard.cpp` | `message-comms-error` |
+| `sleeping` | `screens/screen_sleeping.xml` | firmware reference: `sleepingBoard.cpp` | `sleeping` |
+| `wizard` | `screens/screen_wizard.xml` | firmware reference: `wizardBoard.cpp` | `wizard` |
+| `help` | `screens/screen_help.xml` | firmware reference: `helpBoard.cpp` | `help` |
+| `firmware_update` | `screens/screen_firmware_update.xml` | firmware reference: `firmwareUpdateBoard.cpp` | `firmware-update-warning` |
 
 **TfL and Bus rows.** The sets carry the boards' own columns (ordinal when on, line or route,
 destination, expected), which differ from layoutsim's (an expected entry). To check the lists'
 mechanics against layoutsim, convert a set with layoutsim's columns instead:
-`convert-mock.mjs tools/layoutsim/mock_data/tflBoard.json --cells layoutsim --out <probe>/samples`. The other system screens (Splash, Loading, Message,
-Sleeping, Wizard, Help, Firmware update) have **no layout JSON**: their boards draw in C++,
-so layoutsim cannot render them, and WO5 compares them against firmware screenshots.
+`convert-mock.mjs tools/layoutsim/mock_data/tflBoard.json --cells layoutsim --out <probe>/samples`
+(the `tfl-mech` and `bus-mech` probes do this).
+
+## The firmware reference (`firmware-ref/`)
+
+The system boards other than Diagnostic have **no layout JSON**: their boards draw in C++,
+so layoutsim cannot render them. `firmware-ref/build.mjs` compiles their own code instead:
+`modules/displayManager/boards/systemBoard/{splash,loading,message,sleeping,wizard,help,
+firmwareUpdate}Board.cpp`, **unmodified**, with the widgets they draw with
+(`drawingPrimitives`, `progressBarWidget`, `imageWidget`), `fonts.cpp` and U8g2, into
+`tools/layoutsim/build/firmware-ref/ref_engine.js` (git-ignored; rebuilt when an input is
+newer). `firmware-ref/src/ref_main.cpp` drives a board as the firmware does
+(`DisplayManager::begin()`'s display settings, `BoardFactory`'s construction, the
+`getSystemBoard()` initialisation, `onActivate()`, then `tick()` and a full `render()` a
+frame). The stubs in `firmware-ref/stubs/` stand in for what the boards reach outside
+drawing:
+
+| Stub | Returns | Why |
+|---|---|---|
+| `Arduino.h` | `millis()`: the frame time in ms. `random(n)`: `2n/3` (13 and 6 for the bounce). `String` and the Arduino macros as layoutsim's | The boards time animations from `millis()`; a fixed `random()` makes the sleep clock's bounce reproducible |
+| `appContext.hpp` | `getTimeManager()`: the reference clock. `getWifiManager().getSSID()`, `getBuildTime()`: the set's state. `getDisplayManager()`: aborts | The only calls the boards make; the display manager is reached only to power the panel off, which the reference never configures |
+| `timeManager.hpp` | the set's epoch + the frame time, in UTC | The set's `clock_time` is the local time the firmware would show |
+| `WiFi.h` | `IPAddress`; `WiFi` connected at -50 dBm | The wizard stores an `IPAddress` |
+| `logger.hpp` | no-op macros | Logging draws nothing |
+| `otaUpdater.hpp` | `FwUpdateState` only (copied from `lib/otaUpdater`) | The updater needs TLS and LittleFS, which draw nothing |
+
+`DisplayManager::setPowerSave()` is defined in `ref_main.cpp` (it aborts), because the real
+`displayManager.hpp`, which the sleeping board includes, declares it. Each system set's
+board inputs are in `../samples/system/states.json`, written with the set by
+`../samples/system-sets.mjs`.
 
 ## Sample sets and their mock files
 
@@ -116,8 +148,11 @@ so layoutsim cannot render them, and WO5 compares them against firmware screensh
 | `nationalRailBoard-long-filters` | `uidesign/u8g2gl/tools/samples/mock/nationalRailBoard-long-filters.json` |
 | `tflBoard-no-services` | `uidesign/u8g2gl/tools/samples/mock/tflBoard-no-services.json` |
 | `busBoard-no-services` | `uidesign/u8g2gl/tools/samples/mock/busBoard-no-services.json` |
+| `splash`, `splash-notice`, `loading`, `message-comms-error`, `message-auth-error`, `sleeping`, `sleeping-bounced`, `wizard`, `wizard-no-ip`, `help`, `firmware-update-warning`, `firmware-update-downloading`, `firmware-update-failed` | none: the firmware reference, with `../samples/system/states.json` |
 
-The sets are made by `../samples/convert-mock.mjs`. Rows a set holds for an element the
+The departures sets are made by `../samples/convert-mock.mjs`, the system sets by
+`../samples/system-sets.mjs`. Sets are project-wide (gap 13): the designer offers every set
+on every screen, and Run checks every pair. Rows a set holds for an element the
 screen does not have yet are left out of the run and counted in the output.
 
 ## Expected differences
@@ -133,9 +168,29 @@ the firmware (its source in `modules/displayManager/`) is the reference. Each sc
 | `firmware` | The firmware source line that justifies it |
 | `sets`, `times` | Where it applies: `"*"`, a list of set names, or `[from, to]` ms |
 | `region`, `kind` | The `[x, y, w, h]` it may cover, and whether its pixels are `legacy-only`, `u8g2gl-only` or `either` |
+| `probe` | The committed probe that shows the region is otherwise identical (below) |
 
 A differing pixel is accounted for only by an entry that applies to the set and time, whose
-region holds it and whose kind matches. Everything else is unexplained.
+region holds it and whose kind matches, **and whose probe is at parity**. Everything else is
+unexplained. Each probe's verdict is cached in `tmp/parity/probes/<name>/result.json`, keyed
+by every file in the project, and re-run when anything changed; an entry whose probe fails
+(or cannot run) is reported `REFUSED` and its pixels count as unexplained.
+
+## Probes (`probes/<name>.json`)
+
+A probe is a committed harness case that backs a broad expected entry by removing the
+difference the entry describes and showing everything else is at parity. A definition gives:
+
+| Field | Meaning |
+|---|---|
+| `project.edits` | String replacements in a copy of the project (a screen, a widget) |
+| `project.files` | Extra files (a probe screen) |
+| `project.convert` | Sets converted with `convert-mock.mjs` (for example `--cells layoutsim`) |
+| `project.setEdits` | Values or rows merged into a set; `"@rows:<screen>:<element>"` copies an element's rows |
+| `runs` | Each: `screen`, `set`, `times` (`"0-59000/1000,500"`), and an optional `layout` or `mock`: a path, or `{ from, widgets, keepWidgets, geometry, keepPrimitives, prependMessages }` to edit a copy |
+| `expected` | The probe's own short expected list (it may not name probes) |
+
+`--probe <name>` runs one and `--probes` runs all; each must be at parity.
 
 ## What the reference cannot show
 

@@ -3,6 +3,38 @@
   "about": "Differences from layoutsim that parity.mjs accepts for screen_nr_swr. Each entry is justified by the firmware (cause: firmware, the owner's ruling 'Match the firmware') or by a limit of the U8G2GL test-run harness (cause: harness), and accounts only for differing pixels of its kind inside its region, for its sets and times. Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0.",
   "entries": [
     {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "probe": "line-height-text",
+      "what": "The platform number (SWRClockMega13, centred by its ascent and descent: labelWidget.cpp:78). The firmware sets the font reference height over every glyph (setFontRefHeightAll()); layoutsim never sets it, so it draws with U8G2's default 'text' height, which places this font's glyphs differently under setFontPosTop(). The widgets draw with the firmware's setting. With the 'text' height instead (the line-height-text probe) the screen is at 0 unexplained against layoutsim.",
+      "firmware": "modules/displayManager/displayManager.cpp:100 (DisplayManager::begin(): u8g2.setFontRefHeightAll()); layoutsim: tools/layoutsim/src/main.cpp:111 (initEngine() sets only setFontPosTop())",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        4,
+        20,
+        20,
+        24
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "probe": "line-height-text",
+      "what": "The train formation's facility icons (FormationIcons7, drawText() with a y offset of 8: trainFormationWidget.cpp:150-151). The firmware sets the font reference height over every glyph (setFontRefHeightAll()); layoutsim never sets it, so it draws with U8G2's default 'text' height, which places these glyphs differently under setFontPosTop(). With the 'text' height instead (the line-height-text probe, which includes a facilities-mode frame) the screen is at 0 unexplained against layoutsim.",
+      "firmware": "modules/displayManager/displayManager.cpp:100 (DisplayManager::begin(): u8g2.setFontRefHeightAll()); layoutsim: tools/layoutsim/src/main.cpp:111 (initEngine() sets only setFontPosTop())",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        32,
+        32,
+        224,
+        17
+      ],
+      "kind": "either"
+    },
+    {
       "id": "no-services-label",
       "cause": "firmware",
       "what": "With no services the board hides row 0 and the list and shows the no-data label. layoutsim runs no board code, so it keeps the label hidden (the layout JSON's visible: false). Verified pixel for pixel against layoutsim with the label made visible (tmp/probes/layoutDefault-no-services.json): 0 differing pixels. On SWR the label shares its box with the message line (both 32,17,224,14), and the firmware draws glyphs transparent (displayManager.cpp:99, setFontMode(1)), so the message's pixels stay under the label's glyphs; layoutsim never sets the font mode, so it draws them solid and erases them. With the label made visible in layoutsim the difference is exactly those 65 overlap pixels, and it falls to 0 when the probe's glyphs are drawn solid (WO3-REPORT.md, probes).",
@@ -17,7 +49,8 @@
         224,
         14
       ],
-      "kind": "u8g2gl-only"
+      "kind": "u8g2gl-only",
+      "probe": "no-services-nr_swr"
     },
     {
       "id": "seconds-clock-after-first-second",
@@ -35,7 +68,8 @@
         66,
         13
       ],
-      "kind": "either"
+      "kind": "either",
+      "probe": "clock-digits"
     },
     {
       "id": "plat-label-centred",

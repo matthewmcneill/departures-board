@@ -3,6 +3,22 @@
   "about": "Differences from layoutsim that parity.mjs accepts for screen_nr_replica. Each entry is justified by the firmware (cause: firmware, the owner's ruling 'Match the firmware') or by a limit of the U8G2GL test-run harness (cause: harness), and accounts only for differing pixels of its kind inside its region, for its sets and times. Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0.",
   "entries": [
     {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "probe": "line-height-text",
+      "what": "The weather icon (WeatherIcons11, drawn at the box's top: weatherWidget.cpp:79). The firmware sets the font reference height over every glyph (setFontRefHeightAll()); layoutsim never sets it, so it draws with U8G2's default 'text' height, which places this font's glyphs differently under setFontPosTop(). The widgets draw with the firmware's setting. With the 'text' height instead (the line-height-text probe) the screen is at 0 unexplained against layoutsim.",
+      "firmware": "modules/displayManager/displayManager.cpp:100 (DisplayManager::begin(): u8g2.setFontRefHeightAll()); layoutsim: tools/layoutsim/src/main.cpp:111 (initEngine() sets only setFontPosTop())",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        229,
+        0,
+        11,
+        11
+      ],
+      "kind": "either"
+    },
+    {
       "id": "no-services-label",
       "cause": "firmware",
       "what": "With no services the board hides row 0 and the list and shows the no-data label. layoutsim runs no board code, so it keeps the label hidden (the layout JSON's visible: false). Verified pixel for pixel against layoutsim with the label made visible (tmp/probes/layoutDefault-no-services.json): 0 differing pixels.",
@@ -17,7 +33,8 @@
         236,
         14
       ],
-      "kind": "u8g2gl-only"
+      "kind": "u8g2gl-only",
+      "probe": "no-services-nr_replica"
     },
     {
       "id": "seconds-clock-after-first-second",
@@ -35,7 +52,8 @@
         80,
         12
       ],
-      "kind": "either"
+      "kind": "either",
+      "probe": "clock-digits"
     }
   ]
 }

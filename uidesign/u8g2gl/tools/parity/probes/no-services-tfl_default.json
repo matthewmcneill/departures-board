@@ -1,0 +1,56 @@
+{
+  "name": "no-services-tfl_default",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "tfl_default with no services, against layoutsim made to show what the board shows (NationalRailBoard/TfLBoard/BusBoard::render(): the no-data label visible, row 0 and the list hidden). Backs tfl_default's no-services-label entry.",
+  "project": {
+    "edits": [
+      {
+        "file": "screens/screen_tfl_default.xml",
+        "replace": [
+          [
+            " text=\"Powered by TfL Open Data\"",
+            ""
+          ]
+        ]
+      }
+    ]
+  },
+  "runs": [
+    {
+      "screen": "tfl_default",
+      "set": "tflBoard-no-services",
+      "layout": {
+        "from": "modules/displayManager/boards/tflBoard/layouts/layoutDefault.json",
+        "widgets": {
+          "noDataLabel": {
+            "visible": true
+          },
+          "row0Widget": {
+            "visible": false
+          },
+          "servicesWidget": {
+            "visible": false
+          }
+        }
+      },
+      "times": "0,500,5000,20000"
+    }
+  ],
+  "expected": [
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "what": "The firmware's all-glyph font height (displayManager.cpp:100), which layoutsim does not set; the line-height-text probe shows the rest.",
+      "firmware": "modules/displayManager/displayManager.cpp:100",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        192,
+        0,
+        12,
+        12
+      ],
+      "kind": "either"
+    }
+  ]
+}

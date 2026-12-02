@@ -17,7 +17,8 @@
         236,
         14
       ],
-      "kind": "u8g2gl-only"
+      "kind": "u8g2gl-only",
+      "probe": "no-services-nr_gadec"
     },
     {
       "id": "seconds-clock-after-first-second",
@@ -35,7 +36,8 @@
         80,
         11
       ],
-      "kind": "either"
+      "kind": "either",
+      "probe": "clock-digits"
     }
   ]
 }

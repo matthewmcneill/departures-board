@@ -1,0 +1,57 @@
+{
+  "name": "bus-credit",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "The real BUS screen, credit line included, against layoutsim with the credit line prepended to the mock's messages (so layoutsim shows it first too), with layoutsim's row columns: at parity for the whole first carousel cycle. Backs bus_default's attribution-first entry.",
+  "project": {
+    "edits": [
+      {
+        "file": "screens/screen_bus_default.xml",
+        "replace": [
+          [
+            "max_cols=\"4\"",
+            "max_cols=\"5\""
+          ]
+        ]
+      }
+    ],
+    "convert": [
+      {
+        "mock": "tools/layoutsim/mock_data/busBoard.json",
+        "name": "busBoard",
+        "board": "bus",
+        "clock": "11:14:00",
+        "cells": "layoutsim"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "screen": "bus_default",
+      "set": "busBoard",
+      "mock": {
+        "from": "tools/layoutsim/mock_data/busBoard.json",
+        "prependMessages": [
+          "Powered by bustimes.org"
+        ]
+      },
+      "times": "0-15000/250"
+    }
+  ],
+  "expected": [
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "what": "The firmware's all-glyph font height (displayManager.cpp:100), which layoutsim does not set; the line-height-text probe shows the rest.",
+      "firmware": "modules/displayManager/displayManager.cpp:100",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        192,
+        0,
+        12,
+        12
+      ],
+      "kind": "either"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "name": "line-height-text",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "Every departures screen with the widgets drawing in U8G2's default 'text' font height, which layoutsim uses, instead of the firmware's all-glyph height; with layoutsim's TfL/Bus columns and no credit line. Backs the font-height-all entries: with the height as layoutsim's, nothing but SWR's 'Plat' differs.",
+  "project": {
+    "edits": [
+      {
+        "file": "widgets/db_legacy/db_legacy_draw.hpp",
+        "replace": [
+          [
+            "    display.setFontRefHeightAll();\n    display.setFontMode(1);",
+            "    display.setFontRefHeightText();\n    display.setFontMode(1);"
+          ]
+        ]
+      },
+      {
+        "file": "screens/screen_tfl_default.xml",
+        "replace": [
+          [
+            " text=\"Powered by TfL Open Data\"",
+            ""
+          ],
+          [
+            "max_cols=\"4\"",
+            "max_cols=\"5\""
+          ]
+        ]
+      },
+      {
+        "file": "screens/screen_bus_default.xml",
+        "replace": [
+          [
+            " text=\"Powered by bustimes.org\"",
+            ""
+          ],
+          [
+            "max_cols=\"4\"",
+            "max_cols=\"5\""
+          ]
+        ]
+      }
+    ],
+    "convert": [
+      {
+        "mock": "tools/layoutsim/mock_data/tflBoard.json",
+        "name": "tflBoard",
+        "board": "tfl",
+        "clock": "11:14:00",
+        "cells": "layoutsim"
+      },
+      {
+        "mock": "tools/layoutsim/mock_data/busBoard.json",
+        "name": "busBoard",
+        "board": "bus",
+        "clock": "11:14:00",
+        "cells": "layoutsim"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "screen": "nr_default",
+      "set": "nationalRailBoard",
+      "times": "0,5500,6500,9500,38000"
+    },
+    {
+      "screen": "nr_gadec",
+      "set": "nationalRailBoard",
+      "times": "0,5500,6500,9500,38000"
+    },
+    {
+      "screen": "nr_replica",
+      "set": "nationalRailBoard",
+      "times": "0,5500,6500,9500,38000"
+    },
+    {
+      "screen": "nr_swr",
+      "set": "nationalRailBoard",
+      "times": "0,5500,6500,9500,38000"
+    },
+    {
+      "screen": "tfl_default",
+      "set": "tflBoard",
+      "times": "0,5500,6500,9500,38000"
+    },
+    {
+      "screen": "bus_default",
+      "set": "busBoard",
+      "times": "0,5500,6500,9500,38000"
+    }
+  ],
+  "expected": [
+    {
+      "id": "plat-label-centred",
+      "cause": "firmware",
+      "what": "SWR's 'Plat' (gen_layout_cpp.py:224).",
+      "firmware": "tools/layoutsim/scripts/gen_layout_cpp.py:224",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        5,
+        6,
+        20,
+        13
+      ],
+      "kind": "legacy-only"
+    },
+    {
+      "id": "seconds-after-first-second",
+      "cause": "harness",
+      "what": "Seconds clocks after 1 s (no wall clock in the test-run harness).",
+      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116",
+      "sets": "*",
+      "times": [
+        1000,
+        4294967295
+      ],
+      "region": [
+        96,
+        53,
+        80,
+        11
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "seconds-after-first-second",
+      "cause": "harness",
+      "what": "Seconds clocks after 1 s (no wall clock in the test-run harness).",
+      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116",
+      "sets": "*",
+      "times": [
+        1000,
+        4294967295
+      ],
+      "region": [
+        98,
+        52,
+        80,
+        12
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "seconds-after-first-second",
+      "cause": "harness",
+      "what": "Seconds clocks after 1 s (no wall clock in the test-run harness).",
+      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116",
+      "sets": "*",
+      "times": [
+        1000,
+        4294967295
+      ],
+      "region": [
+        190,
+        51,
+        66,
+        13
+      ],
+      "kind": "either"
+    }
+  ]
+}

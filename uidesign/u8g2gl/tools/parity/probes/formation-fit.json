@@ -1,0 +1,55 @@
+{
+  "name": "formation-fit",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "wd_train_formation at SWR's place, 224 px wide, against a layout with only formationWidget there: its three modes. The widgets draw in U8G2's default 'text' font height here, as layoutsim does: with the firmware's all-glyph height the facility icons sit differently (the font-height-all entries, backed by line-height-text).",
+  "project": {
+    "files": {
+      "screens/screen_formation_probe.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<screen name=\"formation_probe\">\n    <view>\n        <wd_train_formation name=\"formation\" x=\"32\" y=\"32\" width=\"224\" height=\"17\" font=\"u8g2_font_5x7_tr\" icon_font=\"formation_icons_7\" />\n    </view>\n</screen>\n"
+    },
+    "setEdits": [
+      {
+        "set": "nationalRailBoard",
+        "rows": {
+          "screens/screen_formation_probe.xml": {
+            "formation": "@rows:screens/screen_nr_swr.xml:formation"
+          }
+        }
+      }
+    ],
+    "edits": [
+      {
+        "file": "widgets/db_legacy/db_legacy_draw.hpp",
+        "replace": [
+          [
+            "    display.setFontRefHeightAll();\n    display.setFontMode(1);",
+            "    display.setFontRefHeightText();\n    display.setFontMode(1);"
+          ]
+        ]
+      }
+    ]
+  },
+  "runs": [
+    {
+      "screen": "formation_probe",
+      "set": "nationalRailBoard",
+      "layout": {
+        "from": "modules/displayManager/boards/nationalRailBoard/layouts/layoutSWR.json",
+        "keepWidgets": [
+          "formationWidget"
+        ],
+        "geometry": {
+          "formationWidget": {
+            "x": 32,
+            "y": 32,
+            "w": 224,
+            "h": 17
+          }
+        },
+        "keepPrimitives": false
+      },
+      "mock": "tools/layoutsim/mock_data/nationalRailBoard.json",
+      "times": "0-30000/500"
+    }
+  ],
+  "expected": []
+}

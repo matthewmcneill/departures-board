@@ -1,0 +1,194 @@
+{
+  "name": "clock-digits",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "The clocks at 23:59:48 and 16:21:37 on all six departures screens (TfL and Bus with layoutsim's columns and no credit line), so every digit 0-9 is drawn in every clock font and the seconds font, at t < 1 s, before the harness's missing wall clock matters. Backs the clock entries.",
+  "project": {
+    "setEdits": [
+      {
+        "set": "nationalRailBoard",
+        "values": {
+          "clock_time": 1775260788
+        }
+      },
+      {
+        "set": "man",
+        "values": {
+          "clock_time": 1775233297
+        }
+      }
+    ],
+    "edits": [
+      {
+        "file": "screens/screen_tfl_default.xml",
+        "replace": [
+          [
+            " text=\"Powered by TfL Open Data\"",
+            ""
+          ],
+          [
+            "max_cols=\"4\"",
+            "max_cols=\"5\""
+          ]
+        ]
+      },
+      {
+        "file": "screens/screen_bus_default.xml",
+        "replace": [
+          [
+            " text=\"Powered by bustimes.org\"",
+            ""
+          ],
+          [
+            "max_cols=\"4\"",
+            "max_cols=\"5\""
+          ]
+        ]
+      }
+    ],
+    "convert": [
+      {
+        "mock": "tools/layoutsim/mock_data/tflBoard.json",
+        "name": "tflBoard",
+        "board": "tfl",
+        "clock": "23:59:48",
+        "cells": "layoutsim"
+      },
+      {
+        "mock": "tools/layoutsim/mock_data/busBoard.json",
+        "name": "busBoard",
+        "board": "bus",
+        "clock": "16:21:37",
+        "cells": "layoutsim"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "screen": "nr_default",
+      "set": "nationalRailBoard",
+      "times": "0,600"
+    },
+    {
+      "screen": "nr_default",
+      "set": "man",
+      "times": "0,600"
+    },
+    {
+      "screen": "nr_gadec",
+      "set": "nationalRailBoard",
+      "times": "0,600"
+    },
+    {
+      "screen": "nr_gadec",
+      "set": "man",
+      "times": "0,600"
+    },
+    {
+      "screen": "nr_replica",
+      "set": "nationalRailBoard",
+      "times": "0,600"
+    },
+    {
+      "screen": "nr_replica",
+      "set": "man",
+      "times": "0,600"
+    },
+    {
+      "screen": "nr_swr",
+      "set": "nationalRailBoard",
+      "times": "0,600"
+    },
+    {
+      "screen": "nr_swr",
+      "set": "man",
+      "times": "0,600"
+    },
+    {
+      "screen": "tfl_default",
+      "set": "tflBoard",
+      "times": "0,600"
+    },
+    {
+      "screen": "bus_default",
+      "set": "busBoard",
+      "times": "0,600"
+    }
+  ],
+  "expected": [
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "what": "The firmware's all-glyph font height (displayManager.cpp:100), which layoutsim does not set; the line-height-text probe shows the rest.",
+      "firmware": "modules/displayManager/displayManager.cpp:100",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        192,
+        0,
+        12,
+        11
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "what": "The firmware's all-glyph font height (displayManager.cpp:100), which layoutsim does not set; the line-height-text probe shows the rest.",
+      "firmware": "modules/displayManager/displayManager.cpp:100",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        229,
+        0,
+        11,
+        11
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "what": "The firmware's all-glyph font height (displayManager.cpp:100), which layoutsim does not set; the line-height-text probe shows the rest.",
+      "firmware": "modules/displayManager/displayManager.cpp:100",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        4,
+        20,
+        20,
+        24
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "plat-label-centred",
+      "cause": "firmware",
+      "what": "SWR's 'Plat' (gen_layout_cpp.py:224).",
+      "firmware": "tools/layoutsim/scripts/gen_layout_cpp.py:224",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        5,
+        6,
+        20,
+        13
+      ],
+      "kind": "legacy-only"
+    },
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "what": "The firmware's all-glyph font height (displayManager.cpp:100), which layoutsim does not set; the line-height-text probe shows the rest.",
+      "firmware": "modules/displayManager/displayManager.cpp:100",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        192,
+        0,
+        12,
+        12
+      ],
+      "kind": "either"
+    }
+  ]
+}

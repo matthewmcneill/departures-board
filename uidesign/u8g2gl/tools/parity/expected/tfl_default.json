@@ -3,6 +3,22 @@
   "about": "Differences from layoutsim that parity.mjs accepts for screen_tfl_default. Each entry is justified by the firmware (cause: firmware, the owner's ruling 'Match the firmware') or by a limit of the U8G2GL test-run harness (cause: harness), and accounts only for differing pixels of its kind inside its region, for its sets and times. Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0.",
   "entries": [
     {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "probe": "line-height-text",
+      "what": "The weather icon (WeatherIcons11, drawn at the box's top: weatherWidget.cpp:79). The firmware sets the font reference height over every glyph (setFontRefHeightAll()); layoutsim never sets it, so it draws with U8G2's default 'text' height, which places this font's glyphs differently under setFontPosTop(). The widgets draw with the firmware's setting. With the 'text' height instead (the line-height-text probe) the screen is at 0 unexplained against layoutsim.",
+      "firmware": "modules/displayManager/displayManager.cpp:100 (DisplayManager::begin(): u8g2.setFontRefHeightAll()); layoutsim: tools/layoutsim/src/main.cpp:111 (initEngine() sets only setFontPosTop())",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        192,
+        0,
+        12,
+        12
+      ],
+      "kind": "either"
+    },
+    {
       "id": "board-columns",
       "cause": "firmware",
       "what": "The board fills each row as [ordinal when ordinals are on (off by default, configManager.hpp:72), line name, destination, expected time]; layoutsim fills its mock's [ordinal, time, destination, platform] into the same four columns. The sample sets carry the board's columns (convert-mock.mjs), so the cells differ wherever a row is drawn. With layoutsim-shaped rows (the tflbus-mech probe) the lists, paging included, are at 0 differing pixels.",
@@ -17,7 +33,8 @@
         256,
         39
       ],
-      "kind": "either"
+      "kind": "either",
+      "probe": "tfl-mech"
     },
     {
       "id": "attribution-first",
@@ -32,12 +49,13 @@
         256,
         12
       ],
-      "kind": "either"
+      "kind": "either",
+      "probe": "tfl-credit"
     },
     {
       "id": "no-services-label",
       "cause": "firmware",
-      "what": "With no services the board hides row 0 and the list and shows the no-data label ('No arrivals scheduled.'); layoutsim runs no board code, so the label stays hidden. With the label made visible in layoutsim the label is at 0 differing pixels.",
+      "what": "With no services the board hides row 0 and the list and shows the no-data label ('No arrivals scheduled.'); layoutsim runs no board code, so the label stays hidden. The probe shows the label with layoutsim made to show it.",
       "firmware": "modules/displayManager/boards/tflBoard/tflBoard.cpp:259-263 (TfLBoard::render(): noDataLabel.setText(...); row0Widget/servicesWidget.setVisible(false); noDataLabel.setVisible(true))",
       "sets": [
         "tflBoard-no-services"
@@ -49,7 +67,8 @@
         246,
         15
       ],
-      "kind": "u8g2gl-only"
+      "kind": "u8g2gl-only",
+      "probe": "no-services-tfl_default"
     },
     {
       "id": "clock-after-first-minute",
@@ -67,7 +86,8 @@
         40,
         12
       ],
-      "kind": "either"
+      "kind": "either",
+      "probe": "clock-digits"
     }
   ]
 }

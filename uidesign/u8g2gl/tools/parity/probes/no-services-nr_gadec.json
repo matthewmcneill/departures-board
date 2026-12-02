@@ -1,0 +1,47 @@
+{
+  "name": "no-services-nr_gadec",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "nr_gadec with no services, against layoutsim made to show what the board shows (NationalRailBoard/TfLBoard/BusBoard::render(): the no-data label visible, row 0 and the list hidden). Backs nr_gadec's no-services-label entry.",
+  "project": {},
+  "runs": [
+    {
+      "screen": "nr_gadec",
+      "set": "nationalRailBoard-no-services",
+      "layout": {
+        "from": "modules/displayManager/boards/nationalRailBoard/layouts/layoutGadec.json",
+        "widgets": {
+          "noDataLabel": {
+            "visible": true
+          },
+          "row0Widget": {
+            "visible": false
+          },
+          "servicesWidget": {
+            "visible": false
+          }
+        }
+      },
+      "times": "0,500,5000,20000"
+    }
+  ],
+  "expected": [
+    {
+      "id": "seconds-after-first-second",
+      "cause": "harness",
+      "what": "Seconds clocks after 1 s (no wall clock in the test-run harness).",
+      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116",
+      "sets": "*",
+      "times": [
+        1000,
+        4294967295
+      ],
+      "kind": "either",
+      "region": [
+        96,
+        53,
+        80,
+        11
+      ]
+    }
+  ]
+}
