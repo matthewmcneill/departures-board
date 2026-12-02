@@ -44,6 +44,13 @@
  *        --project <dir> --screen <name> --layout <legacy layout JSON> [--mock <mock JSON>]
  *   The committed probes (probes/<name>.json), one or all:
  *        --probe <name> | --probes
+ *   Everything: every screen with each of its board's sets, then every probe:
+ *        --all
+ *
+ *              A set may have a time window (windows.json): the times at which its state is
+ *              the one the reference draws (the bounced sleep clock exists only after 60 s).
+ *              A compared time outside it is skipped, and reported as skipped with the reason,
+ *              never as a mismatch.
  *
  *              Screens with no layout JSON (the system boards) are compared with the firmware
  *              reference (firmware-ref/): the legacy boards' own drawing code, compiled with
@@ -77,6 +84,7 @@ const DEFAULT_PROJECT = resolve(HERE, '..', '..');
 const REPO = resolve(DEFAULT_PROJECT, '..', '..');
 const EXPECTED_DIR = join(HERE, 'expected');
 const PROBES_DIR = join(HERE, 'probes');
+const WINDOWS_FILE = join(HERE, 'windows.json');
 const STATES_FILE = join(DEFAULT_PROJECT, 'tools', 'samples', 'system', 'states.json');
 // The project compared: this one, or a probe copy (--project).
 let PROJECT = DEFAULT_PROJECT;
@@ -143,8 +151,8 @@ function parseArgs(argv) {
   const opts = { screen: 'nr_default', t: '0', step: 1000 / 60, scale: 1 };
   for (let i = 0; i < argv.length; i++) {
     const key = argv[i].replace(/^--/, '');
-    if (key === 'probes') {
-      opts.probes = true;
+    if (key === 'probes' || key === 'all') {
+      opts[key] = true;
       continue;
     }
     if (!['screen', 'set', 't', 'step', 'scale', 'u8g2gl', 'u8g2', 'project', 'layout', 'mock', 'probe'].includes(key)) {
@@ -581,10 +589,21 @@ function judge(legacy, ours, entries) {
  * @param spec { project, screen, set, ref: 'layoutsim' | 'firmware', layout?, mock?, times, entries }
  * @return { results: [{ ms, a, b, counts, unexplained }], info }
  */
+/** @brief A set's time window from windows.json, or undefined. */
+function windowFor(set) {
+  if (set === null || !existsSync(WINDOWS_FILE)) return undefined;
+  return JSON.parse(readFileSync(WINDOWS_FILE, 'utf8')).windows?.[set];
+}
+
 async function compare(spec, opts) {
   const previous = PROJECT;
   PROJECT = spec.project;
   try {
+    // --- A set's time window: compared times outside it are skipped, not judged ---
+    const window = windowFor(spec.set);
+    const skipped = window ? spec.times.filter((t) => t < window.from || t > window.to) : [];
+    spec = { ...spec, times: spec.times.filter((t) => !skipped.includes(t)) };
+    if (spec.times.length === 0) return { results: [], skipped, window, info: { frames: 0, clock: FALLBACK_CLOCK, ours: null } };
     const times = frameTimes(spec.times, opts.step);
     let clock = FALLBACK_CLOCK;
     if (spec.set !== null) {
@@ -601,7 +620,7 @@ async function compare(spec, opts) {
       const b = ours.frames.get(ms);
       return { ms, a, b, ...judge(a, b, expectedFor(spec.entries, spec.set, ms)) };
     });
-    return { results, info: { frames: times.length, clock, ours } };
+    return { results, skipped, window, info: { frames: times.length, clock, ours } };
   } finally {
     PROJECT = previous;
   }
@@ -766,13 +785,35 @@ async function main() {
     return;
   }
 
+  // --- Everything ---
+  if (opts.all) {
+    await runAll(opts);
+    return;
+  }
+
   // --- A comparison ---
   const spec = { ...specFromArgs(opts), entries: screenEntries(opts.screen) };
-  const { results, info } = await compare(spec, opts);
+  const summary = await runComparison(spec, opts, console.log);
+  if (!summary.parity) process.exitCode = 2;
+}
+
+/**
+ * @brief Runs one comparison and its probe checks, logging each frame.
+ * @return { parity, frames, compared, skipped, maxRaw, maxUnexplained, refused }
+ */
+async function runComparison(spec, opts, log) {
+  const { results, info, skipped, window } = await compare(spec, opts);
+  if (skipped.length > 0) {
+    log(`skipped ${skipped.length} time(s) outside set ${spec.set}'s window [${window.from}, ${window.to}] ms (${skipped.slice(0, 5).join(', ')}${skipped.length > 5 ? ', ...' : ''}): ${window.why}`);
+  }
+  if (results.length === 0) {
+    log(`no compared time lies in set ${spec.set}'s window: nothing compared`);
+    return { parity: true, frames: 0, compared: 0, skipped: skipped.length, maxRaw: 0, maxUnexplained: 0, refused: [] };
+  }
   const { ours } = info;
-  console.log(`screen ${spec.screen} | set ${spec.set ?? '(none)'} | reference ${spec.ref} | ${info.frames} frame(s) at ${opts.step.toFixed(2)} ms | clock ${new Date(info.clock * 1000).toISOString()}`);
-  console.log(`U8G2GL harness: ${ours.build}, ${ours.warnings} warning(s), Emscripten ${ours.toolchain.version} (${ours.toolchain.source})`);
-  if (ours.skipped.length > 0) console.log(`left out of the sets (not in the project yet): ${ours.skipped.length}, e.g. ${ours.skipped.slice(0, 3).join('; ')}`);
+  log(`screen ${spec.screen} | set ${spec.set ?? '(none)'} | reference ${spec.ref} | ${info.frames} frame(s) at ${opts.step.toFixed(2)} ms | clock ${new Date(info.clock * 1000).toISOString()}`);
+  log(`U8G2GL harness: ${ours.build}, ${ours.warnings} warning(s), Emscripten ${ours.toolchain.version} (${ours.toolchain.source})`);
+  if (ours.skipped.length > 0) log(`left out of the sets (not in the project yet): ${ours.skipped.length}, e.g. ${ours.skipped.slice(0, 3).join('; ')}`);
 
   // --- The probes behind the entries that accounted for pixels ---
   const used = new Set(results.flatMap((r) => [...r.counts.byEntry.keys()]));
@@ -784,17 +825,19 @@ async function main() {
         r = await runProbe(name, opts, { log: () => {} });
       } catch (error) {
         r = { parity: false };
-        console.log(`probe ${name} could not run: ${error.message}`);
+        log(`probe ${name} could not run: ${error.message}`);
       }
       if (!r.parity) refused.set(entry.id, name);
-      else console.log(`entry ${entry.id}: backed by probe ${name} (PARITY, ${r.frames} frames${r.cached ? ', cached' : ''})`);
+      else log(`entry ${entry.id}: backed by probe ${name} (PARITY, ${r.frames} frames${r.cached ? ', cached' : ''})`);
     }
   }
-  for (const [id, name] of refused) console.log(`entry ${id} REFUSED: its probe ${name} is not at parity (tmp/parity/probes/${name}/)`);
+  for (const [id, name] of refused) log(`entry ${id} REFUSED: its probe ${name} is not at parity (tmp/parity/probes/${name}/)`);
 
   mkdirSync(OUT_DIR, { recursive: true });
   const lit = (bits) => bits.reduce((n, b) => n + b, 0);
   let allParity = true;
+  let maxRaw = 0;
+  let maxUnexplained = 0;
   for (const r of results) {
     // A refused entry's pixels are unexplained.
     let { unexplained } = r;
@@ -812,15 +855,76 @@ async function main() {
     }
     const explained = [...r.counts.byEntry].filter(([id]) => !refused.has(id)).map(([id, n]) => `${id} ${n}`).join(', ');
     if (count !== 0) allParity = false;
-    console.log(
+    maxRaw = Math.max(maxRaw, r.counts.raw);
+    maxUnexplained = Math.max(maxUnexplained, count);
+    log(
       `t=${r.ms} ms: lit reference ${lit(r.a)}, U8G2GL ${lit(r.b)} | raw ${r.counts.raw} (reference only ${r.counts.legacyOnly}, U8G2GL only ${r.counts.oursOnly})` +
         ` | expected ${r.counts.raw - count}${explained ? ` [${explained}]` : ''} | unexplained ${count} | ${count === 0 ? 'PARITY' : 'MISMATCH'}`,
     );
   }
-  console.log(`${results.length} compared frame(s): ${allParity ? 'PARITY at every one' : 'MISMATCH at some'}`);
-  console.log(`PNGs: ${join(OUT_DIR, `${spec.screen}__${spec.set ?? 'none'}__t<ms>`)}-{legacy,u8g2gl,diff}.png`);
-  if (!allParity) process.exitCode = 2;
+  log(`${results.length} compared frame(s): ${allParity ? 'PARITY at every one' : 'MISMATCH at some'}`);
+  log(`PNGs: ${join(OUT_DIR, `${spec.screen}__${spec.set ?? 'none'}__t<ms>`)}-{legacy,u8g2gl,diff}.png`);
+  return { parity: allParity, frames: info.frames, compared: results.length, skipped: skipped.length, maxRaw, maxUnexplained, refused: [...refused.keys()] };
 }
+
+/** The sets each screen is checked with by --all: its own board's (gap 13: sets are project-wide). */
+function allRuns() {
+  const nrSets = ['nationalRailBoard', 'man', 'nationalRailBoard-no-services', 'nationalRailBoard-disruption', 'nationalRailBoard-long-filters'];
+  const states = JSON.parse(readFileSync(STATES_FILE, 'utf8'));
+  const runs = [];
+  const sweep = '0-59000/1000,500,999';
+  const paging = '4900-6300/100,10900-12300/100';
+  for (const screen of ['nr_default', 'nr_gadec', 'nr_replica', 'nr_swr']) {
+    for (const set of nrSets) runs.push({ screen, set, times: `${sweep},${paging},5500,6100,38000,47400,48300` });
+  }
+  for (const [screen, board] of [['tfl_default', 'tflBoard'], ['bus_default', 'busBoard']]) {
+    for (const set of [board, `${board}-no-services`]) runs.push({ screen, set, times: `${sweep},${paging}` });
+  }
+  runs.push({ screen: 'diagnostic', set: null, times: sweep });
+  for (const [set, state] of Object.entries(states)) {
+    // A windowed set is swept over its own window.
+    const w = windowFor(set);
+    const times = w ? `${w.from}-${w.to}/1000` : `${sweep},0-1000/50`;
+    runs.push({ screen: state.screen, set, times });
+  }
+  return runs;
+}
+
+/**
+ * @brief --all: every screen with each of its board's sets, then every probe; one line each
+ *        and a total.
+ */
+async function runAll(opts) {
+  // performance.now(): the legacy renderer pins Date.now() while it draws.
+  const started = performance.now();
+  let frames = 0;
+  let bad = 0;
+  const quiet = () => {};
+  const runs = allRuns();
+  console.log('screen            set                              compared  skipped  max raw  max unexplained  verdict');
+  for (const run of runs) {
+    const spec = { ...specFromArgs({ ...opts, screen: run.screen, set: run.set, times: parseTimes(run.times), project: undefined, layout: undefined, mock: undefined }), entries: screenEntries(run.screen) };
+    const r = await runComparison(spec, opts, quiet);
+    frames += r.compared;
+    if (!r.parity) bad++;
+    console.log(
+      `${run.screen.padEnd(17)} ${String(run.set ?? '(none)').padEnd(32)} ${String(r.compared).padStart(8)} ${String(r.skipped).padStart(8)} ${String(r.maxRaw).padStart(8)} ${String(r.maxUnexplained).padStart(16)}  ${r.parity ? 'PARITY' : 'MISMATCH'}${r.refused.length ? ` (refused: ${r.refused.join(', ')})` : ''}`,
+    );
+  }
+  const names = readdirSync(PROBES_DIR).filter((n) => n.endsWith('.json')).map((n) => n.replace(/\.json$/, '')).sort();
+  let probeFrames = 0;
+  let probesBad = 0;
+  for (const name of names) {
+    const r = await runProbe(name, opts, { force: true, log: quiet });
+    probeFrames += r.frames;
+    if (!r.parity) probesBad++;
+    console.log(`probe ${name.padEnd(28)} ${String(r.frames).padStart(5)} frame(s)  ${r.parity ? 'PARITY' : 'MISMATCH'}`);
+  }
+  const minutes = ((performance.now() - started) / 60000).toFixed(1);
+  console.log(`ALL: ${runs.length} comparison(s), ${frames} compared frame(s), ${bad === 0 ? '0 unexplained' : `${bad} not at parity`}; ${names.length} probe(s), ${probeFrames} frame(s), ${probesBad === 0 ? 'all at PARITY' : `${probesBad} not at parity`}; ${minutes} min`);
+  if (bad || probesBad) process.exitCode = 2;
+}
+
 
 main().catch((error) => {
   console.error(`parity: ${error.message}`);

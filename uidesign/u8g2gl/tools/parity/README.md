@@ -82,6 +82,26 @@ which the script generates with `scripts/build_fonts.py` when it is missing.
 **Build output** goes to `tmp/parity/` (git-ignored): the U8G2GL build cache in `cache/`,
 the staged framework in `framework/`, and the PNGs.
 
+## Everything at once: `--all`
+
+```bash
+node uidesign/u8g2gl/tools/parity/parity.mjs --all
+```
+
+runs every screen with each of its own board's sets (the departures screens over 0–59 s,
+their page turns and WO2's animation times; the system screens over 0–59 s and every 50 ms
+of the first second; a windowed set over its window), then every probe, and prints one line
+each and a total. The exit status is 2 if anything is not at parity. `docs/REPLICATION.md`
+records a run and its duration.
+
+## Time windows (`windows.json`)
+
+A set may be valid only at some times: `sleeping-bounced` is the sleep clock after its first
+bounce at 60 s, and `sleeping` the clock before it. `windows.json` gives such a set's window
+(`from`, `to` in ms, inclusive, and `why`). A compared time outside the window is **skipped**:
+the harness prints how many and the reason, and never judges or reports it as a mismatch. A
+run whose every time is outside the window compares nothing and says so.
+
 ## Screens
 
 | Screen | U8G2GL file | Legacy layout | Default set |

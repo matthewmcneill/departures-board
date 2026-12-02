@@ -1,0 +1,15 @@
+{
+  "about": "Time windows for sample sets: the frame times (ms, inclusive) at which a set's state is the one the reference draws. parity.mjs skips a compared time outside its set's window, says which and why, and never reports it as a mismatch. Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0.",
+  "windows": {
+    "sleeping": {
+      "from": 0,
+      "to": 59999,
+      "why": "The sleep clock before its first bounce and before its minute changes: SleepingBoard::tick() first moves the pair when more than 60 000 ms have passed since onActivate() (sleepingBoard.cpp:76), and the reference's clock reaches the next minute at 60 s. The set holds offset (0, 0) and the minute at t = 0."
+    },
+    "sleeping-bounced": {
+      "from": 60001,
+      "to": 119999,
+      "why": "The sleep clock after its first bounce (sleepingBoard.cpp:76: from t > 60 000 ms, at random(20), random(10) = 13, 6 in the reference) and before the next minute: the set holds offset (13, 6) and the clock one minute on."
+    }
+  }
+}
