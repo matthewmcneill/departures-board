@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/widgets/wd_weather/wd_weather.xml
+  Description: The weather icon (legacy weatherWidget, Gadec's design).
+-->
+<widget name="wd_weather" extends="u8g2gl_obj">
+    <api label="Weather" category="Indicators" description="The weather as one icon, from the OpenWeather condition and day or night; nothing while there is none." icon="cloud-sun">
+        <prop name="font" type="font" required="true" help="The icon font (WeatherIcons11: A clear day, B clear night, C/D few clouds day/night, E clouds, F rain, G thunder, H snow, I mist)." />
+        <prop name="available" type="bool" default="false" help="Whether there is weather to show. Usually bound." />
+        <prop name="condition_id" type="int" default="800" help="The OpenWeather condition id. Usually bound." />
+        <prop name="is_night" type="bool" default="false" help="Night, for the clear and few-clouds icons. Usually bound." />
+        <bind name="bind_available" type="bool" setter="bind_available" />
+        <bind name="bind_condition_id" type="int" setter="bind_condition_id" />
+        <bind name="bind_is_night" type="bool" setter="bind_is_night" />
+    </api>
+</widget>

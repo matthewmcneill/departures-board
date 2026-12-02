@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/widgets/wd_service_list/wd_service_list.xml
+  Description: The departures table (legacy serviceListWidget, Gadec's design). The
+               application fills each instance with the rows it shows: row 0 and the paged
+               list are two instances, and the board splits its services between them.
+-->
+<widget name="wd_service_list" extends="u8g2gl_obj">
+    <api label="Service list" category="Text" description="Departures, one per row, paging a row at a time when they do not fit, then sweeping back to the first page." icon="table">
+        <prop name="font" type="font" required="true" help="Font for every cell (the legacy default is Underground10)." />
+        <prop name="max_rows" type="int" default="16" help="Row capacity, which sizes the generated storage. The legacy widget holds 16." />
+        <prop name="max_cols" type="int" default="5" help="Cells per row: ordinal, time, destination, platform, expected. Sizes the storage." />
+        <prop name="max_cell_chars" type="int" default="40" help="Usable characters per cell; a longer cell is stored truncated, and drawn with '...' when it is wider than its column." />
+        <prop name="row_pitch" type="int" default="13" help="Row height in pixels. Rows per page is the height divided by this. The legacy widget fixes it at 13 for every font." />
+        <prop name="scroll_dwell_ms" type="int" default="5000" help="How long each page is held before the next row scrolls in, in ms." />
+        <prop name="scroll_duration_ms" type="int" default="1000" help="How long one row's scroll, and the sweep back to the first page, take, in ms." />
+        <element name="column" access="add_column" help="One column, left to right. A width of 0 hides the column's cells.">
+            <arg name="width" type="int" help="Column width in pixels." />
+            <arg name="align" type="enum" values="left,center,right" emit="DB_ALIGN_{VALUE^^}" help="Alignment within the column. Right-aligned text ends one pixel short of the column, as on the board." />
+        </element>
+        <data name="rows" access="add_row" capacity="max_rows" help="One service per row.">
+            <field name="cells" type="string" repeat="max_cols" max_len="max_cell_chars" help="The row's cells, one per column." />
+        </data>
+    </api>
+</widget>

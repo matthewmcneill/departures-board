@@ -14,7 +14,9 @@
 #include "u8g2gl_generated_config.h"
 
 // --- Runtime (§13.7) ---
+#include <cstddef>
 #include <cstdint>
+#include <initializer_list>
 
 #include "u8g2gl/u8g2gl_core.h"
 #include "u8g2gl/u8g2gl_style.h"
@@ -83,7 +85,7 @@ extern u8g2gl_subject_string_n<511, 1> ui_subject_first_service_calling;
 void ui_set_first_service_calling(const char* value);
 
 // has_services (bool)
-extern u8g2gl_subject_bool_n<1> ui_subject_has_services;
+extern u8g2gl_subject_bool_n<3> ui_subject_has_services;
 void ui_set_has_services(bool value);
 
 // no_data_text (string)
@@ -224,6 +226,11 @@ extern const uint8_t* const ui_font_u8g2_font_5x7_tr;
 // type. To call through one, include the class's own header.
 class u8g2gl_clock;
 class u8g2gl_label;
+class wd_location_filters;
+class wd_message_pool;
+class wd_service_list;
+class wd_weather;
+class wd_wifi_status;
 
 // --- Screens (§13.7) ---
 
@@ -235,8 +242,54 @@ uint32_t ui_screen_nr_default_tick(uint32_t now_ms);
 void ui_screen_nr_default_render(U8G2& display);
 extern u8g2gl_screen ui_screen_nr_default;
 // Its named objects (§9.2), each bound to its static in ui_screen_nr_default.cpp:
+extern wd_location_filters& ui_nr_default_location_filters;
+extern wd_weather& ui_nr_default_weather;
+extern wd_wifi_status& ui_nr_default_wifi;
 extern u8g2gl_clock& ui_nr_default_clock;
+extern wd_service_list& ui_nr_default_row0;
+extern wd_service_list& ui_nr_default_services;
+extern wd_message_pool& ui_nr_default_messages;
 extern u8g2gl_label& ui_nr_default_no_data;
+// row0 <data name="rows">: begin(), add_row() per row (the widget's add_row()), commit() (§9.2)
+struct ui_nr_default_row0_rows_t {
+    /** @brief Start a batch: the widget's begin(). */
+    void begin() const;
+    /** @brief Stage one row through add_row(); false past capacity(), the widget's own refusal. */
+    bool add_row(const char* const* cells, size_t cells_count) const;
+    /** @brief The same row, each repeated field as a list. */
+    bool add_row(std::initializer_list<const char*> cells) const;
+    /** @brief Publish the batch: the widget's commit(). */
+    void commit() const;
+    /** @brief Rows this instance holds, as its XML declares them. */
+    size_t capacity() const { return 1; }
+};
+extern const ui_nr_default_row0_rows_t ui_nr_default_row0_rows;
+// services <data name="rows">: begin(), add_row() per row (the widget's add_row()), commit() (§9.2)
+struct ui_nr_default_services_rows_t {
+    /** @brief Start a batch: the widget's begin(). */
+    void begin() const;
+    /** @brief Stage one row through add_row(); false past capacity(), the widget's own refusal. */
+    bool add_row(const char* const* cells, size_t cells_count) const;
+    /** @brief The same row, each repeated field as a list. */
+    bool add_row(std::initializer_list<const char*> cells) const;
+    /** @brief Publish the batch: the widget's commit(). */
+    void commit() const;
+    /** @brief Rows this instance holds, as its XML declares them. */
+    size_t capacity() const { return 15; }
+};
+extern const ui_nr_default_services_rows_t ui_nr_default_services_rows;
+// messages <data name="messages">: begin(), add_row() per row (the widget's add_message()), commit() (§9.2)
+struct ui_nr_default_messages_messages_t {
+    /** @brief Start a batch: the widget's begin(). */
+    void begin() const;
+    /** @brief Stage one row through add_message(); false past capacity(), the widget's own refusal. */
+    bool add_row(int32_t pool, const char* text) const;
+    /** @brief Publish the batch: the widget's commit(). */
+    void commit() const;
+    /** @brief Rows this instance holds, as its XML declares them. */
+    size_t capacity() const { return 20; }
+};
+extern const ui_nr_default_messages_messages_t ui_nr_default_messages_messages;
 
 // --- Project (§13.7) ---
 // init is ordered: construct, set properties, apply styles, then register

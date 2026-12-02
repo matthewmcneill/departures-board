@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/widgets/wd_message_pool/wd_message_pool.xml
+  Description: The scrolling message line (legacy scrollingMessagePoolWidget over
+               scrollingTextWidget, Gadec's design): a carousel over the board's message
+               pools with one message interleaved between them.
+-->
+<widget name="wd_message_pool" extends="u8g2gl_obj">
+    <api label="Message pool" category="Text" description="One line of messages, each scrolled through once or held 5 s, with an interleaved message between them." icon="messages-square">
+        <prop name="font" type="font" required="true" help="Font for the messages (the legacy default is NatRailSmall9)." />
+        <prop name="max_messages" type="int" default="20" help="Message capacity across every pool, which sizes the storage. The legacy pools hold 10 each." />
+        <prop name="max_message_chars" type="int" default="255" help="Usable characters per message; a longer one is stored truncated." />
+        <prop name="interleaved" type="string" setter="set_interleaved" default="" help="The message shown between pool messages: on National Rail the first service's calling points, else the data's attribution. Usually bound." />
+        <prop name="initial_delay_ms" type="int" default="3000" help="Hold before a message starts to scroll, in ms." />
+        <prop name="scroll_step_ms" type="int" default="40" help="A scroll step is due this long after the last, in ms; one pixel per step, so speed also depends on how often frames are drawn, as on the board." />
+        <prop name="static_dwell_ms" type="int" default="2000" help="How long a message that fits is shown after the initial delay, in ms (5 s in all on the board)." />
+        <bind name="bind_interleaved" type="string" setter="bind_interleaved" />
+        <data name="messages" access="add_message" capacity="max_messages" help="The pools' messages in carousel order. Consecutive rows with the same pool number form one pool.">
+            <field name="pool" type="int" min="0" max="255" help="Which pool the message belongs to (the board's data-source pool, the global pool)." />
+            <field name="text" type="string" max_len="max_message_chars" help="The message." />
+        </data>
+    </api>
+</widget>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/widgets/wd_location_filters/wd_location_filters.xml
+  Description: The header's station name and filters (legacy locationAndFiltersWidget,
+               Gadec's design).
+-->
+<widget name="wd_location_filters" extends="u8g2gl_obj">
+    <api label="Location and filters" category="Text" description="The station name, truncated to at most 60% of the width, then the filters in the rest, scrolling when they do not fit." icon="map-pin">
+        <prop name="font" type="font" required="true" help="Font for both texts (the legacy default is NatRailSmall9)." />
+        <prop name="location" type="string" default="" help="The station or stop name. Usually bound." />
+        <prop name="filters" type="string" default="" help="The filters: 'via …', 'to … [Plat N]'. Usually bound." />
+        <prop name="max_location_pct" type="int" default="60" help="The most of the width the name may take, in percent." />
+        <prop name="initial_delay_ms" type="int" default="3000" help="Hold before the filters start to scroll, in ms." />
+        <prop name="scroll_step_ms" type="int" default="40" help="A scroll step is due this long after the last, in ms; one pixel per step." />
+        <bind name="bind_location" type="string" setter="bind_location" />
+        <bind name="bind_filters" type="string" setter="bind_filters" />
+    </api>
+</widget>

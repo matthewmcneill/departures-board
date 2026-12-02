@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/widgets/wd_wifi_status/wd_wifi_status.xml
+  Description: The WiFi signal icon (legacy wifiStatusWidget, Gadec's design).
+-->
+<widget name="wd_wifi_status" extends="u8g2gl_obj">
+    <api label="WiFi status" category="Indicators" description="WiFi signal as one to four bars; a cross when disconnected, blinking once a second after 30 s." icon="wifi">
+        <prop name="font" type="font" required="true" help="The icon font (WifiIcons11: 1-4 bars, X disconnected)." />
+        <prop name="connected" type="bool" default="true" help="Whether WiFi is connected. Usually bound." />
+        <prop name="rssi" type="int" default="-50" help="Signal strength in dBm: below -85 one bar, -75 two, -65 three, else four. Usually bound." />
+        <prop name="blink_after_ms" type="int" default="30000" help="How long after disconnecting the cross starts to blink, in ms." />
+        <prop name="blink_period_ms" type="int" default="1000" help="The cross's blink toggle period, in ms." />
+        <bind name="bind_connected" type="bool" setter="bind_connected" />
+        <bind name="bind_rssi" type="int" setter="bind_rssi" />
+    </api>
+</widget>

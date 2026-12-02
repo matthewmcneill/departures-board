@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/widgets/wd_train_formation/wd_train_formation.xml
+  Description: The first service's train, coach by coach (legacy trainFormationWidget,
+               Gadec's design).
+-->
+<widget name="wd_train_formation" extends="u8g2gl_obj">
+    <api label="Train formation" category="Indicators" description="The train's coaches, cycling numbers, loading gauges and facility icons; a marquee when they do not fit." icon="train-front">
+        <prop name="font" type="font" required="true" help="Font for the coach numbers (the legacy widget uses u8g2_font_5x7_tr)." />
+        <prop name="icon_font" type="font" required="true" help="Font for the facility icons: U+E001 first class, U+E002 wheelchair, U+E003 bicycle (FormationIcons7)." />
+        <prop name="max_coaches" type="int" default="12" help="Coach capacity, which sizes the storage. The legacy data holds 12." />
+        <prop name="interval_ms" type="int" default="3000" help="How long each mode (numbers, loading, facilities) is shown, in ms." />
+        <prop name="marquee_step_ms" type="int" default="50" help="The marquee moves a pixel when this long has passed since the last move, in ms." />
+        <data name="coaches" access="add_coach" capacity="max_coaches" help="The coaches, front first.">
+            <field name="number" type="int" min="0" max="255" help="Coach number, as shown on the coach." />
+            <field name="class_type" type="enum" values="standard,first" help="Standard or first class." />
+            <field name="wheelchair" type="bool" help="Has a wheelchair space." />
+            <field name="bike" type="bool" help="Has bicycle storage." />
+            <field name="loading_pct" type="int" min="0" max="100" help="How full, in percent." />
+        </data>
+    </api>
+</widget>

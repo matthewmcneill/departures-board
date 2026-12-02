@@ -10,27 +10,108 @@
 #include "u8g2gl/u8g2gl_coord.h"
 #include "u8g2gl/u8g2gl_draw.h"
 #include "u8g2gl/u8g2gl_label.h"
+#include "u8g2gl/u8g2gl_rows.h"
+#include "wd_location_filters.hpp"
+#include "wd_message_pool.hpp"
+#include "wd_service_list.hpp"
+#include "wd_weather.hpp"
+#include "wd_wifi_status.hpp"
 
 // --- Objects, in document order: index is draw order (§13.3) ---
-static u8g2gl_clock ui_obj_clock;  // 0
-static u8g2gl_label ui_obj_no_data;  // 1
+static wd_location_filters ui_obj_location_filters;  // 0
+static wd_weather ui_obj_weather;  // 1
+static wd_wifi_status ui_obj_wifi;  // 2
+static u8g2gl_clock ui_obj_clock;  // 3
+static wd_service_list ui_obj_row0;  // 4
+static wd_service_list ui_obj_services;  // 5
+static wd_message_pool ui_obj_messages;  // 6
+static u8g2gl_label ui_obj_no_data;  // 7
 // "header_sep" is not here: no object required (§13.5)
 // "footer_sep" is not here: no object required (§13.5)
 
 // --- Handles: the named objects ui.hpp declares (§9.2) ---
+wd_location_filters& ui_nr_default_location_filters = ui_obj_location_filters;
+wd_weather& ui_nr_default_weather = ui_obj_weather;
+wd_wifi_status& ui_nr_default_wifi = ui_obj_wifi;
 u8g2gl_clock& ui_nr_default_clock = ui_obj_clock;
+wd_service_list& ui_nr_default_row0 = ui_obj_row0;
+wd_service_list& ui_nr_default_services = ui_obj_services;
+wd_message_pool& ui_nr_default_messages = ui_obj_messages;
 u8g2gl_label& ui_nr_default_no_data = ui_obj_no_data;
+
+// --- Collection storage: one buffer per instance per <data> (§9.2, §18) ---
+// Each sized from its own instance's props, capacity x row bytes; the row
+// layout follows from the manifest's <field>s, so this is the buffer's size,
+// never an assumption about the widget's.
+// row0 <data name="rows">: 1 row × 208 bytes (cells: 5 × string, 41 bytes each, max_len 40 + 1, at 0; padded to 4) = 208 bytes
+static constexpr u8g2gl_rows_field ui_rows_row0_rows_fields[] = {
+    {0, 41, 5, U8G2GL_FIELD_STRING},  // cells
+};
+static constexpr u8g2gl_rows_layout ui_rows_row0_rows_layout = {ui_rows_row0_rows_fields, 208, 1};
+alignas(4) static uint8_t ui_rows_row0_rows[208];
+// services <data name="rows">: 15 rows × 208 bytes (cells: 5 × string, 41 bytes each, max_len 40 + 1, at 0; padded to 4) = 3120 bytes
+static constexpr u8g2gl_rows_field ui_rows_services_rows_fields[] = {
+    {0, 41, 5, U8G2GL_FIELD_STRING},  // cells
+};
+static constexpr u8g2gl_rows_layout ui_rows_services_rows_layout = {ui_rows_services_rows_fields, 208, 1};
+alignas(4) static uint8_t ui_rows_services_rows[3120];
+// messages <data name="messages">: 20 rows × 260 bytes (pool: int, 4 bytes, at 0; text: string, 256 bytes, max_len 255 + 1, at 4; padded to 4) = 5200 bytes
+static constexpr u8g2gl_rows_field ui_rows_messages_messages_fields[] = {
+    {0, 4, 1, U8G2GL_FIELD_INT},  // pool
+    {4, 256, 1, U8G2GL_FIELD_STRING},  // text
+};
+static constexpr u8g2gl_rows_layout ui_rows_messages_messages_layout = {ui_rows_messages_messages_fields, 260, 2};
+alignas(4) static uint8_t ui_rows_messages_messages[5200];
+
+// --- Collection facades: the typed fill API ui.hpp declares (§9.2) ---
+// Each forwards to the widget's own begin(), access method and commit().
+const ui_nr_default_row0_rows_t ui_nr_default_row0_rows{};
+void ui_nr_default_row0_rows_t::begin() const { ui_obj_row0.begin(); }
+bool ui_nr_default_row0_rows_t::add_row(const char* const* cells, size_t cells_count) const {
+    return u8g2gl_row_added([&] { return ui_obj_row0.add_row(cells, cells_count); });
+}
+bool ui_nr_default_row0_rows_t::add_row(std::initializer_list<const char*> cells) const {
+    return add_row(cells.begin(), cells.size());
+}
+void ui_nr_default_row0_rows_t::commit() const { ui_obj_row0.commit(); }
+const ui_nr_default_services_rows_t ui_nr_default_services_rows{};
+void ui_nr_default_services_rows_t::begin() const { ui_obj_services.begin(); }
+bool ui_nr_default_services_rows_t::add_row(const char* const* cells, size_t cells_count) const {
+    return u8g2gl_row_added([&] { return ui_obj_services.add_row(cells, cells_count); });
+}
+bool ui_nr_default_services_rows_t::add_row(std::initializer_list<const char*> cells) const {
+    return add_row(cells.begin(), cells.size());
+}
+void ui_nr_default_services_rows_t::commit() const { ui_obj_services.commit(); }
+const ui_nr_default_messages_messages_t ui_nr_default_messages_messages{};
+void ui_nr_default_messages_messages_t::begin() const { ui_obj_messages.begin(); }
+bool ui_nr_default_messages_messages_t::add_row(int32_t pool, const char* text) const {
+    return u8g2gl_row_added([&] { return ui_obj_messages.add_message(pool, text); });
+}
+void ui_nr_default_messages_messages_t::commit() const { ui_obj_messages.commit(); }
 
 // --- Object and parent tables (§13.3) ---
 // Parallel arrays: parents[i] is the index of the object containing objs[i],
 // or U8G2GL_NO_PARENT directly under <view>. Visibility and clipping walk
 // up this table at render time.
 static u8g2gl_obj* const ui_screen_nr_default_objs[] = {
+    &ui_obj_location_filters,
+    &ui_obj_weather,
+    &ui_obj_wifi,
     &ui_obj_clock,
+    &ui_obj_row0,
+    &ui_obj_services,
+    &ui_obj_messages,
     &ui_obj_no_data,
 };
 static const uint8_t ui_screen_nr_default_parents[] = {
+    U8G2GL_NO_PARENT,  // ui_obj_location_filters
+    U8G2GL_NO_PARENT,  // ui_obj_weather
+    U8G2GL_NO_PARENT,  // ui_obj_wifi
     U8G2GL_NO_PARENT,  // ui_obj_clock
+    U8G2GL_NO_PARENT,  // ui_obj_row0
+    U8G2GL_NO_PARENT,  // ui_obj_services
+    U8G2GL_NO_PARENT,  // ui_obj_messages
     U8G2GL_NO_PARENT,  // ui_obj_no_data
 };
 
@@ -43,11 +124,46 @@ void ui_screen_nr_default_init() {
     // No styles to apply.
 
     // --- Step 3: Set properties ---
+    ui_obj_location_filters.set_coords(0, 0, 192, 11);
+    ui_obj_location_filters.set_font(ui_font_natrail_small_9);
+
+    ui_obj_weather.set_coords(192, 0, 12, 11);
+    ui_obj_weather.set_font(ui_font_weather_icons_11);
+
+    ui_obj_wifi.set_coords(204, 0, 12, 11);
+    ui_obj_wifi.set_font(ui_font_wifi_icons_11);
+
     ui_obj_clock.set_coords(216, 0, 40, 11);
     ui_obj_clock.set_font(ui_font_underground_clock_8);
     ui_obj_clock.set_format(U8G2GL_CLOCK_HH_MM);
     ui_obj_clock.set_secondary_font(ui_font_natrail_clock_small_7);
     ui_obj_clock.set_blink(true);
+
+    ui_obj_row0.set_coords(0, 13, 256, 14);
+    ui_obj_row0.set_font(ui_font_natrail_tall_12);
+    ui_obj_row0.set_max_rows(1);
+    ui_obj_row0.add_column(24, DB_ALIGN_LEFT);  // <column>
+    ui_obj_row0.add_column(40, DB_ALIGN_LEFT);  // <column>
+    ui_obj_row0.add_column(120, DB_ALIGN_LEFT);  // <column>
+    ui_obj_row0.add_column(16, DB_ALIGN_CENTER);  // <column>
+    ui_obj_row0.add_column(55, DB_ALIGN_RIGHT);  // <column>
+    ui_obj_row0.attach_rows(0, u8g2gl_rows(ui_rows_row0_rows, 1, &ui_rows_row0_rows_layout));  // <data name="rows">
+
+    ui_obj_services.set_coords(0, 26, 256, 26);
+    ui_obj_services.set_font(ui_font_natrail_tall_12);
+    ui_obj_services.set_max_rows(15);
+    ui_obj_services.set_scroll_dwell_ms(5000);
+    ui_obj_services.set_scroll_duration_ms(1000);
+    ui_obj_services.add_column(24, DB_ALIGN_LEFT);  // <column>
+    ui_obj_services.add_column(40, DB_ALIGN_LEFT);  // <column>
+    ui_obj_services.add_column(120, DB_ALIGN_LEFT);  // <column>
+    ui_obj_services.add_column(16, DB_ALIGN_CENTER);  // <column>
+    ui_obj_services.add_column(55, DB_ALIGN_RIGHT);  // <column>
+    ui_obj_services.attach_rows(0, u8g2gl_rows(ui_rows_services_rows, 15, &ui_rows_services_rows_layout));  // <data name="rows">
+
+    ui_obj_messages.set_coords(0, 53, 256, 11);
+    ui_obj_messages.set_font(ui_font_natrail_small_9);
+    ui_obj_messages.attach_rows(0, u8g2gl_rows(ui_rows_messages_messages, 20, &ui_rows_messages_messages_layout));  // <data name="messages">
 
     ui_obj_no_data.set_coords(10, 26, 236, 15);
     ui_obj_no_data.set_font(ui_font_natrail_tall_12);
@@ -57,7 +173,17 @@ void ui_screen_nr_default_init() {
     // partly configured object (§13.7) ---
     // Each bind_*() returns false only when a pool is full. The pools are
     // sized from exactly these bindings ([D-21]), so the result is not checked.
+    ui_obj_location_filters.bind_location(&ui_subject_station_name);
+    ui_obj_location_filters.bind_filters(&ui_subject_station_filters);
+    ui_obj_weather.bind_available(&ui_subject_weather_available);
+    ui_obj_weather.bind_condition_id(&ui_subject_weather_condition_id);
+    ui_obj_weather.bind_is_night(&ui_subject_weather_is_night);
+    ui_obj_wifi.bind_connected(&ui_subject_wifi_connected);
+    ui_obj_wifi.bind_rssi(&ui_subject_wifi_rssi);
     ui_obj_clock.bind_time(&ui_subject_clock_time);
+    ui_obj_row0.bind_flag_if_eq(&ui_subject_has_services, false, U8G2GL_FLAG_HIDDEN);
+    ui_obj_services.bind_flag_if_eq(&ui_subject_has_services, false, U8G2GL_FLAG_HIDDEN);
+    ui_obj_messages.bind_interleaved(&ui_subject_first_service_calling);
     ui_obj_no_data.bind_text(&ui_subject_no_data_text);
     ui_obj_no_data.bind_flag_if_eq(&ui_subject_has_services, true, U8G2GL_FLAG_HIDDEN);
 }
@@ -72,7 +198,13 @@ void ui_screen_nr_default_deactivate() {}
 // --- tick: the soonest deadline across every object ([D-15]) ---
 uint32_t ui_screen_nr_default_tick(uint32_t now_ms) {
     uint32_t next = U8G2GL_IDLE;
+    next = u8g2gl_min(next, ui_obj_location_filters.tick(now_ms));
+    next = u8g2gl_min(next, ui_obj_weather.tick(now_ms));
+    next = u8g2gl_min(next, ui_obj_wifi.tick(now_ms));
     next = u8g2gl_min(next, ui_obj_clock.tick(now_ms));
+    next = u8g2gl_min(next, ui_obj_row0.tick(now_ms));
+    next = u8g2gl_min(next, ui_obj_services.tick(now_ms));
+    next = u8g2gl_min(next, ui_obj_messages.tick(now_ms));
     next = u8g2gl_min(next, ui_obj_no_data.tick(now_ms));
     return next;
 }
@@ -85,9 +217,15 @@ void ui_screen_nr_default_render(U8G2& display) {
     // container and a hidden container hides its children (§11.3). A draw
     // call has no object, so its visibility is the build-time guard (§13.5).
     // A bound draw call inside a container is drawn inside that container's clip, as an object would be (§13.5).
-    u8g2gl_render_object(display, ui_screen_nr_default_objs, ui_screen_nr_default_parents, 0);  // ui_obj_clock
+    u8g2gl_render_object(display, ui_screen_nr_default_objs, ui_screen_nr_default_parents, 0);  // ui_obj_location_filters
+    u8g2gl_render_object(display, ui_screen_nr_default_objs, ui_screen_nr_default_parents, 1);  // ui_obj_weather
+    u8g2gl_render_object(display, ui_screen_nr_default_objs, ui_screen_nr_default_parents, 2);  // ui_obj_wifi
+    u8g2gl_render_object(display, ui_screen_nr_default_objs, ui_screen_nr_default_parents, 3);  // ui_obj_clock
+    u8g2gl_render_object(display, ui_screen_nr_default_objs, ui_screen_nr_default_parents, 4);  // ui_obj_row0
+    u8g2gl_render_object(display, ui_screen_nr_default_objs, ui_screen_nr_default_parents, 5);  // ui_obj_services
+    u8g2gl_render_object(display, ui_screen_nr_default_objs, ui_screen_nr_default_parents, 6);  // ui_obj_messages
+    u8g2gl_render_object(display, ui_screen_nr_default_objs, ui_screen_nr_default_parents, 7);  // ui_obj_no_data
     u8g2gl_draw_line(display, 0, 11, 255, 11);  // header_sep: no object (§13.5)
-    u8g2gl_render_object(display, ui_screen_nr_default_objs, ui_screen_nr_default_parents, 1);  // ui_obj_no_data
     u8g2gl_draw_line(display, 0, 51, 255, 51);  // footer_sep: no object (§13.5)
 }
 
@@ -95,7 +233,7 @@ void ui_screen_nr_default_render(U8G2& display) {
 u8g2gl_screen ui_screen_nr_default = {
     ui_screen_nr_default_objs,
     ui_screen_nr_default_parents,
-    2,
+    8,
     ui_screen_nr_default_init,
     ui_screen_nr_default_activate,
     ui_screen_nr_default_deactivate,
