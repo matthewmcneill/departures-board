@@ -10,7 +10,9 @@
     "no_data_text": "No services found.",
     "weather_available": true,
     "weather_condition_id": 800,
-    "weather_is_night": false
+    "weather_is_night": false,
+    "wifi_connected": true,
+    "wifi_rssi": -50
   },
   "rows": {
     "screens/screen_nr_default.xml": {
@@ -110,13 +112,14 @@
       ],
       "messages": [
         {
+          "pool": 0,
           "text": "Major engineering work is taking place between London Euston and Milton Keynes Central from Good Friday 3 April to Wednesday 8 "
         },
         {
+          "pool": 0,
           "text": "Major engineering work is taking place between Preston and Glasgow Central / Edinburgh from Saturday 4 April to Easter Monday 6"
         }
-      ],
-      "formation": []
+      ]
     }
   }
 }

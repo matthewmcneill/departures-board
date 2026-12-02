@@ -1,0 +1,125 @@
+{
+  "u8g2gl_samples": 1,
+  "values": {
+    "station_name": "Manchester Piccadilly",
+    "station_filters": "via Crewe, Stoke-on-Trent, Macclesfield and Stockport [Plat 9]",
+    "clock_time": 1775245020,
+    "platform": "9",
+    "first_service_calling": "Calling at Stockport (20:00), Macclesfield (20:15), Stoke-on-Trent (20:30), Stafford (20:45), Wolverhampton (21:05), Birmingham",
+    "has_services": true,
+    "no_data_text": "No services found.",
+    "weather_available": true,
+    "weather_condition_id": 800,
+    "weather_is_night": false,
+    "wifi_connected": true,
+    "wifi_rssi": -50
+  },
+  "rows": {
+    "screens/screen_nr_default.xml": {
+      "row0": [
+        {
+          "cells": [
+            "1st",
+            "19:55",
+            "London Paddington",
+            "9",
+            "On time"
+          ]
+        }
+      ],
+      "services": [
+        {
+          "cells": [
+            "2nd",
+            "19:38",
+            "London Victoria",
+            "12",
+            "19:41"
+          ]
+        },
+        {
+          "cells": [
+            "3rd",
+            "",
+            "Clapham Junction",
+            "",
+            ""
+          ]
+        },
+        {
+          "cells": [
+            "4th",
+            "19:39",
+            "Epsom Downs",
+            "15",
+            "On time"
+          ]
+        },
+        {
+          "cells": [
+            "5th",
+            "19:39",
+            "London Waterloo",
+            "7",
+            "On time"
+          ]
+        },
+        {
+          "cells": [
+            "6th",
+            "19:39",
+            "London Waterloo",
+            "10",
+            "On time"
+          ]
+        },
+        {
+          "cells": [
+            "7th",
+            "19:40",
+            "Teddington",
+            "5",
+            "On time"
+          ]
+        },
+        {
+          "cells": [
+            "8th",
+            "19:41",
+            "London Victoria",
+            "12",
+            "19:43"
+          ]
+        },
+        {
+          "cells": [
+            "9th",
+            "19:42",
+            "Portsmouth Harbour",
+            "13",
+            "On time"
+          ]
+        },
+        {
+          "cells": [
+            "10th",
+            "19:42",
+            "Guildford",
+            "11",
+            "On time"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "pool": 0,
+          "text": "A reduced train service will be running to and from London Waterloo from Good Friday 3 April to Easter Monday 6 April inclusive"
+        },
+        {
+          "pool": 0,
+          "text": "Trains between Norwood Junction / Crystal Palace and New Cross Gate may be delayed by up to 20 minutes, cancelled or diverted. "
+        }
+      ]
+    }
+  }
+}

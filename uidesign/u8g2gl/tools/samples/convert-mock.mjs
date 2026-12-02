@@ -24,7 +24,7 @@
  *                status. A layout with four columns draws the first four;
  *              - messages are the message pool, one row each; the first service's calling
  *                points are a subject (first_service_calling), interleaved by the pool;
- *              - formation is the first service's coaches.
+ *              - formation is the first service's coaches, on the SWR screen only.
  *              Rows go only to the board's screens that exist in the project when the
  *              converter runs: re-run it after adding a screen.
  *
@@ -33,7 +33,8 @@
  *              mock JSON beside this script (mock/) so layoutsim can render them too:
  *              - nationalRailBoard-no-services: no services, no formation, no calling points;
  *              - nationalRailBoard-disruption: the 2nd service cancelled, the 4th delayed, and
- *                an alert first in the message pool.
+ *                an alert first in the message pool;
+ *              - nationalRailBoard-long-filters: filters wider than the header, so they scroll.
  *
  * Usage (from the repository root):
  *   node uidesign/u8g2gl/tools/samples/convert-mock.mjs            # --all
@@ -43,7 +44,7 @@
  * Exported Functions:
  * - parseMock(doc): The mock as layoutsim's MockDataManager holds it
  * - toSampleSet(mock, options): The U8G2GL sample set for it
- * - deriveNoServices(doc), deriveDisruption(doc): The derived mock documents
+ * - deriveNoServices(doc), deriveDisruption(doc), deriveLongFilters(doc): The derived mocks
  * - BOARD_SCREENS, DEFAULT_CLOCK: The screens each board kind fills, and each file's clock
  */
 
@@ -120,7 +121,9 @@ export function parseMock(doc) {
     services: [],
     messages: [],
     coaches: [],
-    weather: { present: false, id: 800, isNight: false },
+    // No mock weather: layoutsim's SystemState default (test/mocks/SystemState.hpp), which is
+    // what layoutsim draws whatever the mock says.
+    weather: { present: true, id: 800, isNight: false },
   };
 
   // --- Step 2: The header ---
@@ -208,13 +211,17 @@ export function toSampleSet(mock, options) {
     weather_available: mock.weather.present,
     weather_condition_id: mock.weather.id,
     weather_is_night: mock.weather.isNight,
+    // layoutsim's SystemState defaults: connected, -50 dBm (four bars).
+    wifi_connected: true,
+    wifi_rssi: -50,
   };
 
   const cells = (svc) => ({ cells: [svc.ordinal, svc.time, svc.destination, svc.platform, svc.status] });
   const elementRows = {
     row0: mock.services.slice(0, 1).map(cells),
     services: mock.services.slice(1).map(cells),
-    messages: mock.messages.map((text) => ({ text })),
+    // One pool (layoutsim's g_msgPool); a second pool would carry pool 1.
+    messages: mock.messages.map((text) => ({ pool: 0, text })),
   };
   if (options.board === 'nr') {
     elementRows.formation = mock.coaches.map((c) => ({
@@ -226,7 +233,11 @@ export function toSampleSet(mock, options) {
     }));
   }
   const rows = {};
-  for (const screen of options.screens) rows[screen] = elementRows;
+  for (const screen of options.screens) {
+    // The formation is drawn only by the SWR layout (layoutSWR.json's formationWidget).
+    const { formation, ...others } = elementRows;
+    rows[screen] = screen.endsWith('_swr.xml') && formation !== undefined ? elementRows : others;
+  }
   return { u8g2gl_samples: 1, values, rows };
 }
 
@@ -236,6 +247,13 @@ export function deriveNoServices(doc) {
   out.services = [];
   out.header.firstServiceCalling = '';
   out.header.firstServiceFormation = [];
+  return out;
+}
+
+/** @brief nationalRailBoard.json with filters too wide for the header, so they scroll. */
+export function deriveLongFilters(doc) {
+  const out = structuredClone(doc);
+  out.header.callingPoint = 'via Crewe, Stoke-on-Trent, Macclesfield and Stockport [Plat 9]';
   return out;
 }
 
@@ -283,7 +301,7 @@ function main(argv) {
     }
     const nr = JSON.parse(readFileSync(join(MOCK_DIR, 'nationalRailBoard.json'), 'utf8'));
     mkdirSync(DERIVED_MOCK_DIR, { recursive: true });
-    for (const [suffix, derive] of [['no-services', deriveNoServices], ['disruption', deriveDisruption]]) {
+    for (const [suffix, derive] of [['no-services', deriveNoServices], ['disruption', deriveDisruption], ['long-filters', deriveLongFilters]]) {
       const name = `nationalRailBoard-${suffix}`;
       const doc = derive(nr);
       writeFileSync(join(DERIVED_MOCK_DIR, `${name}.json`), `${JSON.stringify(doc, null, 2)}\n`);

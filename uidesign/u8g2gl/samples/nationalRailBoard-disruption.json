@@ -10,7 +10,9 @@
     "no_data_text": "No services found.",
     "weather_available": true,
     "weather_condition_id": 800,
-    "weather_is_night": false
+    "weather_is_night": false,
+    "wifi_connected": true,
+    "wifi_rssi": -50
   },
   "rows": {
     "screens/screen_nr_default.xml": {
@@ -110,99 +112,16 @@
       ],
       "messages": [
         {
+          "pool": 0,
           "text": "Disruption between Stockport and Crewe: trains may be cancelled or delayed by up to 30 minutes."
         },
         {
+          "pool": 0,
           "text": "A reduced train service will be running to and from London Waterloo from Good Friday 3 April to Easter Monday 6 April inclusive"
         },
         {
+          "pool": 0,
           "text": "Trains between Norwood Junction / Crystal Palace and New Cross Gate may be delayed by up to 20 minutes, cancelled or diverted. "
-        }
-      ],
-      "formation": [
-        {
-          "number": 1,
-          "class_type": "standard",
-          "wheelchair": true,
-          "bike": false,
-          "loading_pct": 30
-        },
-        {
-          "number": 2,
-          "class_type": "standard",
-          "wheelchair": false,
-          "bike": true,
-          "loading_pct": 50
-        },
-        {
-          "number": 3,
-          "class_type": "first",
-          "wheelchair": true,
-          "bike": true,
-          "loading_pct": 80
-        },
-        {
-          "number": 4,
-          "class_type": "standard",
-          "wheelchair": false,
-          "bike": false,
-          "loading_pct": 100
-        },
-        {
-          "number": 5,
-          "class_type": "standard",
-          "wheelchair": false,
-          "bike": false,
-          "loading_pct": 40
-        },
-        {
-          "number": 6,
-          "class_type": "standard",
-          "wheelchair": true,
-          "bike": false,
-          "loading_pct": 20
-        },
-        {
-          "number": 7,
-          "class_type": "standard",
-          "wheelchair": false,
-          "bike": false,
-          "loading_pct": 10
-        },
-        {
-          "number": 8,
-          "class_type": "standard",
-          "wheelchair": false,
-          "bike": true,
-          "loading_pct": 60
-        },
-        {
-          "number": 9,
-          "class_type": "standard",
-          "wheelchair": false,
-          "bike": false,
-          "loading_pct": 90
-        },
-        {
-          "number": 10,
-          "class_type": "standard",
-          "wheelchair": false,
-          "bike": false,
-          "loading_pct": 70
-        },
-        {
-          "number": 11,
-          "class_type": "first",
-          "wheelchair": true,
-          "bike": false,
-          "loading_pct": 5
-        },
-        {
-          "number": 12,
-          "class_type": "standard",
-          "wheelchair": false,
-          "bike": false,
-          "loading_pct": 55
         }
       ]
     }

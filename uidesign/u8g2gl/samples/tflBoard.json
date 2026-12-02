@@ -10,7 +10,9 @@
     "no_data_text": "No arrivals scheduled.",
     "weather_available": true,
     "weather_condition_id": 800,
-    "weather_is_night": false
+    "weather_is_night": false,
+    "wifi_connected": true,
+    "wifi_rssi": -50
   },
   "rows": {}
 }
