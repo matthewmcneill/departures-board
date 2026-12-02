@@ -1,0 +1,56 @@
+{
+  "screen": "nr_swr",
+  "about": "Differences from layoutsim that parity.mjs accepts for screen_nr_swr. Each entry is justified by the firmware (cause: firmware, the owner's ruling 'Match the firmware') or by a limit of the U8G2GL test-run harness (cause: harness), and accounts only for differing pixels of its kind inside its region, for its sets and times. Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0.",
+  "entries": [
+    {
+      "id": "no-services-label",
+      "cause": "firmware",
+      "what": "With no services the board hides row 0 and the list and shows the no-data label. layoutsim runs no board code, so it keeps the label hidden (the layout JSON's visible: false). Verified pixel for pixel against layoutsim with the label made visible (tmp/probes/layoutDefault-no-services.json): 0 differing pixels. On SWR the label shares its box with the message line (both 32,17,224,14), and the firmware draws glyphs transparent (displayManager.cpp:99, setFontMode(1)), so the message's pixels stay under the label's glyphs; layoutsim never sets the font mode, so it draws them solid and erases them. With the label made visible in layoutsim the difference is exactly those 65 overlap pixels, and it falls to 0 when the probe's glyphs are drawn solid (WO3-REPORT.md, probes).",
+      "firmware": "modules/displayManager/boards/nationalRailBoard/nationalRailBoard.cpp:338-342 (NationalRailBoard::render(): noDataLabel.setText(\"No services found.\"); row0Widget/servicesWidget.setVisible(false); noDataLabel.setVisible(true))",
+      "sets": [
+        "nationalRailBoard-no-services"
+      ],
+      "times": "*",
+      "region": [
+        32,
+        17,
+        224,
+        14
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "seconds-clock-after-first-second",
+      "cause": "harness",
+      "what": "A seconds display changes every second. The legacy clock reads the host clock (pinned to the set's clock_time + t); U8G2GL's wd_clock shows the clock_time subject, which the application's u8g2gl_wall_clock advances, and the test-run harness has no wall clock (WO1 gap 3), so from t = 1 s the seconds (and from 60 s the minutes) differ. The digits at t < 1 s are checked and match.",
+      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116 (clockWidget::render(): timeMgr->updateCurrentTime() at every draw)",
+      "sets": "*",
+      "times": [
+        1000,
+        4294967295
+      ],
+      "region": [
+        190,
+        51,
+        66,
+        13
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "plat-label-centred",
+      "cause": "firmware",
+      "what": "The firmware draws the 'Plat' text primitive with drawText() centred in its 18x13 box, which clips the right edge of the 't' (the text is 19 px wide, so it starts at x 5 and the box's clip, written as x + w - 1, ends at x 22). layoutsim draws it with drawStr() at 5, 6, unclipped.",
+      "firmware": "tools/layoutsim/scripts/gen_layout_cpp.py:224 (a text primitive becomes drawText(display, text, x, y, w, h, TextAlign::align, false, font) in the generated layoutSWR.cpp's render()); layoutsim: tools/layoutsim/src/layoutParser.hpp:268 (drawStr(prim.x1, prim.y1, text))",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        5,
+        6,
+        20,
+        13
+      ],
+      "kind": "legacy-only"
+    }
+  ]
+}

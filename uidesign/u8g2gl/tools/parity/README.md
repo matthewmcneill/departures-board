@@ -94,7 +94,7 @@ the staged framework in `framework/`, and the PNGs.
 | `bus_default` | `screens/screen_bus_default.xml` | `modules/displayManager/boards/busBoard/layouts/layoutDefault.json` | `busBoard` |
 | `diagnostic` | `screens/screen_diagnostic.xml` | `modules/displayManager/boards/systemBoard/layouts/layoutDiagnostic.json` | none |
 
-Only `nr_default` exists in WO1. The other system screens (Splash, Loading, Message,
+The four National Rail screens exist from WO3; TfL, Bus and Diagnostic come in WO4–WO5. The other system screens (Splash, Loading, Message,
 Sleeping, Wizard, Help, Firmware update) have **no layout JSON**: their boards draw in C++,
 so layoutsim cannot render them, and WO5 compares them against firmware screenshots.
 

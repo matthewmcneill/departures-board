@@ -28,6 +28,49 @@
           "text": "Trains between Norwood Junction / Crystal Palace and New Cross Gate may be delayed by up to 20 minutes, cancelled or diverted. "
         }
       ]
+    },
+    "screens/screen_nr_gadec.xml": {
+      "row0": [],
+      "services": [],
+      "messages": [
+        {
+          "pool": 0,
+          "text": "A reduced train service will be running to and from London Waterloo from Good Friday 3 April to Easter Monday 6 April inclusive"
+        },
+        {
+          "pool": 0,
+          "text": "Trains between Norwood Junction / Crystal Palace and New Cross Gate may be delayed by up to 20 minutes, cancelled or diverted. "
+        }
+      ]
+    },
+    "screens/screen_nr_replica.xml": {
+      "row0": [],
+      "services": [],
+      "messages": [
+        {
+          "pool": 0,
+          "text": "A reduced train service will be running to and from London Waterloo from Good Friday 3 April to Easter Monday 6 April inclusive"
+        },
+        {
+          "pool": 0,
+          "text": "Trains between Norwood Junction / Crystal Palace and New Cross Gate may be delayed by up to 20 minutes, cancelled or diverted. "
+        }
+      ]
+    },
+    "screens/screen_nr_swr.xml": {
+      "row0": [],
+      "services": [],
+      "messages": [
+        {
+          "pool": 0,
+          "text": "A reduced train service will be running to and from London Waterloo from Good Friday 3 April to Easter Monday 6 April inclusive"
+        },
+        {
+          "pool": 0,
+          "text": "Trains between Norwood Junction / Crystal Palace and New Cross Gate may be delayed by up to 20 minutes, cancelled or diverted. "
+        }
+      ],
+      "formation": []
     }
   }
 }

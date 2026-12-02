@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/screens/screen_nr_gadec.xml
+  Description: National Rail, Gadec layout (Gadec's original design), from
+               modules/displayManager/boards/nationalRailBoard/layouts/layoutGadec.json.
+               Document order is the firmware's draw order (the JSON's widget order; this
+               layout has no primitives). No weather or wifi icons.
+-->
+<screen name="nr_gadec">
+    <view>
+        <wd_location_filters name="location_filters" x="0" y="0" width="256" height="13"
+                             font="natrail_small_9" bind_location="station_name" bind_filters="station_filters" />
+
+        <!-- row0Widget: the first service; the ordinal column is 0 wide, so hidden -->
+        <wd_service_list name="row0" x="0" y="13" width="256" height="15"
+                         font="natrail_tall_12" max_rows="1">
+            <column width="0" align="left" />
+            <column width="34" align="left" />
+            <column width="150" align="left" />
+            <column width="16" align="center" />
+            <column width="55" align="right" />
+            <bind_flag_if_eq subject="has_services" ref_value="false" flag="hidden" />
+        </wd_service_list>
+
+        <!-- msgWidget -->
+        <wd_message_pool name="messages" x="0" y="28" width="256" height="13"
+                         font="natrail_small_9" bind_interleaved="first_service_calling" />
+
+        <!-- servicesWidget: one row a page, still pitched at 13 px -->
+        <wd_service_list name="services" x="0" y="41" width="256" height="14"
+                         font="natrail_small_9" max_rows="15"
+                         scroll_dwell_ms="5000" scroll_duration_ms="1000">
+            <column width="34" align="left" />
+            <column width="34" align="left" />
+            <column width="116" align="left" />
+            <column width="16" align="center" />
+            <column width="55" align="right" />
+            <bind_flag_if_eq subject="has_services" ref_value="false" flag="hidden" />
+        </wd_service_list>
+
+        <!-- sysClock: HH_MM_SS in NatRailClockLarge9, no secondary font, no blink. The JSON
+             gives no alignment and clockWidget leaves it uninitialised; left (0) is what the
+             heap gives the layoutsim build, and what the parity check finds. -->
+        <wd_clock name="clock" x="96" y="53" width="64" height="11"
+                  font="natrail_clock_large_9" format="hh_mm_ss" blink="false" align="left"
+                  bind_time="clock_time" />
+
+        <!-- noDataLabel -->
+        <wd_text name="no_data" x="10" y="41" width="236" height="14"
+                 font="natrail_tall_12" valign="center" bind_text="no_data_text">
+            <bind_flag_if_eq subject="has_services" ref_value="true" flag="hidden" />
+        </wd_text>
+    </view>
+</screen>

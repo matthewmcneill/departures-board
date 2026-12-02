@@ -6,14 +6,14 @@
 
 #include "ui.hpp"
 
-#include "u8g2gl/u8g2gl_clock.h"
 #include "u8g2gl/u8g2gl_coord.h"
 #include "u8g2gl/u8g2gl_draw.h"
-#include "u8g2gl/u8g2gl_label.h"
 #include "u8g2gl/u8g2gl_rows.h"
+#include "wd_clock.hpp"
 #include "wd_location_filters.hpp"
 #include "wd_message_pool.hpp"
 #include "wd_service_list.hpp"
+#include "wd_text.hpp"
 #include "wd_weather.hpp"
 #include "wd_wifi_status.hpp"
 
@@ -21,11 +21,11 @@
 static wd_location_filters ui_obj_location_filters;  // 0
 static wd_weather ui_obj_weather;  // 1
 static wd_wifi_status ui_obj_wifi;  // 2
-static u8g2gl_clock ui_obj_clock;  // 3
+static wd_clock ui_obj_clock;  // 3
 static wd_service_list ui_obj_row0;  // 4
 static wd_service_list ui_obj_services;  // 5
 static wd_message_pool ui_obj_messages;  // 6
-static u8g2gl_label ui_obj_no_data;  // 7
+static wd_text ui_obj_no_data;  // 7
 // "header_sep" is not here: no object required (§13.5)
 // "footer_sep" is not here: no object required (§13.5)
 
@@ -33,11 +33,11 @@ static u8g2gl_label ui_obj_no_data;  // 7
 wd_location_filters& ui_nr_default_location_filters = ui_obj_location_filters;
 wd_weather& ui_nr_default_weather = ui_obj_weather;
 wd_wifi_status& ui_nr_default_wifi = ui_obj_wifi;
-u8g2gl_clock& ui_nr_default_clock = ui_obj_clock;
+wd_clock& ui_nr_default_clock = ui_obj_clock;
 wd_service_list& ui_nr_default_row0 = ui_obj_row0;
 wd_service_list& ui_nr_default_services = ui_obj_services;
 wd_message_pool& ui_nr_default_messages = ui_obj_messages;
-u8g2gl_label& ui_nr_default_no_data = ui_obj_no_data;
+wd_text& ui_nr_default_no_data = ui_obj_no_data;
 
 // --- Collection storage: one buffer per instance per <data> (§9.2, §18) ---
 // Each sized from its own instance's props, capacity x row bytes; the row
@@ -135,8 +135,9 @@ void ui_screen_nr_default_init() {
 
     ui_obj_clock.set_coords(216, 0, 40, 11);
     ui_obj_clock.set_font(ui_font_underground_clock_8);
-    ui_obj_clock.set_format(U8G2GL_CLOCK_HH_MM);
+    ui_obj_clock.set_align(U8G2GL_ALIGN_LEFT);
     ui_obj_clock.set_secondary_font(ui_font_natrail_clock_small_7);
+    ui_obj_clock.set_format(WD_CLOCK_HH_MM);
     ui_obj_clock.set_blink(true);
 
     ui_obj_row0.set_coords(0, 13, 256, 14);
@@ -167,7 +168,7 @@ void ui_screen_nr_default_init() {
 
     ui_obj_no_data.set_coords(10, 26, 236, 15);
     ui_obj_no_data.set_font(ui_font_natrail_tall_12);
-    ui_obj_no_data.set_align(U8G2GL_ALIGN_LEFT);
+    ui_obj_no_data.set_valign(WD_TEXT_CENTER);
 
     // --- Step 4: Register bindings, last, so no observer fires against a
     // partly configured object (§13.7) ---

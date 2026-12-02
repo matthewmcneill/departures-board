@@ -8,41 +8,41 @@
 
 // --- Subjects (§8) — storage sized from this document ([D-21]) ---
 
-// station_name: 1 observer; 1 object binding; no frame-dirty observer; 127 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<127, 1> ui_subject_station_name;
+// station_name: 3 observers; 3 object bindings; no frame-dirty observer; 127 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<127, 3> ui_subject_station_name;
 
-// station_filters: 1 observer; 1 object binding; no frame-dirty observer; 511 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<511, 1> ui_subject_station_filters;
+// station_filters: 3 observers; 3 object bindings; no frame-dirty observer; 511 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<511, 3> ui_subject_station_filters;
 
-// clock_time: 1 observer; 1 object binding; no frame-dirty observer.
-u8g2gl_subject_time_n<1> ui_subject_clock_time;
+// clock_time: 4 observers; 4 object bindings; no frame-dirty observer.
+u8g2gl_subject_time_n<4> ui_subject_clock_time;
 
-// platform: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 15 usable characters, so max_len + 1 bytes (§8.2).
+// platform: 1 observer; 1 object binding; no frame-dirty observer; 15 usable characters, so max_len + 1 bytes (§8.2).
 u8g2gl_subject_string_n<15, 1> ui_subject_platform;
 
-// first_service_calling: 1 observer; 1 object binding; no frame-dirty observer; 511 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<511, 1> ui_subject_first_service_calling;
+// first_service_calling: 4 observers; 4 object bindings; no frame-dirty observer; 511 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<511, 4> ui_subject_first_service_calling;
 
-// has_services: 3 observers; 3 object bindings; no frame-dirty observer.
-u8g2gl_subject_bool_n<3> ui_subject_has_services(false);
+// has_services: 12 observers; 12 object bindings; no frame-dirty observer.
+u8g2gl_subject_bool_n<12> ui_subject_has_services(false);
 
-// no_data_text: 1 observer; 1 object binding; no frame-dirty observer; 63 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<63, 1> ui_subject_no_data_text;
+// no_data_text: 4 observers; 4 object bindings; no frame-dirty observer; 63 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<63, 4> ui_subject_no_data_text;
 
-// weather_available: 1 observer; 1 object binding; no frame-dirty observer.
-u8g2gl_subject_bool_n<1> ui_subject_weather_available(false);
+// weather_available: 2 observers; 2 object bindings; no frame-dirty observer.
+u8g2gl_subject_bool_n<2> ui_subject_weather_available(false);
 
-// weather_condition_id: 1 observer; 1 object binding; no frame-dirty observer.
-u8g2gl_subject_int_n<1> ui_subject_weather_condition_id(800);
+// weather_condition_id: 2 observers; 2 object bindings; no frame-dirty observer.
+u8g2gl_subject_int_n<2> ui_subject_weather_condition_id(800);
 
-// weather_is_night: 1 observer; 1 object binding; no frame-dirty observer.
-u8g2gl_subject_bool_n<1> ui_subject_weather_is_night(false);
+// weather_is_night: 2 observers; 2 object bindings; no frame-dirty observer.
+u8g2gl_subject_bool_n<2> ui_subject_weather_is_night(false);
 
-// wifi_connected: 1 observer; 1 object binding; no frame-dirty observer.
-u8g2gl_subject_bool_n<1> ui_subject_wifi_connected(true);
+// wifi_connected: 2 observers; 2 object bindings; no frame-dirty observer.
+u8g2gl_subject_bool_n<2> ui_subject_wifi_connected(true);
 
-// wifi_rssi: 1 observer; 1 object binding; no frame-dirty observer.
-u8g2gl_subject_int_n<1> ui_subject_wifi_rssi(-60);
+// wifi_rssi: 2 observers; 2 object bindings; no frame-dirty observer.
+u8g2gl_subject_int_n<2> ui_subject_wifi_rssi(-60);
 
 // splash_notice: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 127 usable characters, so max_len + 1 bytes (§8.2).
 u8g2gl_subject_string_n<127, 1> ui_subject_splash_notice;

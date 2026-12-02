@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/screens/screen_nr_replica.xml
+  Description: National Rail, Replica layout (Gadec's design), from
+               modules/displayManager/boards/nationalRailBoard/layouts/layoutReplica.json.
+               Document order is the firmware's draw order: the JSON's widgets in order, then
+               its one primitive.
+-->
+<screen name="nr_replica">
+    <view>
+        <wd_location_filters name="location_filters" x="0" y="0" width="228" height="11"
+                             font="natrail_small_9" bind_location="station_name" bind_filters="station_filters" />
+
+        <!-- msgWidget -->
+        <wd_message_pool name="messages" x="0" y="27" width="256" height="12"
+                         font="natrail_small_9" bind_interleaved="first_service_calling" />
+
+        <!-- sysClock: HH_MM_SS in NatRailClockLarge9, left-aligned, no blink -->
+        <wd_clock name="clock" x="98" y="52" width="60" height="12"
+                  font="natrail_clock_large_9" format="hh_mm_ss" blink="false" align="left"
+                  bind_time="clock_time" />
+
+        <!-- row0Widget: the ordinal column is 0 wide, so hidden -->
+        <wd_service_list name="row0" x="0" y="13" width="256" height="14"
+                         font="natrail_tall_12" max_rows="1">
+            <column width="0" align="left" />
+            <column width="34" align="left" />
+            <column width="150" align="left" />
+            <column width="16" align="center" />
+            <column width="55" align="right" />
+            <bind_flag_if_eq subject="has_services" ref_value="false" flag="hidden" />
+        </wd_service_list>
+
+        <!-- servicesWidget: one row a page -->
+        <wd_service_list name="services" x="0" y="40" width="256" height="13"
+                         font="natrail_small_9" max_rows="15"
+                         scroll_dwell_ms="5000" scroll_duration_ms="1000">
+            <column width="34" align="left" />
+            <column width="34" align="left" />
+            <column width="116" align="left" />
+            <column width="16" align="center" />
+            <column width="55" align="right" />
+            <bind_flag_if_eq subject="has_services" ref_value="false" flag="hidden" />
+        </wd_service_list>
+
+        <!-- noDataLabel -->
+        <wd_text name="no_data" x="10" y="39" width="236" height="14"
+                 font="natrail_tall_12" valign="center" bind_text="no_data_text">
+            <bind_flag_if_eq subject="has_services" ref_value="true" flag="hidden" />
+        </wd_text>
+
+        <wd_wifi_status name="wifi" x="242" y="1" width="12" height="11" font="wifi_icons_11"
+                        bind_connected="wifi_connected" bind_rssi="wifi_rssi" />
+
+        <wd_weather name="weather" x="229" y="0" width="11" height="11" font="weather_icons_11"
+                    bind_available="weather_available" bind_condition_id="weather_condition_id"
+                    bind_is_night="weather_is_night" />
+
+        <!-- header_sep: the JSON draws to x2=256, one pixel off the panel -->
+        <u8g2gl_line name="header_sep" x1="0" y1="11" x2="255" y2="11" />
+    </view>
+</screen>

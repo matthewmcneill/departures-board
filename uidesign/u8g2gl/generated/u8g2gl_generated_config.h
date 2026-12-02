@@ -64,7 +64,7 @@ U8G2GL_REQUIRE_RUNTIME_AT_LEAST(0, 17, 0);
 #define U8G2GL_MAX_BINDINGS_PER_OBJ 3
 
 // The true sum across every object, never objects x bindings ([D-21]).
-#define U8G2GL_MAX_TOTAL_BINDINGS 13
+#define U8G2GL_MAX_TOTAL_BINDINGS 41
 
 // The project declares no styles.
 #define U8G2GL_MAX_STYLES 0

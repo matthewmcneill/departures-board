@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/screens/screen_nr_swr.xml
+  Description: National Rail, SWR layout (Gadec's design, after South Western Railway's
+               boards), from modules/displayManager/boards/nationalRailBoard/layouts/
+               layoutSWR.json. Document order is the firmware's draw order: the JSON's widgets
+               in order, then its primitives (the platform box, "Plat", the footer rule).
+               Two boxes run off the panel in the JSON (servicesWidget 54 + 13, sysClock
+               51 + 16); U8G2GL refuses that, so their heights are cut at the panel and
+               box_height carries the JSON's, which the widgets draw with.
+-->
+<screen name="nr_swr">
+    <view>
+        <!-- platformWidget: the platform filter, else "A" (NationalRailBoard::updateData()) -->
+        <wd_text name="platform" x="4" y="20" width="20" height="24"
+                 font="swr_clock_mega_13" valign="center" align="center" bind_text="platform" />
+
+        <!-- row0Widget: the ordinal and platform columns are 0 wide, so hidden -->
+        <wd_service_list name="row0" x="32" y="0" width="224" height="16"
+                         font="natrail_tall_12" max_rows="1">
+            <column width="0" align="left" />
+            <column width="34" align="left" />
+            <column width="126" align="left" />
+            <column width="0" align="right" />
+            <column width="60" align="right" />
+            <bind_flag_if_eq subject="has_services" ref_value="false" flag="hidden" />
+        </wd_service_list>
+
+        <!-- msgWidget, in the tall font -->
+        <wd_message_pool name="messages" x="32" y="17" width="224" height="14"
+                         font="natrail_tall_12" bind_interleaved="first_service_calling" />
+
+        <!-- servicesWidget: one row a page; the JSON's box is 13 high at y 54 -->
+        <wd_service_list name="services" x="0" y="54" width="190" height="10" box_height="13"
+                         font="natrail_small_9" max_rows="15">
+            <column width="32" align="center" />
+            <column width="30" align="left" />
+            <column width="70" align="left" />
+            <column width="0" align="right" />
+            <column width="50" align="right" />
+            <bind_flag_if_eq subject="has_services" ref_value="false" flag="hidden" />
+        </wd_service_list>
+
+        <!-- sysClock: HH_MM_SS, SWRClockHuge11 with NatRailSmall9 seconds, right-aligned,
+             no blink; the JSON's box is 16 high at y 51 -->
+        <wd_clock name="clock" x="190" y="51" width="66" height="13" box_height="16"
+                  font="swr_clock_huge_11" secondary_font="natrail_small_9"
+                  format="hh_mm_ss" blink="false" align="right" bind_time="clock_time" />
+
+        <!-- noDataLabel -->
+        <wd_text name="no_data" x="32" y="17" width="224" height="14"
+                 font="natrail_tall_12" valign="center" bind_text="no_data_text">
+            <bind_flag_if_eq subject="has_services" ref_value="true" flag="hidden" />
+        </wd_text>
+
+        <!-- formationWidget: the first service's coaches -->
+        <wd_train_formation name="formation" x="32" y="32" width="224" height="17"
+                            font="u8g2_font_5x7_tr" icon_font="formation_icons_7" />
+
+        <!-- boxPlat, labelPlat and lineFooter. The firmware draws "Plat" with
+             drawText(..., 5, 6, 18, 13, CENTER) (the generated layoutSWR.cpp); layoutsim
+             draws it with drawStr() at 5, 6. -->
+        <u8g2gl_box name="plat_box" x="0" y="0" width="28" height="51" filled="false" />
+        <wd_text name="plat_label" x="5" y="6" width="18" height="13"
+                 font="natrail_tall_12" valign="top" align="center" text="Plat" />
+        <u8g2gl_line name="footer_sep" x1="30" y1="50" x2="255" y2="50" />
+    </view>
+</screen>
