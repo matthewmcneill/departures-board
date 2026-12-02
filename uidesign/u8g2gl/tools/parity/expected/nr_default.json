@@ -1,0 +1,26 @@
+{
+  "screen": "nr_default",
+  "about": "Differences from layoutsim that parity.mjs accepts for screen_nr_default. Each entry is justified by the firmware (cause: firmware, the owner's ruling 'Match the firmware') or by a limit of the U8G2GL test-run harness (cause: harness), and accounts only for differing pixels of its kind inside its region, for its sets and times. Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0.",
+  "entries": [
+    {
+      "id": "no-services-label",
+      "cause": "firmware",
+      "what": "With no services the board hides row 0 and the list and shows the no-data label. layoutsim runs no board code, so it keeps the label hidden (the layout JSON's visible: false). Verified pixel for pixel against layoutsim with the label made visible (tmp/probes/layoutDefault-no-services.json): 0 differing pixels.",
+      "firmware": "modules/displayManager/boards/nationalRailBoard/nationalRailBoard.cpp:338-342 (NationalRailBoard::render(): noDataLabel.setText(\"No services found.\"); row0Widget/servicesWidget.setVisible(false); noDataLabel.setVisible(true))",
+      "sets": ["nationalRailBoard-no-services"],
+      "times": "*",
+      "region": [10, 26, 236, 15],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "clock-after-first-minute",
+      "cause": "harness",
+      "what": "The legacy clock reads the host clock (pinned to the set's clock_time + t), so its minute changes at t = 60 s. U8G2GL's clock shows the clock_time subject, which the application's u8g2gl_wall_clock keeps current; the test-run harness has no wall clock, so the subject keeps its sample value. A harness gap (WO1 gap 3), not a rendering difference: the digits match for the same time.",
+      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116 (clockWidget::render(): timeMgr->updateCurrentTime() each draw)",
+      "sets": "*",
+      "times": [60000, 4294967295],
+      "region": [216, 0, 40, 11],
+      "kind": "either"
+    }
+  ]
+}

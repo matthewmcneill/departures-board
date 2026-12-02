@@ -32,9 +32,16 @@
  *              renders frames at chosen times. The CLI exposes no command for it, so this
  *              script imports the built CLI's own modules (dist/node/design/...).
  *
+ *              Each compared frame's differing pixels are checked against the screen's
+ *              expected-difference list (expected/<screen>.json): the differences from
+ *              layoutsim the firmware reference justifies, each with its firmware source line.
+ *              The verdict is parity when every differing pixel is accounted for.
+ *
  * Usage (from the repository root, with Emscripten 5.0.3's em++ on PATH):
  *   node uidesign/u8g2gl/tools/parity/parity.mjs [--screen nr_default] [--set <name>]
- *        [--t <ms>] [--step <ms>] [--scale <n>] [--u8g2gl <dir>] [--u8g2 <dir>]
+ *        [--t <ms>[,<ms>...]] [--step <ms>] [--scale <n>] [--u8g2gl <dir>] [--u8g2 <dir>]
+ *   A probe, for a widget no committed screen places yet:
+ *        --project <dir> --screen <name> --layout <legacy layout JSON> [--mock <mock JSON>]
  *
  * Exported Functions:
  * - SCREENS, SET_MOCKS: The screen and sample-set tables (README.md mirrors them)
@@ -53,8 +60,11 @@ import { deflateSync } from 'node:zlib';
 process.env.TZ = 'UTC';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const PROJECT = resolve(HERE, '..', '..');
-const REPO = resolve(PROJECT, '..', '..');
+const DEFAULT_PROJECT = resolve(HERE, '..', '..');
+const REPO = resolve(DEFAULT_PROJECT, '..', '..');
+const EXPECTED_DIR = join(HERE, 'expected');
+// The project compared: this one, or a probe copy (--project).
+let PROJECT = DEFAULT_PROJECT;
 const OUT_DIR = join(REPO, 'tmp', 'parity');
 const LAYOUTSIM_DIST = join(REPO, 'tools', 'layoutsim', 'web', 'dist', 'layout_engine.js');
 const WIDTH = 256;
@@ -82,6 +92,7 @@ export const SET_MOCKS = {
   busBoard: 'tools/layoutsim/mock_data/busBoard.json',
   'nationalRailBoard-no-services': 'uidesign/u8g2gl/tools/samples/mock/nationalRailBoard-no-services.json',
   'nationalRailBoard-disruption': 'uidesign/u8g2gl/tools/samples/mock/nationalRailBoard-disruption.json',
+  'nationalRailBoard-long-filters': 'uidesign/u8g2gl/tools/samples/mock/nationalRailBoard-long-filters.json',
 };
 
 // The clock when a set gives none (or for no set): 2026-04-03 12:00:00 UTC.
@@ -89,30 +100,41 @@ const FALLBACK_CLOCK = Date.UTC(2026, 3, 3, 12) / 1000;
 
 // --- Arguments ---
 function parseArgs(argv) {
-  const opts = { screen: 'nr_default', t: 0, step: 1000 / 60, scale: 1 };
+  const opts = { screen: 'nr_default', t: '0', step: 1000 / 60, scale: 1 };
   for (let i = 0; i < argv.length; i++) {
     const key = argv[i].replace(/^--/, '');
-    if (!['screen', 'set', 't', 'step', 'scale', 'u8g2gl', 'u8g2'].includes(key)) {
+    if (!['screen', 'set', 't', 'step', 'scale', 'u8g2gl', 'u8g2', 'project', 'layout', 'mock'].includes(key)) {
       throw new Error(`unknown option ${argv[i]}`);
     }
     opts[key] = argv[++i];
   }
-  opts.t = Number(opts.t);
+  opts.times = String(opts.t).split(',').map(Number).sort((a, b) => a - b);
   opts.step = Number(opts.step);
   opts.scale = Number(opts.scale);
-  if (!(opts.screen in SCREENS)) throw new Error(`unknown screen '${opts.screen}'; one of ${Object.keys(SCREENS).join(', ')}`);
-  if (opts.set === undefined) opts.set = SCREENS[opts.screen].set;
-  if (opts.set !== null && !(opts.set in SET_MOCKS)) throw new Error(`unknown set '${opts.set}'; one of ${Object.keys(SET_MOCKS).join(', ')}`);
-  if (!(opts.t >= 0) || !(opts.step > 0) || !(opts.scale >= 1)) throw new Error('--t must be >= 0, --step > 0 and --scale >= 1');
+  if (opts.project !== undefined) PROJECT = resolve(opts.project);
+  if (opts.layout !== undefined) {
+    // A probe: the screen is the project's, the layout and mock are given.
+    opts.layout = resolve(opts.layout);
+    opts.mockFile = opts.mock === undefined ? null : resolve(opts.mock);
+    if (opts.set === undefined) opts.set = null;
+  } else {
+    if (!(opts.screen in SCREENS)) throw new Error(`unknown screen '${opts.screen}'; one of ${Object.keys(SCREENS).join(', ')}`);
+    opts.layout = join(REPO, SCREENS[opts.screen].layout);
+    if (opts.set === undefined) opts.set = SCREENS[opts.screen].set;
+    if (opts.set !== null && !(opts.set in SET_MOCKS)) throw new Error(`unknown set '${opts.set}'; one of ${Object.keys(SET_MOCKS).join(', ')}`);
+    opts.mockFile = opts.mock !== undefined ? resolve(opts.mock) : opts.set === null ? null : join(REPO, SET_MOCKS[opts.set]);
+  }
+  if (!opts.times.every((t) => t >= 0) || !(opts.step > 0) || !(opts.scale >= 1)) throw new Error('--t must be >= 0, --step > 0 and --scale >= 1');
   return opts;
 }
 
-// The frame times from 0 to t on the step, in whole milliseconds, ending exactly at t.
-function frameTimes(t, step) {
+// The frame times from 0 to the last compared time on the step, in whole milliseconds,
+// with every compared time included exactly.
+function frameTimes(compared, step) {
+  const last = compared[compared.length - 1];
   const times = [];
-  for (let i = 0; i * step < t; i++) times.push(Math.round(i * step));
-  times.push(Math.round(t));
-  return [...new Set(times)];
+  for (let i = 0; i * step < last; i++) times.push(Math.round(i * step));
+  return [...new Set([...times, ...compared.map(Math.round)])].sort((a, b) => a - b);
 }
 
 // =====================================================================================
@@ -140,10 +162,10 @@ function ensureLayoutsim() {
 }
 
 /**
- * @brief The legacy frame at the last time.
- * @return 1 byte per pixel, row-major, 1 lit.
+ * @brief The legacy frames at the compared times.
+ * @return Map of time -> 1 byte per pixel, row-major, 1 lit.
  */
-async function renderLegacy(layoutFile, mockFile, clockSeconds, times) {
+async function renderLegacy(layoutFile, mockFile, clockSeconds, times, compared) {
   ensureLayoutsim();
   const require = createRequire(import.meta.url);
   const createLayoutEngine = require(LAYOUTSIM_DIST);
@@ -161,21 +183,24 @@ async function renderLegacy(layoutFile, mockFile, clockSeconds, times) {
 
     // --- Step 2: The order test_wasm.js uses ---
     initEngine();
-    if (mockFile !== null) applyMockData(readFileSync(join(REPO, mockFile), 'utf8'));
-    const result = applyLayout(readFileSync(join(REPO, layoutFile), 'utf8'));
+    if (mockFile !== null) applyMockData(readFileSync(mockFile, 'utf8'));
+    const result = applyLayout(readFileSync(layoutFile, 'utf8'));
     if (result) throw new Error(`layoutsim refused ${layoutFile}: ${result}`);
 
-    // --- Step 3: Step the frames, keeping the last ---
-    let ptr = 0;
+    // --- Step 3: Step the frames, keeping the compared ones ---
+    const wanted = new Set(compared.map(Math.round));
+    const frames = new Map();
     for (const ms of times) {
       now = clockSeconds * 1000 + ms;
-      ptr = renderFrame(ms);
+      const ptr = renderFrame(ms);
+      if (ptr === 0) throw new Error('layoutsim returned no frame');
+      if (!wanted.has(ms)) continue;
+      const rgba = engine.HEAPU8.subarray(ptr, ptr + WIDTH * HEIGHT * 4);
+      const bits = new Uint8Array(WIDTH * HEIGHT);
+      for (let i = 0; i < bits.length; i++) bits[i] = rgba[i * 4] > 0 ? 1 : 0;
+      frames.set(ms, bits);
     }
-    if (ptr === 0) throw new Error('layoutsim returned no frame');
-    const rgba = engine.HEAPU8.subarray(ptr, ptr + WIDTH * HEIGHT * 4);
-    const bits = new Uint8Array(WIDTH * HEIGHT);
-    for (let i = 0; i < bits.length; i++) bits[i] = rgba[i * 4] > 0 ? 1 : 0;
-    return bits;
+    return frames;
   } finally {
     Date.now = realNow;
   }
@@ -294,10 +319,10 @@ function testRunSets(stage) {
 }
 
 /**
- * @brief The U8G2GL frame at the last time.
- * @return 1 byte per pixel, row-major, 1 lit; and what of the sets was left out.
+ * @brief The U8G2GL frames at the compared times.
+ * @return Map of time -> 1 byte per pixel, row-major, 1 lit; and what of the sets was left out.
  */
-async function renderU8g2gl(opts, screenName, times) {
+async function renderU8g2gl(opts, screenName, times, compared) {
   const u8g2gl = locateU8g2gl(opts.u8g2gl);
   const framework = frameworkRoot(u8g2gl, opts.u8g2);
   const { buildTestRunHarness } = await cliModule(u8g2gl, 'design/test-run/test-run-build.js');
@@ -327,6 +352,8 @@ async function renderU8g2gl(opts, screenName, times) {
   if (build.status === 'failed') {
     throw new Error(`harness build failed:\n${build.diagnostics.map((d) => `  ${d.file}:${d.line}:${d.column} ${d.message}`).join('\n')}`);
   }
+  const warnings = build.diagnostics.filter((d) => d.severity === 'warning');
+  for (const d of warnings.slice(0, 5)) console.warn(`warning: ${d.file}:${d.line}:${d.column} ${d.message}`);
   const harness = await loadHarness(build.harnessDir);
   if (!harness.screens.includes(screenName)) {
     throw new Error(`the project has no screen '${screenName}' (it has ${harness.screens.join(', ')})`);
@@ -334,12 +361,16 @@ async function renderU8g2gl(opts, screenName, times) {
   const run = await harness.run(screenName, times, opts.set ?? undefined);
 
   // --- Step 4: U8G2's vertical_top_lsb buffer to one byte per pixel ---
-  const frame = run.frames[run.frames.length - 1];
-  const bits = new Uint8Array(WIDTH * HEIGHT);
-  for (let y = 0; y < HEIGHT; y++) {
-    for (let x = 0; x < WIDTH; x++) bits[y * WIDTH + x] = (frame[(y >> 3) * WIDTH + x] >> (y & 7)) & 1;
+  const frames = new Map();
+  for (const ms of compared.map(Math.round)) {
+    const frame = run.frames[times.indexOf(ms)];
+    const bits = new Uint8Array(WIDTH * HEIGHT);
+    for (let y = 0; y < HEIGHT; y++) {
+      for (let x = 0; x < WIDTH; x++) bits[y * WIDTH + x] = (frame[(y >> 3) * WIDTH + x] >> (y & 7)) & 1;
+    }
+    frames.set(ms, bits);
   }
-  return { bits, skipped, build: build.status, toolchain: status.selected };
+  return { frames, skipped, build: build.status, warnings: warnings.length, toolchain: status.selected };
 }
 
 // =====================================================================================
@@ -388,16 +419,23 @@ export function writePng(path, width, height, rgb, scale = 1) {
   writeFileSync(path, Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]));
 }
 
-// Lit pixels white; in the diff, legacy only red, U8G2GL only green, both grey.
+// Lit pixels white; in the diff, both lit grey, unexplained legacy-only red and U8G2GL-only
+// green, and differences an expected entry accounts for in dim blue.
 function toRgb(bits) {
   const rgb = Buffer.alloc(bits.length * 3);
   bits.forEach((b, i) => rgb.fill(b ? 255 : 0, i * 3, i * 3 + 3));
   return rgb;
 }
-function diffRgb(legacy, ours) {
+function diffRgb(legacy, ours, unexplained) {
   const rgb = Buffer.alloc(legacy.length * 3);
   for (let i = 0; i < legacy.length; i++) {
-    const colour = legacy[i] && ours[i] ? [96, 96, 96] : legacy[i] ? [255, 48, 48] : ours[i] ? [48, 255, 48] : [0, 0, 0];
+    const differs = legacy[i] !== ours[i];
+    const colour =
+      legacy[i] && ours[i] ? [96, 96, 96]
+      : differs && !unexplained[i] ? [48, 96, 200]
+      : legacy[i] ? [255, 48, 48]
+      : ours[i] ? [48, 255, 48]
+      : [0, 0, 0];
     rgb.set(colour, i * 3);
   }
   return rgb;
@@ -407,10 +445,50 @@ function diffRgb(legacy, ours) {
 // Main
 // =====================================================================================
 
+/**
+ * @brief The screen's expected differences that apply to a set and time.
+ * Each entry: { id, what, firmware, sets: "*" | [names], times: "*" | [from, to] (ms, inclusive),
+ * region: [x, y, w, h], kind: "legacy-only" | "u8g2gl-only" | "either" }.
+ */
+function expectedFor(screen, set, ms) {
+  const file = join(EXPECTED_DIR, `${screen}.json`);
+  if (!existsSync(file)) return [];
+  const entries = JSON.parse(readFileSync(file, 'utf8')).entries ?? [];
+  return entries.filter(
+    (e) =>
+      (e.sets === '*' || e.sets.includes(set ?? 'none')) &&
+      (e.times === '*' || (ms >= e.times[0] && ms <= e.times[1])),
+  );
+}
+
+// Splits a frame's differing pixels into those an expected entry accounts for and the rest.
+function judge(legacy, ours, entries) {
+  const counts = { raw: 0, legacyOnly: 0, oursOnly: 0, unexplained: 0, byEntry: new Map() };
+  const unexplained = new Uint8Array(legacy.length);
+  for (let i = 0; i < legacy.length; i++) {
+    if (legacy[i] === ours[i]) continue;
+    counts.raw++;
+    const kind = legacy[i] ? 'legacy-only' : 'u8g2gl-only';
+    if (legacy[i]) counts.legacyOnly++;
+    else counts.oursOnly++;
+    const x = i % WIDTH;
+    const y = Math.floor(i / WIDTH);
+    const entry = entries.find(
+      (e) => (e.kind === 'either' || e.kind === kind) && x >= e.region[0] && y >= e.region[1] && x < e.region[0] + e.region[2] && y < e.region[1] + e.region[3],
+    );
+    if (entry) {
+      counts.byEntry.set(entry.id, (counts.byEntry.get(entry.id) ?? 0) + 1);
+    } else {
+      counts.unexplained++;
+      unexplained[i] = 1;
+    }
+  }
+  return { counts, unexplained };
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const screen = SCREENS[opts.screen];
-  const times = frameTimes(opts.t, opts.step);
+  const times = frameTimes(opts.times, opts.step);
 
   // --- Step 1: The set's clock, so both clocks show the same time ---
   let clock = FALLBACK_CLOCK;
@@ -419,34 +497,40 @@ async function main() {
     if (Number.isInteger(value)) clock = value;
   }
 
-  // --- Step 2: Both frames ---
-  const legacy = await renderLegacy(screen.layout, opts.set === null ? null : SET_MOCKS[opts.set], clock, times);
-  const ours = await renderU8g2gl(opts, opts.screen, times);
+  // --- Step 2: Both sides' frames ---
+  const legacy = await renderLegacy(opts.layout, opts.mockFile, clock, times, opts.times);
+  const ours = await renderU8g2gl(opts, opts.screen, times, opts.times);
 
-  // --- Step 3: The diff, the PNGs and the count ---
-  let differing = 0;
-  let legacyOnly = 0;
-  let oursOnly = 0;
-  for (let i = 0; i < legacy.length; i++) {
-    if (legacy[i] !== ours.bits[i]) {
-      differing++;
-      if (legacy[i]) legacyOnly++;
-      else oursOnly++;
-    }
-  }
-  mkdirSync(OUT_DIR, { recursive: true });
-  const stem = join(OUT_DIR, `${opts.screen}__${opts.set ?? 'none'}__t${opts.t}`);
-  writePng(`${stem}-legacy.png`, WIDTH, HEIGHT, toRgb(legacy), opts.scale);
-  writePng(`${stem}-u8g2gl.png`, WIDTH, HEIGHT, toRgb(ours.bits), opts.scale);
-  writePng(`${stem}-diff.png`, WIDTH, HEIGHT, diffRgb(legacy, ours.bits), opts.scale);
-
-  const lit = (bits) => bits.reduce((n, b) => n + b, 0);
-  console.log(`screen ${opts.screen} | set ${opts.set ?? '(none)'} | t=${opts.t} ms | ${times.length} frame(s) at ${opts.step.toFixed(2)} ms | clock ${new Date(clock * 1000).toISOString()}`);
-  console.log(`U8G2GL harness: ${ours.build}, Emscripten ${ours.toolchain.version} (${ours.toolchain.source})`);
+  console.log(`screen ${opts.screen} | set ${opts.set ?? '(none)'} | ${times.length} frame(s) at ${opts.step.toFixed(2)} ms | clock ${new Date(clock * 1000).toISOString()}`);
+  console.log(`U8G2GL harness: ${ours.build}, ${ours.warnings} warning(s), Emscripten ${ours.toolchain.version} (${ours.toolchain.source})`);
   if (ours.skipped.length > 0) console.log(`left out of the sets (not in the project yet): ${ours.skipped.length}, e.g. ${ours.skipped.slice(0, 3).join('; ')}`);
-  console.log(`lit pixels: legacy ${lit(legacy)}, U8G2GL ${lit(ours.bits)}`);
-  console.log(`differing pixels: ${differing} (legacy only ${legacyOnly}, U8G2GL only ${oursOnly})`);
-  console.log(`wrote ${stem}-{legacy,u8g2gl,diff}.png`);
+
+  // --- Step 3: Per compared time: the diff, the expected differences, the PNGs ---
+  mkdirSync(OUT_DIR, { recursive: true });
+  const lit = (bits) => bits.reduce((n, b) => n + b, 0);
+  let allParity = true;
+  for (const ms of opts.times.map(Math.round)) {
+    const a = legacy.get(ms);
+    const b = ours.frames.get(ms);
+    const { counts, unexplained } = judge(a, b, expectedFor(opts.screen, opts.set, ms));
+    // PNGs for every frame of a short run, and for any frame that is not at parity.
+    if (opts.times.length <= 20 || counts.unexplained > 0) {
+      const stem = join(OUT_DIR, `${opts.screen}__${opts.set ?? 'none'}__t${ms}`);
+      writePng(`${stem}-legacy.png`, WIDTH, HEIGHT, toRgb(a), opts.scale);
+      writePng(`${stem}-u8g2gl.png`, WIDTH, HEIGHT, toRgb(b), opts.scale);
+      writePng(`${stem}-diff.png`, WIDTH, HEIGHT, diffRgb(a, b, unexplained), opts.scale);
+    }
+    const explained = [...counts.byEntry].map(([id, n]) => `${id} ${n}`).join(', ');
+    const verdict = counts.unexplained === 0 ? 'PARITY' : 'MISMATCH';
+    if (counts.unexplained !== 0) allParity = false;
+    console.log(
+      `t=${ms} ms: lit legacy ${lit(a)}, U8G2GL ${lit(b)} | raw ${counts.raw} (legacy only ${counts.legacyOnly}, U8G2GL only ${counts.oursOnly})` +
+        ` | expected ${counts.raw - counts.unexplained}${explained ? ` [${explained}]` : ''} | unexplained ${counts.unexplained} | ${verdict}`,
+    );
+  }
+  console.log(`${opts.times.length} compared frame(s): ${allParity ? 'PARITY at every one' : 'MISMATCH at some'}`);
+  console.log(`PNGs: ${join(OUT_DIR, `${opts.screen}__${opts.set ?? 'none'}__t<ms>`)}-{legacy,u8g2gl,diff}.png`);
+  if (!allParity) process.exitCode = 2;
 }
 
 main().catch((error) => {
