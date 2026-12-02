@@ -1,0 +1,8 @@
+{
+  "u8g2gl_samples": 1,
+  "values": {
+    "wizard_join_line": "Join WiFi: Departures-Board",
+    "wizard_browse_line": "Connect to configure..."
+  },
+  "rows": {}
+}

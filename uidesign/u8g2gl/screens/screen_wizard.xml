@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/screens/screen_wizard.xml
+  Description: The WiFi setup wizard (Gadec's design), as WizardBoard::render() draws it
+               (wizardBoard.cpp). The application composes the join and browse lines from the
+               SSID and the access point's address, as the board does.
+-->
+<screen name="wizard">
+    <view>
+        <wd_text name="title" x="0" y="0" width="256" height="16" font="natrail_tall_12"
+                 valign="top" align="center" text="WiFi Setup Mode" />
+        <wd_text name="join" x="0" y="24" width="256" height="12" font="natrail_small_9"
+                 valign="top" align="center" bind_text="wizard_join_line" />
+        <wd_text name="browse" x="0" y="40" width="256" height="12" font="natrail_small_9"
+                 valign="top" align="center" bind_text="wizard_browse_line" />
+        <wd_text name="instructions" x="0" y="54" width="256" height="10" font="natrail_small_9"
+                 valign="top" truncate="true" text="Follow instructions on your phone" />
+    </view>
+</screen>

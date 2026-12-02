@@ -113,59 +113,59 @@ extern u8g2gl_subject_int_n<4> ui_subject_wifi_rssi;
 void ui_set_wifi_rssi(int32_t value);
 
 // splash_notice (string)
-extern u8g2gl_subject_string_n<127, 1> ui_subject_splash_notice;
+extern u8g2gl_subject_string_n<63, 1> ui_subject_splash_notice;
 void ui_set_splash_notice(const char* value);
 
 // loading_heading (string)
-extern u8g2gl_subject_string_n<63, 1> ui_subject_loading_heading;
+extern u8g2gl_subject_string_n<31, 2> ui_subject_loading_heading;
 void ui_set_loading_heading(const char* value);
 
 // progress_text (string)
-extern u8g2gl_subject_string_n<127, 1> ui_subject_progress_text;
+extern u8g2gl_subject_string_n<255, 2> ui_subject_progress_text;
 void ui_set_progress_text(const char* value);
 
 // progress_percent (int)
-extern u8g2gl_subject_int_n<1> ui_subject_progress_percent;
+extern u8g2gl_subject_int_n<2> ui_subject_progress_percent;
 void ui_set_progress_percent(int32_t value);
 
-// firmware_version (string)
-extern u8g2gl_subject_string_n<15, 1> ui_subject_firmware_version;
-void ui_set_firmware_version(const char* value);
-
-// build_time (string)
-extern u8g2gl_subject_string_n<31, 1> ui_subject_build_time;
-void ui_set_build_time(const char* value);
+// build_label (string)
+extern u8g2gl_subject_string_n<31, 2> ui_subject_build_label;
+void ui_set_build_label(const char* value);
 
 // message_header (string)
-extern u8g2gl_subject_string_n<63, 1> ui_subject_message_header;
+extern u8g2gl_subject_string_n<31, 2> ui_subject_message_header;
 void ui_set_message_header(const char* value);
 
 // message_title (string)
-extern u8g2gl_subject_string_n<127, 1> ui_subject_message_title;
+extern u8g2gl_subject_string_n<31, 2> ui_subject_message_title;
 void ui_set_message_title(const char* value);
 
 // message_line_1 (string)
-extern u8g2gl_subject_string_n<127, 1> ui_subject_message_line_1;
+extern u8g2gl_subject_string_n<47, 2> ui_subject_message_line_1;
 void ui_set_message_line_1(const char* value);
 
 // message_line_2 (string)
-extern u8g2gl_subject_string_n<127, 1> ui_subject_message_line_2;
+extern u8g2gl_subject_string_n<47, 2> ui_subject_message_line_2;
 void ui_set_message_line_2(const char* value);
 
 // message_line_3 (string)
-extern u8g2gl_subject_string_n<127, 1> ui_subject_message_line_3;
+extern u8g2gl_subject_string_n<47, 2> ui_subject_message_line_3;
 void ui_set_message_line_3(const char* value);
 
 // message_line_4 (string)
-extern u8g2gl_subject_string_n<127, 1> ui_subject_message_line_4;
+extern u8g2gl_subject_string_n<47, 1> ui_subject_message_line_4;
 void ui_set_message_line_4(const char* value);
 
 // message_warning (bool)
 extern u8g2gl_subject_bool_n<1> ui_subject_message_warning;
 void ui_set_message_warning(bool value);
 
+// firmware_downloading (bool)
+extern u8g2gl_subject_bool_n<9> ui_subject_firmware_downloading;
+void ui_set_firmware_downloading(bool value);
+
 // help_title (string)
-extern u8g2gl_subject_string_n<63, 1> ui_subject_help_title;
+extern u8g2gl_subject_string_n<31, 1> ui_subject_help_title;
 void ui_set_help_title(const char* value);
 
 // help_line_1 (string)
@@ -188,17 +188,29 @@ void ui_set_help_line_4(const char* value);
 extern u8g2gl_subject_string_n<127, 1> ui_subject_help_line_5;
 void ui_set_help_line_5(const char* value);
 
-// wizard_ssid (string)
-extern u8g2gl_subject_string_n<63, 1> ui_subject_wizard_ssid;
-void ui_set_wizard_ssid(const char* value);
+// wizard_join_line (string)
+extern u8g2gl_subject_string_n<63, 1> ui_subject_wizard_join_line;
+void ui_set_wizard_join_line(const char* value);
 
-// wizard_address (string)
-extern u8g2gl_subject_string_n<47, 1> ui_subject_wizard_address;
-void ui_set_wizard_address(const char* value);
+// wizard_browse_line (string)
+extern u8g2gl_subject_string_n<47, 1> ui_subject_wizard_browse_line;
+void ui_set_wizard_browse_line(const char* value);
+
+// sleep_time_text (string)
+extern u8g2gl_subject_string_n<5, 1> ui_subject_sleep_time_text;
+void ui_set_sleep_time_text(const char* value);
 
 // sleep_date_text (string)
 extern u8g2gl_subject_string_n<19, 1> ui_subject_sleep_date_text;
 void ui_set_sleep_date_text(const char* value);
+
+// sleep_offset_x (int)
+extern u8g2gl_subject_int_n<2> ui_subject_sleep_offset_x;
+void ui_set_sleep_offset_x(int32_t value);
+
+// sleep_offset_y (int)
+extern u8g2gl_subject_int_n<2> ui_subject_sleep_offset_y;
+void ui_set_sleep_offset_y(int32_t value);
 
 // --- Styles (§10) ---
 // The project declares no styles.
@@ -219,14 +231,17 @@ extern const uint8_t* const ui_font_formation_icons_7;
 extern const uint8_t* const ui_font_u8g2_font_5x7_tr;
 
 // --- Images (§14.2) ---
-// globals.xml declares no <xbm> images.
+extern const uint8_t ui_image_gadec_logo[];
 
 // --- Element classes, for the handles below (§9.2) ---
 // Declared, not included: a handle is a reference, which needs no complete
 // type. To call through one, include the class's own header.
+class u8g2gl_obj;
+class u8g2gl_xbm;
 class wd_clock;
 class wd_location_filters;
 class wd_message_pool;
+class wd_progress_bar;
 class wd_service_list;
 class wd_text;
 class wd_train_formation;
@@ -291,6 +306,75 @@ struct ui_bus_default_messages_messages_t {
     size_t capacity() const { return 20; }
 };
 extern const ui_bus_default_messages_messages_t ui_bus_default_messages_messages;
+
+// screen 'diagnostic'
+void ui_screen_diagnostic_init();
+void ui_screen_diagnostic_activate();
+void ui_screen_diagnostic_deactivate();
+uint32_t ui_screen_diagnostic_tick(uint32_t now_ms);
+void ui_screen_diagnostic_render(U8G2& display);
+extern u8g2gl_screen ui_screen_diagnostic;
+
+// screen 'firmware_update'
+void ui_screen_firmware_update_init();
+void ui_screen_firmware_update_activate();
+void ui_screen_firmware_update_deactivate();
+uint32_t ui_screen_firmware_update_tick(uint32_t now_ms);
+void ui_screen_firmware_update_render(U8G2& display);
+extern u8g2gl_screen ui_screen_firmware_update;
+// Its named objects (§9.2), each bound to its static in ui_screen_firmware_update.cpp:
+extern wd_text& ui_firmware_update_header;
+extern wd_text& ui_firmware_update_title;
+extern wd_text& ui_firmware_update_line_1;
+extern wd_text& ui_firmware_update_line_2;
+extern wd_text& ui_firmware_update_line_3;
+extern wd_text& ui_firmware_update_heading;
+extern wd_progress_bar& ui_firmware_update_progress;
+extern wd_text& ui_firmware_update_version;
+extern wd_text& ui_firmware_update_build;
+
+// screen 'help'
+void ui_screen_help_init();
+void ui_screen_help_activate();
+void ui_screen_help_deactivate();
+uint32_t ui_screen_help_tick(uint32_t now_ms);
+void ui_screen_help_render(U8G2& display);
+extern u8g2gl_screen ui_screen_help;
+// Its named objects (§9.2), each bound to its static in ui_screen_help.cpp:
+extern wd_text& ui_help_title;
+extern wd_text& ui_help_line_1;
+extern wd_text& ui_help_line_2;
+extern wd_text& ui_help_line_3;
+extern wd_text& ui_help_line_4;
+extern wd_text& ui_help_line_5;
+
+// screen 'loading'
+void ui_screen_loading_init();
+void ui_screen_loading_activate();
+void ui_screen_loading_deactivate();
+uint32_t ui_screen_loading_tick(uint32_t now_ms);
+void ui_screen_loading_render(U8G2& display);
+extern u8g2gl_screen ui_screen_loading;
+// Its named objects (§9.2), each bound to its static in ui_screen_loading.cpp:
+extern wd_text& ui_loading_heading;
+extern wd_progress_bar& ui_loading_progress;
+extern wd_text& ui_loading_version;
+extern wd_text& ui_loading_build;
+
+// screen 'message'
+void ui_screen_message_init();
+void ui_screen_message_activate();
+void ui_screen_message_deactivate();
+uint32_t ui_screen_message_tick(uint32_t now_ms);
+void ui_screen_message_render(U8G2& display);
+extern u8g2gl_screen ui_screen_message;
+// Its named objects (§9.2), each bound to its static in ui_screen_message.cpp:
+extern wd_text& ui_message_header;
+extern wd_text& ui_message_title;
+extern wd_text& ui_message_line_1;
+extern wd_text& ui_message_line_2;
+extern wd_text& ui_message_line_3;
+extern wd_text& ui_message_warning;
 
 // screen 'nr_default'
 void ui_screen_nr_default_init();
@@ -530,6 +614,30 @@ struct ui_nr_swr_formation_coaches_t {
 };
 extern const ui_nr_swr_formation_coaches_t ui_nr_swr_formation_coaches;
 
+// screen 'sleeping'
+void ui_screen_sleeping_init();
+void ui_screen_sleeping_activate();
+void ui_screen_sleeping_deactivate();
+uint32_t ui_screen_sleeping_tick(uint32_t now_ms);
+void ui_screen_sleeping_render(U8G2& display);
+extern u8g2gl_screen ui_screen_sleeping;
+// Its named objects (§9.2), each bound to its static in ui_screen_sleeping.cpp:
+extern u8g2gl_obj& ui_sleeping_time_box;
+extern wd_text& ui_sleeping_time;
+extern u8g2gl_obj& ui_sleeping_date_box;
+extern wd_text& ui_sleeping_date;
+
+// screen 'splash'
+void ui_screen_splash_init();
+void ui_screen_splash_activate();
+void ui_screen_splash_deactivate();
+uint32_t ui_screen_splash_tick(uint32_t now_ms);
+void ui_screen_splash_render(U8G2& display);
+extern u8g2gl_screen ui_screen_splash;
+// Its named objects (§9.2), each bound to its static in ui_screen_splash.cpp:
+extern u8g2gl_xbm& ui_splash_logo;
+extern wd_text& ui_splash_notice;
+
 // screen 'tfl_default'
 void ui_screen_tfl_default_init();
 void ui_screen_tfl_default_activate();
@@ -586,6 +694,19 @@ struct ui_tfl_default_messages_messages_t {
     size_t capacity() const { return 20; }
 };
 extern const ui_tfl_default_messages_messages_t ui_tfl_default_messages_messages;
+
+// screen 'wizard'
+void ui_screen_wizard_init();
+void ui_screen_wizard_activate();
+void ui_screen_wizard_deactivate();
+uint32_t ui_screen_wizard_tick(uint32_t now_ms);
+void ui_screen_wizard_render(U8G2& display);
+extern u8g2gl_screen ui_screen_wizard;
+// Its named objects (§9.2), each bound to its static in ui_screen_wizard.cpp:
+extern wd_text& ui_wizard_title;
+extern wd_text& ui_wizard_join;
+extern wd_text& ui_wizard_browse;
+extern wd_text& ui_wizard_instructions;
 
 // --- Project (§13.7) ---
 // init is ordered: construct, set properties, apply styles, then register

@@ -1,0 +1,12 @@
+{
+  "u8g2gl_samples": 1,
+  "values": {
+    "help_title": "Setup Guide",
+    "help_line_1": "To configure this display,",
+    "help_line_2": "connect to the same WiFi",
+    "help_line_3": "and navigate to:",
+    "help_line_4": "Browse: http://192.168.1.50",
+    "help_line_5": "Settings -> Displays"
+  },
+  "rows": {}
+}

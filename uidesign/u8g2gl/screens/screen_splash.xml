@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/screens/screen_splash.xml
+  Description: The boot splash (Gadec's design), as SplashBoard::render() draws it
+               (modules/displayManager/boards/systemBoard/splashBoard.cpp): the logo at 81,0,
+               then the notice, if any, centred at y 44.
+-->
+<screen name="splash">
+    <view>
+        <u8g2gl_xbm name="logo" x="81" y="0" width="94" height="40" src="gadec_logo" />
+        <wd_text name="notice" x="0" y="44" width="256" height="10" font="natrail_small_9"
+                 valign="top" align="center" bind_text="splash_notice" />
+    </view>
+</screen>

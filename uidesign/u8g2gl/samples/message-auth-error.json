@@ -1,0 +1,13 @@
+{
+  "u8g2gl_samples": 1,
+  "values": {
+    "message_header": "** AUTHORISATION **",
+    "message_title": "INVALID API KEY",
+    "message_line_1": "CHECK YOUR TOKEN AND",
+    "message_line_2": "TFL CREDENTIALS VIA",
+    "message_line_3": "THE WEB SETUP WIZARD.",
+    "message_line_4": "",
+    "message_warning": true
+  },
+  "rows": {}
+}

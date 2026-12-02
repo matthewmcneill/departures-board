@@ -1,0 +1,11 @@
+{
+  "u8g2gl_samples": 1,
+  "values": {
+    "clock_time": 1775245080,
+    "sleep_time_text": "19:38",
+    "sleep_date_text": "03 Apr 2026",
+    "sleep_offset_x": 13,
+    "sleep_offset_y": 6
+  },
+  "rows": {}
+}

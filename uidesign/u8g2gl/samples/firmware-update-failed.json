@@ -1,0 +1,13 @@
+{
+  "u8g2gl_samples": 1,
+  "values": {
+    "firmware_downloading": false,
+    "message_header": "Firmware Update",
+    "message_title": "Download failed: HTTP error 404",
+    "message_line_1": "Update process encountered an error.",
+    "message_line_2": "",
+    "message_line_3": "",
+    "message_line_4": ""
+  },
+  "rows": {}
+}

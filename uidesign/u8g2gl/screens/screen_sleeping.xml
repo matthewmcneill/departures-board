@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/screens/screen_sleeping.xml
+  Description: The sleep clock (Gadec's design), as SleepingBoard::render() draws it
+               (sleepingBoard.cpp): the time at 60,32 and the date at 60,48, both moved by the
+               offset the board picks every minute. The application formats the two strings
+               and sets the offset (sleep_offset_x, sleep_offset_y); each pair sits in a
+               container at the board's origin, so a bound offset is relative to it.
+-->
+<screen name="sleeping">
+    <view>
+        <u8g2gl_obj name="time_box" x="60" y="32" width="196" height="32">
+            <wd_text name="time" x="0" y="0" width="196" height="32" font="natrail_clock_large_9"
+                     valign="top" bind_text="sleep_time_text" bind_x="sleep_offset_x" bind_y="sleep_offset_y" />
+        </u8g2gl_obj>
+        <u8g2gl_obj name="date_box" x="60" y="48" width="196" height="16">
+            <wd_text name="date" x="0" y="0" width="196" height="16" font="natrail_small_9"
+                     valign="top" bind_text="sleep_date_text" bind_x="sleep_offset_x" bind_y="sleep_offset_y" />
+        </u8g2gl_obj>
+    </view>
+</screen>

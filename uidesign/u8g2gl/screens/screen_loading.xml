@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/screens/screen_loading.xml
+  Description: The boot progress screen (Gadec's design), as LoadingBoard::render() draws it
+               (loadingBoard.cpp): the heading, the progress bar, the version and the build
+               line. The application's setProgress(message, percent, 600) calls
+               (appContext.cpp:231-236) become progress_text and progress_percent; the bar
+               moves to a new percent over 600 ms.
+-->
+<screen name="loading">
+    <view>
+        <!-- the heading, top-aligned and centred in 256x16 -->
+        <wd_text name="heading" x="0" y="0" width="256" height="16" font="natrail_tall_12"
+                 valign="top" align="center" bind_text="loading_heading" />
+        <!-- pBar (0, 15, 256, 24): the message above a 2-pixel bar at y 35 -->
+        <wd_progress_bar name="progress" x="0" y="15" width="256" height="24" font="natrail_small_9"
+                         bind_text="progress_text" bind_percent="progress_percent" animate_ms="600" />
+        <!-- drawStr(2, 53, "Version: 3.0") -->
+        <wd_text name="version" x="2" y="53" width="126" height="11" font="natrail_small_9"
+                 valign="top" text="Version: 3.0" />
+        <!-- the build line, its right edge at 254 (drawStr(256 - w - 2, 53)) -->
+        <wd_text name="build" x="0" y="53" width="255" height="11" font="natrail_small_9"
+                 valign="top" align="right" bind_text="build_label" />
+    </view>
+</screen>

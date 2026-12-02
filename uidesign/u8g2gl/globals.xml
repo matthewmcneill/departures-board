@@ -48,37 +48,54 @@
         <bool name="wifi_connected" value="true" />
         <int name="wifi_rssi" value="-60" />
 
-        <!-- System boards: splash and loading / firmware download -->
-        <string name="splash_notice" value="" max_len="127" />
-        <string name="loading_heading" value="Departures Board" max_len="63" />
-        <string name="progress_text" value="" max_len="127" />
-        <int name="progress_percent" value="0" />
-        <string name="firmware_version" value="3.0" max_len="15" />
-        <string name="build_time" value="" max_len="31" />
+        <!-- System boards. Each string's max_len is the legacy board's buffer less its
+             terminator, so a longer text is cut where the board cuts it (strlcpy). -->
 
-        <!-- System boards: the message board (errors, firmware update states) -->
-        <string name="message_header" value="" max_len="63" />
-        <string name="message_title" value="" max_len="127" />
-        <string name="message_line_1" value="" max_len="127" />
-        <string name="message_line_2" value="" max_len="127" />
-        <string name="message_line_3" value="" max_len="127" />
-        <string name="message_line_4" value="" max_len="127" />
+        <!-- Splash: the notice (SplashBoard::noticeMessage[64]) -->
+        <string name="splash_notice" value="" max_len="63" />
+
+        <!-- Loading, and the firmware download: the heading (LoadingBoard::heading[32]), the
+             progress message (progressBarWidget::message[256]) and percent, and the build
+             line the board composes as "Build: <time>" (empty: no line) -->
+        <string name="loading_heading" value="Departures Board" max_len="31" />
+        <string name="progress_text" value="" max_len="255" />
+        <int name="progress_percent" value="0" />
+        <string name="build_label" value="" max_len="31" />
+
+        <!-- Message board (errors), and the firmware update's message states: the header and
+             title (MessageBoard::hdr[32], title[32]) and four lines (msg1-4[48]); the fourth is
+             drawn below the panel. The warning glyph. -->
+        <string name="message_header" value="" max_len="31" />
+        <string name="message_title" value="" max_len="31" />
+        <string name="message_line_1" value="" max_len="47" />
+        <string name="message_line_2" value="" max_len="47" />
+        <string name="message_line_3" value="" max_len="47" />
+        <string name="message_line_4" value="" max_len="47" />
         <bool name="message_warning" value="false" />
 
-        <!-- System boards: setup help -->
-        <string name="help_title" value="" max_len="63" />
+        <!-- Firmware update: downloading (the loading layout) or a message state -->
+        <bool name="firmware_downloading" value="false" />
+
+        <!-- Setup help: the title (HelpBoard::title[32]) and five lines (pointers, drawn
+             through drawText()'s 256-byte buffer) -->
+        <string name="help_title" value="" max_len="31" />
         <string name="help_line_1" value="" max_len="127" />
         <string name="help_line_2" value="" max_len="127" />
         <string name="help_line_3" value="" max_len="127" />
         <string name="help_line_4" value="" max_len="127" />
         <string name="help_line_5" value="" max_len="127" />
 
-        <!-- System boards: WiFi setup wizard -->
-        <string name="wizard_ssid" value="Departures-Board" max_len="63" />
-        <string name="wizard_address" value="Connect to configure..." max_len="47" />
+        <!-- WiFi setup wizard: the two lines the board composes, "Join WiFi: <ssid>"
+             (ssidMsg[64]) and "Browse: http://<ip>" or "Connect to configure..." (address[48]) -->
+        <string name="wizard_join_line" value="Join WiFi: Departures-Board" max_len="63" />
+        <string name="wizard_browse_line" value="Connect to configure..." max_len="47" />
 
-        <!-- System boards: sleeping (the date line, which a clock cannot format) -->
+        <!-- Sleeping: the time and date the board formats ("%02d:%02d", "%d %b %Y") and the
+             offset it bounces the pair to every minute (random(20), random(10)) -->
+        <string name="sleep_time_text" value="" max_len="5" />
         <string name="sleep_date_text" value="" max_len="19" />
+        <int name="sleep_offset_x" value="0" />
+        <int name="sleep_offset_y" value="0" />
     </subjects>
 
     <fonts>
@@ -100,4 +117,9 @@
         <!-- The coach numbers in the train formation (trainFormationWidget) -->
         <builtin name="u8g2_font_5x7_tr" />
     </fonts>
+
+    <images>
+        <!-- The splash logo: a copy of gadeclogo_bits (modules/displayManager/gfx/xbmgfx.h) -->
+        <xbm name="gadec_logo" src="assets/gadeclogo.xbm" />
+    </images>
 </globals>

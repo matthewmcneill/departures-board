@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/screens/screen_diagnostic.xml
+  Description: The diagnostic test pattern (Gadec's design), from
+               modules/displayManager/boards/systemBoard/layouts/layoutDiagnostic.json: a border,
+               a centre cross, a grid every 32 px and four 4x4 corner boxes, in the JSON's order.
+               The firmware draws the boxes filled (gen_layout_cpp.py: a box primitive with no
+               isFilled is drawBox()); layoutsim draws them as frames.
+-->
+<screen name="diagnostic">
+    <view>
+        <u8g2gl_line name="border_top" x1="0" y1="0" x2="255" y2="0" />
+        <u8g2gl_line name="border_bottom" x1="0" y1="63" x2="255" y2="63" />
+        <u8g2gl_line name="border_left" x1="0" y1="0" x2="0" y2="63" />
+        <u8g2gl_line name="border_right" x1="255" y1="0" x2="255" y2="63" />
+        <u8g2gl_line name="v_center" x1="128" y1="0" x2="128" y2="63" />
+        <u8g2gl_line name="h_center" x1="0" y1="32" x2="255" y2="32" />
+        <u8g2gl_box name="corner_0_0" x="0" y="0" width="4" height="4" filled="true" />
+        <u8g2gl_box name="corner_251_0" x="251" y="0" width="4" height="4" filled="true" />
+        <u8g2gl_box name="corner_0_59" x="0" y="59" width="4" height="4" filled="true" />
+        <u8g2gl_box name="corner_251_59" x="251" y="59" width="4" height="4" filled="true" />
+        <u8g2gl_line name="grid_x32" x1="32" y1="0" x2="32" y2="63" />
+        <u8g2gl_line name="grid_x64" x1="64" y1="0" x2="64" y2="63" />
+        <u8g2gl_line name="grid_x96" x1="96" y1="0" x2="96" y2="63" />
+        <u8g2gl_line name="grid_x128" x1="128" y1="0" x2="128" y2="63" />
+        <u8g2gl_line name="grid_x160" x1="160" y1="0" x2="160" y2="63" />
+        <u8g2gl_line name="grid_x192" x1="192" y1="0" x2="192" y2="63" />
+        <u8g2gl_line name="grid_x224" x1="224" y1="0" x2="224" y2="63" />
+    </view>
+</screen>

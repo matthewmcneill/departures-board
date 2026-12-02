@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/screens/screen_message.xml
+  Description: The message board (Gadec's design): the error screens the firmware shows in place
+               of a departures board (displayManager.cpp:362-394), as MessageBoard::render()
+               draws them (messageBoard.cpp).
+-->
+<screen name="message">
+    <view>
+        <!-- the header, centred at y 3 -->
+        <wd_text name="header" x="0" y="3" width="256" height="10" font="natrail_small_9"
+                 valign="top" align="center" bind_text="message_header" />
+        <!-- the title, centred at y 20 -->
+        <wd_text name="title" x="0" y="20" width="256" height="14" font="natrail_tall_12"
+                 valign="top" align="center" bind_text="message_title" />
+        <!-- the lines at 38, 48 and 58; the third's box runs off the panel (58 + 10), so its
+             height is cut at the panel and box_height keeps the board's 10 for the clip; the
+             fourth (y 68) is wholly below the panel, so draws nothing -->
+        <wd_text name="line_1" x="0" y="38" width="256" height="10" font="natrail_small_9"
+                 valign="top" align="center" bind_text="message_line_1" />
+        <wd_text name="line_2" x="0" y="48" width="256" height="10" font="natrail_small_9"
+                 valign="top" align="center" bind_text="message_line_2" />
+        <wd_text name="line_3" x="0" y="58" width="256" height="6" box_height="10" font="natrail_small_9"
+                 valign="top" align="center" bind_text="message_line_3" />
+        <!-- the warning glyph: drawStr(0, 50, "}") in NatRailTall12 -->
+        <wd_text name="warning" x="0" y="50" width="16" height="14" font="natrail_tall_12"
+                 valign="top" text="}">
+            <bind_flag_if_eq subject="message_warning" ref_value="false" flag="hidden" />
+        </wd_text>
+    </view>
+</screen>

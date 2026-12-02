@@ -1,0 +1,162 @@
+{
+  "splash": {
+    "screen": "splash",
+    "what": "the boot logo; no caller sets a notice",
+    "epoch": 1775245020,
+    "input": {
+      "board": "splash"
+    }
+  },
+  "splash-notice": {
+    "screen": "splash",
+    "what": "the logo with a notice (SplashBoard::setNotice())",
+    "epoch": 1775245020,
+    "input": {
+      "board": "splash",
+      "notice": "Resetting WiFi settings..."
+    }
+  },
+  "loading": {
+    "screen": "loading",
+    "what": "boot at 30%, moving there from 0 over 600 ms (appContext.cpp:112, 122, 231-236)",
+    "epoch": 1775245020,
+    "input": {
+      "board": "loading",
+      "heading": "Departures Board",
+      "build_time": "Dec  2 2026 10:00:00",
+      "progress": [
+        {
+          "message": "Initializing...",
+          "percent": 0
+        },
+        {
+          "message": "Loading system configuration...",
+          "percent": 30,
+          "duration": 600
+        }
+      ]
+    }
+  },
+  "message-comms-error": {
+    "screen": "message",
+    "what": "SYS_ERROR_NO_DATA (displayManager.cpp:370-372)",
+    "epoch": 1775245020,
+    "input": {
+      "board": "message",
+      "header": "** COMMS ERROR **",
+      "title": "NO DEPARTURE DATA",
+      "line1": "UNABLE TO GET DATA FOR",
+      "line2": "STATION."
+    }
+  },
+  "message-auth-error": {
+    "screen": "message",
+    "what": "SYS_ERROR_TOKEN (displayManager.cpp:378-381), its third line at y 58, with the warning glyph (setWarningIcon(), which no firmware code calls)",
+    "epoch": 1775245020,
+    "input": {
+      "board": "message",
+      "header": "** AUTHORISATION **",
+      "title": "INVALID API KEY",
+      "line1": "CHECK YOUR TOKEN AND",
+      "line2": "TFL CREDENTIALS VIA",
+      "line3": "THE WEB SETUP WIZARD.",
+      "warning": true
+    }
+  },
+  "sleeping": {
+    "screen": "sleeping",
+    "what": "the sleep clock before its first bounce",
+    "epoch": 1775245020,
+    "input": {
+      "board": "sleeping",
+      "epoch": 1775245020
+    }
+  },
+  "sleeping-bounced": {
+    "screen": "sleeping",
+    "what": "after the first bounce (t > 60 s): the reference picks random(20), random(10) = 13, 6",
+    "epoch": 1775245020,
+    "input": {
+      "board": "sleeping",
+      "epoch": 1775245020
+    }
+  },
+  "wizard": {
+    "screen": "wizard",
+    "what": "the access point's address",
+    "epoch": 1775245020,
+    "input": {
+      "board": "wizard",
+      "ssid": "",
+      "ip": [
+        192,
+        168,
+        4,
+        1
+      ]
+    }
+  },
+  "wizard-no-ip": {
+    "screen": "wizard",
+    "what": "before the access point has an address",
+    "epoch": 1775245020,
+    "input": {
+      "board": "wizard",
+      "ssid": "",
+      "ip": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "help": {
+    "screen": "help",
+    "what": "SYS_SETUP_HELP (displayManager.cpp:346-352)",
+    "epoch": 1775245020,
+    "input": {
+      "board": "help",
+      "title": "Setup Guide",
+      "lines": [
+        "To configure this display,",
+        "connect to the same WiFi",
+        "and navigate to:",
+        "Browse: http://192.168.1.50",
+        "Settings -> Displays"
+      ]
+    }
+  },
+  "firmware-update-warning": {
+    "screen": "firmware_update",
+    "what": "the countdown before an update (appContext.cpp:181-193)",
+    "epoch": 1775245020,
+    "input": {
+      "board": "firmware",
+      "state": "WARNING",
+      "countdown": 30,
+      "version": "v3.1.0"
+    }
+  },
+  "firmware-update-downloading": {
+    "screen": "firmware_update",
+    "what": "the download at 45% (appContext.cpp:171-179)",
+    "epoch": 1775245020,
+    "input": {
+      "board": "firmware",
+      "state": "DOWNLOADING",
+      "percent": 45
+    }
+  },
+  "firmware-update-failed": {
+    "screen": "firmware_update",
+    "what": "an update error (appContext.cpp:195-203)",
+    "epoch": 1775245020,
+    "input": {
+      "board": "firmware",
+      "state": "FAILED",
+      "countdown": 0,
+      "error": "Download failed: HTTP error 404"
+    }
+  }
+}

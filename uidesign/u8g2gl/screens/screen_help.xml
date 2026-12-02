@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/screens/screen_help.xml
+  Description: The setup help (Gadec's design), as HelpBoard::render() draws it
+               (helpBoard.cpp): the title, then up to five lines, truncated with "...".
+-->
+<screen name="help">
+    <view>
+        <wd_text name="title" x="0" y="3" width="256" height="10" font="natrail_small_9"
+                 valign="top" align="center" bind_text="help_title" />
+        <wd_text name="line_1" x="0" y="14" width="256" height="10" font="natrail_small_9"
+                 valign="top" align="center" truncate="true" bind_text="help_line_1" />
+        <wd_text name="line_2" x="0" y="24" width="256" height="10" font="natrail_small_9"
+                 valign="top" align="center" truncate="true" bind_text="help_line_2" />
+        <wd_text name="line_3" x="0" y="34" width="256" height="10" font="natrail_small_9"
+                 valign="top" align="center" truncate="true" bind_text="help_line_3" />
+        <wd_text name="line_4" x="0" y="44" width="256" height="10" font="natrail_small_9"
+                 valign="top" align="center" truncate="true" bind_text="help_line_4" />
+        <wd_text name="line_5" x="0" y="54" width="256" height="10" font="natrail_small_9"
+                 valign="top" align="center" truncate="true" bind_text="help_line_5" />
+    </view>
+</screen>

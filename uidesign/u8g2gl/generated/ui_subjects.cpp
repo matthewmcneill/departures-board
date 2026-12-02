@@ -44,71 +44,80 @@ u8g2gl_subject_bool_n<4> ui_subject_wifi_connected(true);
 // wifi_rssi: 4 observers; 4 object bindings; no frame-dirty observer.
 u8g2gl_subject_int_n<4> ui_subject_wifi_rssi(-60);
 
-// splash_notice: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 127 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<127, 1> ui_subject_splash_notice;
+// splash_notice: 1 observer; 1 object binding; no frame-dirty observer; 63 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<63, 1> ui_subject_splash_notice;
 
-// loading_heading: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 63 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<63, 1> ui_subject_loading_heading;
+// loading_heading: 2 observers; 2 object bindings; no frame-dirty observer; 31 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<31, 2> ui_subject_loading_heading;
 
-// progress_text: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 127 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<127, 1> ui_subject_progress_text;
+// progress_text: 2 observers; 2 object bindings; no frame-dirty observer; 255 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<255, 2> ui_subject_progress_text;
 
-// progress_percent: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed.
-u8g2gl_subject_int_n<1> ui_subject_progress_percent(0);
+// progress_percent: 2 observers; 2 object bindings; no frame-dirty observer.
+u8g2gl_subject_int_n<2> ui_subject_progress_percent(0);
 
-// firmware_version: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 15 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<15, 1> ui_subject_firmware_version;
+// build_label: 2 observers; 2 object bindings; no frame-dirty observer; 31 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<31, 2> ui_subject_build_label;
 
-// build_time: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 31 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<31, 1> ui_subject_build_time;
+// message_header: 2 observers; 2 object bindings; no frame-dirty observer; 31 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<31, 2> ui_subject_message_header;
 
-// message_header: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 63 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<63, 1> ui_subject_message_header;
+// message_title: 2 observers; 2 object bindings; no frame-dirty observer; 31 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<31, 2> ui_subject_message_title;
 
-// message_title: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 127 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<127, 1> ui_subject_message_title;
+// message_line_1: 2 observers; 2 object bindings; no frame-dirty observer; 47 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<47, 2> ui_subject_message_line_1;
 
-// message_line_1: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 127 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<127, 1> ui_subject_message_line_1;
+// message_line_2: 2 observers; 2 object bindings; no frame-dirty observer; 47 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<47, 2> ui_subject_message_line_2;
 
-// message_line_2: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 127 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<127, 1> ui_subject_message_line_2;
+// message_line_3: 2 observers; 2 object bindings; no frame-dirty observer; 47 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<47, 2> ui_subject_message_line_3;
 
-// message_line_3: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 127 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<127, 1> ui_subject_message_line_3;
+// message_line_4: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 47 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<47, 1> ui_subject_message_line_4;
 
-// message_line_4: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 127 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<127, 1> ui_subject_message_line_4;
-
-// message_warning: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed.
+// message_warning: 1 observer; 1 object binding; no frame-dirty observer.
 u8g2gl_subject_bool_n<1> ui_subject_message_warning(false);
 
-// help_title: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 63 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<63, 1> ui_subject_help_title;
+// firmware_downloading: 9 observers; 9 object bindings; no frame-dirty observer.
+u8g2gl_subject_bool_n<9> ui_subject_firmware_downloading(false);
 
-// help_line_1: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 127 usable characters, so max_len + 1 bytes (§8.2).
+// help_title: 1 observer; 1 object binding; no frame-dirty observer; 31 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<31, 1> ui_subject_help_title;
+
+// help_line_1: 1 observer; 1 object binding; no frame-dirty observer; 127 usable characters, so max_len + 1 bytes (§8.2).
 u8g2gl_subject_string_n<127, 1> ui_subject_help_line_1;
 
-// help_line_2: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 127 usable characters, so max_len + 1 bytes (§8.2).
+// help_line_2: 1 observer; 1 object binding; no frame-dirty observer; 127 usable characters, so max_len + 1 bytes (§8.2).
 u8g2gl_subject_string_n<127, 1> ui_subject_help_line_2;
 
-// help_line_3: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 127 usable characters, so max_len + 1 bytes (§8.2).
+// help_line_3: 1 observer; 1 object binding; no frame-dirty observer; 127 usable characters, so max_len + 1 bytes (§8.2).
 u8g2gl_subject_string_n<127, 1> ui_subject_help_line_3;
 
-// help_line_4: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 127 usable characters, so max_len + 1 bytes (§8.2).
+// help_line_4: 1 observer; 1 object binding; no frame-dirty observer; 127 usable characters, so max_len + 1 bytes (§8.2).
 u8g2gl_subject_string_n<127, 1> ui_subject_help_line_4;
 
-// help_line_5: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 127 usable characters, so max_len + 1 bytes (§8.2).
+// help_line_5: 1 observer; 1 object binding; no frame-dirty observer; 127 usable characters, so max_len + 1 bytes (§8.2).
 u8g2gl_subject_string_n<127, 1> ui_subject_help_line_5;
 
-// wizard_ssid: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 63 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<63, 1> ui_subject_wizard_ssid;
+// wizard_join_line: 1 observer; 1 object binding; no frame-dirty observer; 63 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<63, 1> ui_subject_wizard_join_line;
 
-// wizard_address: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 47 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<47, 1> ui_subject_wizard_address;
+// wizard_browse_line: 1 observer; 1 object binding; no frame-dirty observer; 47 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<47, 1> ui_subject_wizard_browse_line;
 
-// sleep_date_text: 1 observer; 0 object bindings; no frame-dirty observer; floored from 0: a zero-length array is ill-formed; 19 usable characters, so max_len + 1 bytes (§8.2).
+// sleep_time_text: 1 observer; 1 object binding; no frame-dirty observer; 5 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<5, 1> ui_subject_sleep_time_text;
+
+// sleep_date_text: 1 observer; 1 object binding; no frame-dirty observer; 19 usable characters, so max_len + 1 bytes (§8.2).
 u8g2gl_subject_string_n<19, 1> ui_subject_sleep_date_text;
+
+// sleep_offset_x: 2 observers; 2 object bindings; no frame-dirty observer.
+u8g2gl_subject_int_n<2> ui_subject_sleep_offset_x(0);
+
+// sleep_offset_y: 2 observers; 2 object bindings; no frame-dirty observer.
+u8g2gl_subject_int_n<2> ui_subject_sleep_offset_y(0);
 
 // --- Setters (§8.1) ---
 
@@ -176,12 +185,8 @@ void ui_set_progress_percent(int32_t value) {
     ui_subject_progress_percent.set(value);
 }
 
-void ui_set_firmware_version(const char* value) {
-    ui_subject_firmware_version.set(value);
-}
-
-void ui_set_build_time(const char* value) {
-    ui_subject_build_time.set(value);
+void ui_set_build_label(const char* value) {
+    ui_subject_build_label.set(value);
 }
 
 void ui_set_message_header(const char* value) {
@@ -212,6 +217,10 @@ void ui_set_message_warning(bool value) {
     ui_subject_message_warning.set(value);
 }
 
+void ui_set_firmware_downloading(bool value) {
+    ui_subject_firmware_downloading.set(value);
+}
+
 void ui_set_help_title(const char* value) {
     ui_subject_help_title.set(value);
 }
@@ -236,16 +245,28 @@ void ui_set_help_line_5(const char* value) {
     ui_subject_help_line_5.set(value);
 }
 
-void ui_set_wizard_ssid(const char* value) {
-    ui_subject_wizard_ssid.set(value);
+void ui_set_wizard_join_line(const char* value) {
+    ui_subject_wizard_join_line.set(value);
 }
 
-void ui_set_wizard_address(const char* value) {
-    ui_subject_wizard_address.set(value);
+void ui_set_wizard_browse_line(const char* value) {
+    ui_subject_wizard_browse_line.set(value);
+}
+
+void ui_set_sleep_time_text(const char* value) {
+    ui_subject_sleep_time_text.set(value);
 }
 
 void ui_set_sleep_date_text(const char* value) {
     ui_subject_sleep_date_text.set(value);
+}
+
+void ui_set_sleep_offset_x(int32_t value) {
+    ui_subject_sleep_offset_x.set(value);
+}
+
+void ui_set_sleep_offset_y(int32_t value) {
+    ui_subject_sleep_offset_y.set(value);
 }
 
 // --- Initial values (§8.2) ---
@@ -255,7 +276,6 @@ void ui_set_sleep_date_text(const char* value) {
 void ui_subjects_init() {
     ui_subject_no_data_text.set("No services found.");
     ui_subject_loading_heading.set("Departures Board");
-    ui_subject_firmware_version.set("3.0");
-    ui_subject_wizard_ssid.set("Departures-Board");
-    ui_subject_wizard_address.set("Connect to configure...");
+    ui_subject_wizard_join_line.set("Join WiFi: Departures-Board");
+    ui_subject_wizard_browse_line.set("Connect to configure...");
 }

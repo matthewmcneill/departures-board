@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/screens/screen_firmware_update.xml
+  Description: The firmware update (Gadec's design), as FirmwareUpdateBoard::render() draws
+               it (firmwareUpdateBoard.cpp): while downloading, the loading layout (with no
+               build line: the board has no context, so never sets one); otherwise the message
+               layout with the sentences the board composes for each state. The application
+               composes them into the message subjects and sets firmware_downloading.
+-->
+<screen name="firmware_update">
+    <view>
+        <!-- the header, centred at y 3 -->
+        <wd_text name="header" x="0" y="3" width="256" height="10" font="natrail_small_9"
+                 valign="top" align="center" bind_text="message_header">
+            <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
+        </wd_text>
+        <!-- the title, centred at y 20 -->
+        <wd_text name="title" x="0" y="20" width="256" height="14" font="natrail_tall_12"
+                 valign="top" align="center" bind_text="message_title">
+            <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
+        </wd_text>
+        <!-- the lines at 38, 48 and 58; the third's box runs off the panel (58 + 10), so its
+             height is cut at the panel and box_height keeps the board's 10 for the clip; the
+             fourth (y 68) is wholly below the panel, so draws nothing -->
+        <wd_text name="line_1" x="0" y="38" width="256" height="10" font="natrail_small_9"
+                 valign="top" align="center" bind_text="message_line_1">
+            <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
+        </wd_text>
+        <wd_text name="line_2" x="0" y="48" width="256" height="10" font="natrail_small_9"
+                 valign="top" align="center" bind_text="message_line_2">
+            <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
+        </wd_text>
+        <wd_text name="line_3" x="0" y="58" width="256" height="6" box_height="10" font="natrail_small_9"
+                 valign="top" align="center" bind_text="message_line_3">
+            <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
+        </wd_text>
+        <!-- the heading, top-aligned and centred in 256x16 -->
+        <wd_text name="heading" x="0" y="0" width="256" height="16" font="natrail_tall_12"
+                 valign="top" align="center" bind_text="loading_heading">
+            <bind_flag_if_eq subject="firmware_downloading" ref_value="false" flag="hidden" />
+        </wd_text>
+        <!-- pBar (0, 15, 256, 24): the message above a 2-pixel bar at y 35 -->
+        <wd_progress_bar name="progress" x="0" y="15" width="256" height="24" font="natrail_small_9"
+                         bind_text="progress_text" bind_percent="progress_percent" animate_ms="0">
+            <bind_flag_if_eq subject="firmware_downloading" ref_value="false" flag="hidden" />
+        </wd_progress_bar>
+        <!-- drawStr(2, 53, "Version: 3.0") -->
+        <wd_text name="version" x="2" y="53" width="126" height="11" font="natrail_small_9"
+                 valign="top" text="Version: 3.0">
+            <bind_flag_if_eq subject="firmware_downloading" ref_value="false" flag="hidden" />
+        </wd_text>
+        <!-- the build line, its right edge at 254 (drawStr(256 - w - 2, 53)) -->
+        <wd_text name="build" x="0" y="53" width="255" height="11" font="natrail_small_9"
+                 valign="top" align="right" bind_text="build_label">
+            <bind_flag_if_eq subject="firmware_downloading" ref_value="false" flag="hidden" />
+        </wd_text>
+    </view>
+</screen>

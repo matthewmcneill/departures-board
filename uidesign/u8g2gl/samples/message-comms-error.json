@@ -1,0 +1,13 @@
+{
+  "u8g2gl_samples": 1,
+  "values": {
+    "message_header": "** COMMS ERROR **",
+    "message_title": "NO DEPARTURE DATA",
+    "message_line_1": "UNABLE TO GET DATA FOR",
+    "message_line_2": "STATION.",
+    "message_line_3": "",
+    "message_line_4": "",
+    "message_warning": false
+  },
+  "rows": {}
+}

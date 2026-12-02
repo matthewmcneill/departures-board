@@ -1,0 +1,11 @@
+{
+  "u8g2gl_samples": 1,
+  "values": {
+    "firmware_downloading": true,
+    "loading_heading": "Departures Board",
+    "build_label": "",
+    "progress_text": "Downloading Firmware",
+    "progress_percent": 45
+  },
+  "rows": {}
+}

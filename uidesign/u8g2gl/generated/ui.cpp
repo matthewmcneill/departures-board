@@ -20,11 +20,19 @@ void ui_init() {
 
     // --- Step 3: Every screen, in document order (§13.7) ---
     ui_screen_bus_default_init();
+    ui_screen_diagnostic_init();
+    ui_screen_firmware_update_init();
+    ui_screen_help_init();
+    ui_screen_loading_init();
+    ui_screen_message_init();
     ui_screen_nr_default_init();
     ui_screen_nr_gadec_init();
     ui_screen_nr_replica_init();
     ui_screen_nr_swr_init();
+    ui_screen_sleeping_init();
+    ui_screen_splash_init();
     ui_screen_tfl_default_init();
+    ui_screen_wizard_init();
 
     // --- Step 4: One frame-dirty observer per subject a draw call reads (§13.5) ---
     // A draw call reads its subject at draw time and has no object observing

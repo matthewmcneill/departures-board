@@ -1,0 +1,10 @@
+{
+  "u8g2gl_samples": 1,
+  "values": {
+    "loading_heading": "Departures Board",
+    "build_label": "Build: Dec  2 2026 10:00:00",
+    "progress_text": "Loading system configuration...",
+    "progress_percent": 30
+  },
+  "rows": {}
+}
