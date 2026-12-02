@@ -1,0 +1,33 @@
+{
+  "u8g2gl_samples": 1,
+  "values": {
+    "station_name": "341 to Waterloo",
+    "station_filters": "via Angel",
+    "clock_time": 1775214840,
+    "platform": "",
+    "first_service_calling": "",
+    "has_services": false,
+    "no_data_text": "No scheduled services.",
+    "weather_available": true,
+    "weather_condition_id": 800,
+    "weather_is_night": false,
+    "wifi_connected": true,
+    "wifi_rssi": -50
+  },
+  "rows": {
+    "screens/screen_bus_default.xml": {
+      "row0": [],
+      "services": [],
+      "messages": [
+        {
+          "pool": 0,
+          "text": "Board from the front door."
+        },
+        {
+          "pool": 0,
+          "text": "Have your Oyster card ready."
+        }
+      ]
+    }
+  }
+}

@@ -14,5 +14,46 @@
     "wifi_connected": true,
     "wifi_rssi": -50
   },
-  "rows": {}
+  "rows": {
+    "screens/screen_bus_default.xml": {
+      "row0": [
+        {
+          "cells": [
+            "",
+            "341",
+            "Waterloo",
+            "1 min"
+          ]
+        }
+      ],
+      "services": [
+        {
+          "cells": [
+            "",
+            "341",
+            "Waterloo",
+            "5 mins"
+          ]
+        },
+        {
+          "cells": [
+            "",
+            "341",
+            "Angel",
+            "12 mins"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "pool": 0,
+          "text": "Board from the front door."
+        },
+        {
+          "pool": 0,
+          "text": "Have your Oyster card ready."
+        }
+      ]
+    }
+  }
 }

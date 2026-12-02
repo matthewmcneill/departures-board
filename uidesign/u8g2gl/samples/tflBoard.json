@@ -14,5 +14,54 @@
     "wifi_connected": true,
     "wifi_rssi": -50
   },
-  "rows": {}
+  "rows": {
+    "screens/screen_tfl_default.xml": {
+      "row0": [
+        {
+          "cells": [
+            "",
+            "",
+            "Stratford",
+            "1 min"
+          ]
+        }
+      ],
+      "services": [
+        {
+          "cells": [
+            "",
+            "",
+            "Richmond",
+            "5 mins"
+          ]
+        },
+        {
+          "cells": [
+            "",
+            "",
+            "Clapham Junction",
+            "12 mins"
+          ]
+        },
+        {
+          "cells": [
+            "",
+            "",
+            "Stratford",
+            "15 mins"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "pool": 0,
+          "text": "A good service is operating on the London Overground."
+        },
+        {
+          "pool": 0,
+          "text": "Please mind the gap."
+        }
+      ]
+    }
+  }
 }

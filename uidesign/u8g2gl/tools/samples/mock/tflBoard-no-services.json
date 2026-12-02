@@ -1,0 +1,18 @@
+{
+  "header": {
+    "title": "Hackney Wick",
+    "callingPoint": "via Stratford",
+    "platform": "2",
+    "firstServiceCalling": "",
+    "firstServiceFormation": []
+  },
+  "weather": {
+    "id": 800,
+    "isNight": false
+  },
+  "services": [],
+  "messages": [
+    "A good service is operating on the London Overground.",
+    "Please mind the gap."
+  ]
+}

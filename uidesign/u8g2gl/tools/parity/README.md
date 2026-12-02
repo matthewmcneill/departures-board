@@ -94,7 +94,12 @@ the staged framework in `framework/`, and the PNGs.
 | `bus_default` | `screens/screen_bus_default.xml` | `modules/displayManager/boards/busBoard/layouts/layoutDefault.json` | `busBoard` |
 | `diagnostic` | `screens/screen_diagnostic.xml` | `modules/displayManager/boards/systemBoard/layouts/layoutDiagnostic.json` | none |
 
-The four National Rail screens exist from WO3; TfL, Bus and Diagnostic come in WO4–WO5. The other system screens (Splash, Loading, Message,
+The four National Rail screens exist from WO3, TfL and Bus from WO4; Diagnostic comes in WO5.
+
+**TfL and Bus rows.** The sets carry the boards' own columns (ordinal when on, line or route,
+destination, expected), which differ from layoutsim's (an expected entry). To check the lists'
+mechanics against layoutsim, convert a set with layoutsim's columns instead:
+`convert-mock.mjs tools/layoutsim/mock_data/tflBoard.json --cells layoutsim --out <probe>/samples`. The other system screens (Splash, Loading, Message,
 Sleeping, Wizard, Help, Firmware update) have **no layout JSON**: their boards draw in C++,
 so layoutsim cannot render them, and WO5 compares them against firmware screenshots.
 
@@ -108,6 +113,9 @@ so layoutsim cannot render them, and WO5 compares them against firmware screensh
 | `busBoard` | `tools/layoutsim/mock_data/busBoard.json` |
 | `nationalRailBoard-no-services` | `uidesign/u8g2gl/tools/samples/mock/nationalRailBoard-no-services.json` |
 | `nationalRailBoard-disruption` | `uidesign/u8g2gl/tools/samples/mock/nationalRailBoard-disruption.json` |
+| `nationalRailBoard-long-filters` | `uidesign/u8g2gl/tools/samples/mock/nationalRailBoard-long-filters.json` |
+| `tflBoard-no-services` | `uidesign/u8g2gl/tools/samples/mock/tflBoard-no-services.json` |
+| `busBoard-no-services` | `uidesign/u8g2gl/tools/samples/mock/busBoard-no-services.json` |
 
 The sets are made by `../samples/convert-mock.mjs`. Rows a set holds for an element the
 screen does not have yet are left out of the run and counted in the output.

@@ -93,6 +93,8 @@ export const SET_MOCKS = {
   'nationalRailBoard-no-services': 'uidesign/u8g2gl/tools/samples/mock/nationalRailBoard-no-services.json',
   'nationalRailBoard-disruption': 'uidesign/u8g2gl/tools/samples/mock/nationalRailBoard-disruption.json',
   'nationalRailBoard-long-filters': 'uidesign/u8g2gl/tools/samples/mock/nationalRailBoard-long-filters.json',
+  'tflBoard-no-services': 'uidesign/u8g2gl/tools/samples/mock/tflBoard-no-services.json',
+  'busBoard-no-services': 'uidesign/u8g2gl/tools/samples/mock/busBoard-no-services.json',
 };
 
 // The clock when a set gives none (or for no set): 2026-04-03 12:00:00 UTC.

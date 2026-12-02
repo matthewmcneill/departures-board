@@ -65,15 +65,15 @@ bool ui_display_matches(U8G2& display);
 // --- Subjects (§8) ---
 
 // station_name (string)
-extern u8g2gl_subject_string_n<127, 3> ui_subject_station_name;
+extern u8g2gl_subject_string_n<127, 5> ui_subject_station_name;
 void ui_set_station_name(const char* value);
 
 // station_filters (string)
-extern u8g2gl_subject_string_n<511, 3> ui_subject_station_filters;
+extern u8g2gl_subject_string_n<511, 5> ui_subject_station_filters;
 void ui_set_station_filters(const char* value);
 
 // clock_time (time)
-extern u8g2gl_subject_time_n<4> ui_subject_clock_time;
+extern u8g2gl_subject_time_n<6> ui_subject_clock_time;
 void ui_set_clock_time(uint32_t epoch_secs);
 
 // platform (string)
@@ -85,31 +85,31 @@ extern u8g2gl_subject_string_n<511, 4> ui_subject_first_service_calling;
 void ui_set_first_service_calling(const char* value);
 
 // has_services (bool)
-extern u8g2gl_subject_bool_n<12> ui_subject_has_services;
+extern u8g2gl_subject_bool_n<18> ui_subject_has_services;
 void ui_set_has_services(bool value);
 
 // no_data_text (string)
-extern u8g2gl_subject_string_n<63, 4> ui_subject_no_data_text;
+extern u8g2gl_subject_string_n<63, 6> ui_subject_no_data_text;
 void ui_set_no_data_text(const char* value);
 
 // weather_available (bool)
-extern u8g2gl_subject_bool_n<2> ui_subject_weather_available;
+extern u8g2gl_subject_bool_n<4> ui_subject_weather_available;
 void ui_set_weather_available(bool value);
 
 // weather_condition_id (int)
-extern u8g2gl_subject_int_n<2> ui_subject_weather_condition_id;
+extern u8g2gl_subject_int_n<4> ui_subject_weather_condition_id;
 void ui_set_weather_condition_id(int32_t value);
 
 // weather_is_night (bool)
-extern u8g2gl_subject_bool_n<2> ui_subject_weather_is_night;
+extern u8g2gl_subject_bool_n<4> ui_subject_weather_is_night;
 void ui_set_weather_is_night(bool value);
 
 // wifi_connected (bool)
-extern u8g2gl_subject_bool_n<2> ui_subject_wifi_connected;
+extern u8g2gl_subject_bool_n<4> ui_subject_wifi_connected;
 void ui_set_wifi_connected(bool value);
 
 // wifi_rssi (int)
-extern u8g2gl_subject_int_n<2> ui_subject_wifi_rssi;
+extern u8g2gl_subject_int_n<4> ui_subject_wifi_rssi;
 void ui_set_wifi_rssi(int32_t value);
 
 // splash_notice (string)
@@ -234,6 +234,63 @@ class wd_weather;
 class wd_wifi_status;
 
 // --- Screens (§13.7) ---
+
+// screen 'bus_default'
+void ui_screen_bus_default_init();
+void ui_screen_bus_default_activate();
+void ui_screen_bus_default_deactivate();
+uint32_t ui_screen_bus_default_tick(uint32_t now_ms);
+void ui_screen_bus_default_render(U8G2& display);
+extern u8g2gl_screen ui_screen_bus_default;
+// Its named objects (§9.2), each bound to its static in ui_screen_bus_default.cpp:
+extern wd_location_filters& ui_bus_default_location_filters;
+extern wd_weather& ui_bus_default_weather;
+extern wd_wifi_status& ui_bus_default_wifi;
+extern wd_clock& ui_bus_default_clock;
+extern wd_service_list& ui_bus_default_row0;
+extern wd_service_list& ui_bus_default_services;
+extern wd_message_pool& ui_bus_default_messages;
+extern wd_text& ui_bus_default_no_data;
+// row0 <data name="rows">: begin(), add_row() per row (the widget's add_row()), commit() (§9.2)
+struct ui_bus_default_row0_rows_t {
+    /** @brief Start a batch: the widget's begin(). */
+    void begin() const;
+    /** @brief Stage one row through add_row(); false past capacity(), the widget's own refusal. */
+    bool add_row(const char* const* cells, size_t cells_count) const;
+    /** @brief The same row, each repeated field as a list. */
+    bool add_row(std::initializer_list<const char*> cells) const;
+    /** @brief Publish the batch: the widget's commit(). */
+    void commit() const;
+    /** @brief Rows this instance holds, as its XML declares them. */
+    size_t capacity() const { return 1; }
+};
+extern const ui_bus_default_row0_rows_t ui_bus_default_row0_rows;
+// services <data name="rows">: begin(), add_row() per row (the widget's add_row()), commit() (§9.2)
+struct ui_bus_default_services_rows_t {
+    /** @brief Start a batch: the widget's begin(). */
+    void begin() const;
+    /** @brief Stage one row through add_row(); false past capacity(), the widget's own refusal. */
+    bool add_row(const char* const* cells, size_t cells_count) const;
+    /** @brief The same row, each repeated field as a list. */
+    bool add_row(std::initializer_list<const char*> cells) const;
+    /** @brief Publish the batch: the widget's commit(). */
+    void commit() const;
+    /** @brief Rows this instance holds, as its XML declares them. */
+    size_t capacity() const { return 15; }
+};
+extern const ui_bus_default_services_rows_t ui_bus_default_services_rows;
+// messages <data name="messages">: begin(), add_row() per row (the widget's add_message()), commit() (§9.2)
+struct ui_bus_default_messages_messages_t {
+    /** @brief Start a batch: the widget's begin(). */
+    void begin() const;
+    /** @brief Stage one row through add_message(); false past capacity(), the widget's own refusal. */
+    bool add_row(int32_t pool, const char* text) const;
+    /** @brief Publish the batch: the widget's commit(). */
+    void commit() const;
+    /** @brief Rows this instance holds, as its XML declares them. */
+    size_t capacity() const { return 20; }
+};
+extern const ui_bus_default_messages_messages_t ui_bus_default_messages_messages;
 
 // screen 'nr_default'
 void ui_screen_nr_default_init();
@@ -472,6 +529,63 @@ struct ui_nr_swr_formation_coaches_t {
     size_t capacity() const { return 12; }
 };
 extern const ui_nr_swr_formation_coaches_t ui_nr_swr_formation_coaches;
+
+// screen 'tfl_default'
+void ui_screen_tfl_default_init();
+void ui_screen_tfl_default_activate();
+void ui_screen_tfl_default_deactivate();
+uint32_t ui_screen_tfl_default_tick(uint32_t now_ms);
+void ui_screen_tfl_default_render(U8G2& display);
+extern u8g2gl_screen ui_screen_tfl_default;
+// Its named objects (§9.2), each bound to its static in ui_screen_tfl_default.cpp:
+extern wd_location_filters& ui_tfl_default_location_filters;
+extern wd_weather& ui_tfl_default_weather;
+extern wd_wifi_status& ui_tfl_default_wifi;
+extern wd_clock& ui_tfl_default_clock;
+extern wd_service_list& ui_tfl_default_row0;
+extern wd_service_list& ui_tfl_default_services;
+extern wd_message_pool& ui_tfl_default_messages;
+extern wd_text& ui_tfl_default_no_data;
+// row0 <data name="rows">: begin(), add_row() per row (the widget's add_row()), commit() (§9.2)
+struct ui_tfl_default_row0_rows_t {
+    /** @brief Start a batch: the widget's begin(). */
+    void begin() const;
+    /** @brief Stage one row through add_row(); false past capacity(), the widget's own refusal. */
+    bool add_row(const char* const* cells, size_t cells_count) const;
+    /** @brief The same row, each repeated field as a list. */
+    bool add_row(std::initializer_list<const char*> cells) const;
+    /** @brief Publish the batch: the widget's commit(). */
+    void commit() const;
+    /** @brief Rows this instance holds, as its XML declares them. */
+    size_t capacity() const { return 1; }
+};
+extern const ui_tfl_default_row0_rows_t ui_tfl_default_row0_rows;
+// services <data name="rows">: begin(), add_row() per row (the widget's add_row()), commit() (§9.2)
+struct ui_tfl_default_services_rows_t {
+    /** @brief Start a batch: the widget's begin(). */
+    void begin() const;
+    /** @brief Stage one row through add_row(); false past capacity(), the widget's own refusal. */
+    bool add_row(const char* const* cells, size_t cells_count) const;
+    /** @brief The same row, each repeated field as a list. */
+    bool add_row(std::initializer_list<const char*> cells) const;
+    /** @brief Publish the batch: the widget's commit(). */
+    void commit() const;
+    /** @brief Rows this instance holds, as its XML declares them. */
+    size_t capacity() const { return 15; }
+};
+extern const ui_tfl_default_services_rows_t ui_tfl_default_services_rows;
+// messages <data name="messages">: begin(), add_row() per row (the widget's add_message()), commit() (§9.2)
+struct ui_tfl_default_messages_messages_t {
+    /** @brief Start a batch: the widget's begin(). */
+    void begin() const;
+    /** @brief Stage one row through add_message(); false past capacity(), the widget's own refusal. */
+    bool add_row(int32_t pool, const char* text) const;
+    /** @brief Publish the batch: the widget's commit(). */
+    void commit() const;
+    /** @brief Rows this instance holds, as its XML declares them. */
+    size_t capacity() const { return 20; }
+};
+extern const ui_tfl_default_messages_messages_t ui_tfl_default_messages_messages;
 
 // --- Project (§13.7) ---
 // init is ordered: construct, set properties, apply styles, then register

@@ -34,12 +34,14 @@
  *              - nationalRailBoard-no-services: no services, no formation, no calling points;
  *              - nationalRailBoard-disruption: the 2nd service cancelled, the 4th delayed, and
  *                an alert first in the message pool;
- *              - nationalRailBoard-long-filters: filters wider than the header, so they scroll.
+ *              - nationalRailBoard-long-filters: filters wider than the header, so they scroll;
+ *              - tflBoard-no-services and busBoard-no-services: as nationalRailBoard-no-services.
  *
  * Usage (from the repository root):
  *   node uidesign/u8g2gl/tools/samples/convert-mock.mjs            # --all
  *   node uidesign/u8g2gl/tools/samples/convert-mock.mjs <mock.json> [--name <set>]
- *        [--board nr|tfl|bus] [--clock HH:MM:SS]
+ *        [--board nr|tfl|bus] [--clock HH:MM:SS] [--out <dir>] [--cells board|layoutsim]
+ *   --cells layoutsim writes TfL and Bus rows as layoutsim fills them (for parity probes).
  *
  * Exported Functions:
  * - parseMock(doc): The mock as layoutsim's MockDataManager holds it
@@ -216,7 +218,18 @@ export function toSampleSet(mock, options) {
     wifi_rssi: -50,
   };
 
-  const cells = (svc) => ({ cells: [svc.ordinal, svc.time, svc.destination, svc.platform, svc.status] });
+  // National Rail rows are the NR board's (populateServices(): ordinal, time, destination,
+  // platform, expected), which is also what layoutsim fills. The TfL and Bus boards fill four
+  // cells of their own (tflBoard.cpp/busBoard.cpp updateData()): the ordinal when
+  // showServiceOrdinals is on (off by default, configManager.hpp:72), the line or route, the
+  // destination, the expected time. The mocks carry no TfL line name, and the bus route only
+  // in the header's title; their first column is the countdown the boards show last.
+  // options.cells === 'layoutsim' writes layoutsim's own five cells instead, for probes.
+  const route = options.board === 'bus' ? (/^\s*(\S+)/.exec(mock.title)?.[1] ?? '') : '';
+  const cells =
+    options.board === 'nr' || options.cells === 'layoutsim'
+      ? (svc) => ({ cells: [svc.ordinal, svc.time, svc.destination, svc.platform, svc.status] })
+      : (svc) => ({ cells: ['', route, svc.destination, svc.ordinal] });
   const elementRows = {
     row0: mock.services.slice(0, 1).map(cells),
     services: mock.services.slice(1).map(cells),
@@ -274,11 +287,11 @@ function boardOf(name) {
 }
 
 // Writes one set: two-space JSON with a final newline, as the designer writes it.
-function writeSet(name, doc, board, clock) {
+function writeSet(name, doc, board, clock, outDir = SAMPLES_DIR, cellsShape = 'board') {
   const screens = BOARD_SCREENS[board].filter((file) => existsSync(join(PROJECT, file)));
-  const set = toSampleSet(parseMock(doc), { board, clock, screens });
-  mkdirSync(SAMPLES_DIR, { recursive: true });
-  const path = join(SAMPLES_DIR, `${name}.json`);
+  const set = toSampleSet(parseMock(doc), { board, clock, screens, cells: cellsShape });
+  mkdirSync(outDir, { recursive: true });
+  const path = join(outDir, `${name}.json`);
   writeFileSync(path, `${JSON.stringify(set, null, 2)}\n`);
   console.log(`${name}: ${board}, clock ${clock}, rows for ${screens.length} screen(s) -> ${path}`);
 }
@@ -289,7 +302,7 @@ function main(argv) {
   const opts = {};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--name' || a === '--board' || a === '--clock') opts[a.slice(2)] = argv[++i];
+    if (a === '--name' || a === '--board' || a === '--clock' || a === '--out' || a === '--cells') opts[a.slice(2)] = argv[++i];
     else if (a === '--all') opts.all = true;
     else files.push(a);
   }
@@ -299,13 +312,19 @@ function main(argv) {
       const doc = JSON.parse(readFileSync(join(MOCK_DIR, `${stem}.json`), 'utf8'));
       writeSet(stem, doc, boardOf(stem), DEFAULT_CLOCK[stem]);
     }
-    const nr = JSON.parse(readFileSync(join(MOCK_DIR, 'nationalRailBoard.json'), 'utf8'));
+    const derived = [
+      ['nationalRailBoard', 'no-services', deriveNoServices],
+      ['nationalRailBoard', 'disruption', deriveDisruption],
+      ['nationalRailBoard', 'long-filters', deriveLongFilters],
+      ['tflBoard', 'no-services', deriveNoServices],
+      ['busBoard', 'no-services', deriveNoServices],
+    ];
     mkdirSync(DERIVED_MOCK_DIR, { recursive: true });
-    for (const [suffix, derive] of [['no-services', deriveNoServices], ['disruption', deriveDisruption], ['long-filters', deriveLongFilters]]) {
-      const name = `nationalRailBoard-${suffix}`;
-      const doc = derive(nr);
+    for (const [stem, suffix, derive] of derived) {
+      const name = `${stem}-${suffix}`;
+      const doc = derive(JSON.parse(readFileSync(join(MOCK_DIR, `${stem}.json`), 'utf8')));
       writeFileSync(join(DERIVED_MOCK_DIR, `${name}.json`), `${JSON.stringify(doc, null, 2)}\n`);
-      writeSet(name, doc, 'nr', DEFAULT_CLOCK.nationalRailBoard);
+      writeSet(name, doc, boardOf(stem), DEFAULT_CLOCK[stem]);
     }
     return;
   }
@@ -314,7 +333,7 @@ function main(argv) {
     const stem = basename(file, '.json');
     const board = opts.board ?? boardOf(stem);
     const clock = opts.clock ?? DEFAULT_CLOCK[stem] ?? '12:00:00';
-    writeSet(opts.name ?? stem, JSON.parse(readFileSync(file, 'utf8')), board, clock);
+    writeSet(opts.name ?? stem, JSON.parse(readFileSync(file, 'utf8')), board, clock, opts.out ?? SAMPLES_DIR, opts.cells ?? 'board');
   }
 }
 

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/screens/screen_bus_default.xml
+  Description: Bus, Default layout (Gadec's design), from
+               modules/displayManager/boards/busBoard/layouts/layoutDefault.json.
+               Document order is the firmware's draw order (the JSON's widget order; no
+               primitives). Where the JSON names no font, the legacy widget's default applies:
+               Underground10 for the lists, UndergroundClock8 for the clock, NatRailSmall9 for
+               the message line. The board (BusBoard::updateData()) fills each row as
+               ordinal (when ordinals are on), route number, destination, expected time, and
+               splits them between row0 and services; onActivate() shows the data's
+               attribution as the message line's first text.
+-->
+<screen name="bus_default">
+    <view>
+        <wd_location_filters name="location_filters" x="0" y="0" width="192" height="12"
+                             font="underground_10" bind_location="station_name" bind_filters="station_filters" />
+
+        <wd_weather name="weather" x="192" y="0" width="12" height="12" font="weather_icons_11"
+                    bind_available="weather_available" bind_condition_id="weather_condition_id"
+                    bind_is_night="weather_is_night" />
+
+        <wd_wifi_status name="wifi" x="204" y="0" width="12" height="12" font="wifi_icons_11"
+                        bind_connected="wifi_connected" bind_rssi="wifi_rssi" />
+
+        <!-- sysClock: HH_MM, blinking. No font in the JSON (UndergroundClock8) and no alignment
+             (clockWidget leaves it uninitialised; left, as on Gadec) -->
+        <wd_clock name="clock" x="216" y="0" width="40" height="12"
+                  font="underground_clock_8" secondary_font="natrail_clock_small_7"
+                  format="hh_mm" blink="true" align="left" bind_time="clock_time" />
+
+        <!-- row0Widget: the first service -->
+        <wd_service_list name="row0" x="0" y="12" width="256" height="13"
+                         font="underground_10" max_rows="1" max_cols="4">
+            <column width="16" align="left" />
+            <column width="25" align="left" />
+            <column width="159" align="left" />
+            <column width="56" align="right" />
+            <bind_flag_if_eq subject="has_services" ref_value="false" flag="hidden" />
+        </wd_service_list>
+
+        <!-- servicesWidget: the rest, two rows a page, default dwell and scroll -->
+        <wd_service_list name="services" x="0" y="25" width="256" height="26"
+                         font="underground_10" max_rows="15" max_cols="4">
+            <column width="16" align="left" />
+            <column width="25" align="left" />
+            <column width="159" align="left" />
+            <column width="56" align="right" />
+            <bind_flag_if_eq subject="has_services" ref_value="false" flag="hidden" />
+        </wd_service_list>
+
+        <!-- msgWidget: the attribution first, then the pools (no interleaved message) -->
+        <wd_message_pool name="messages" x="0" y="52" width="256" height="12"
+                         font="natrail_small_9" text="Powered by bustimes.org" />
+
+        <!-- noDataLabel: the JSON's box is 256 wide at x 10, running off the panel; 246 draws
+             the same pixels (left-aligned, untruncated) -->
+        <wd_text name="no_data" x="10" y="35" width="246" height="15"
+                 font="underground_10" valign="center" bind_text="no_data_text">
+            <bind_flag_if_eq subject="has_services" ref_value="true" flag="hidden" />
+        </wd_text>
+    </view>
+</screen>

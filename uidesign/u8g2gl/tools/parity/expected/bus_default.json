@@ -1,0 +1,73 @@
+{
+  "screen": "bus_default",
+  "about": "Differences from layoutsim that parity.mjs accepts for screen_bus_default. Each entry is justified by the firmware (cause: firmware, the owner's ruling 'Match the firmware') or by a limit of the U8G2GL test-run harness (cause: harness), and accounts only for differing pixels of its kind inside its region, for its sets and times. Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0.",
+  "entries": [
+    {
+      "id": "board-columns",
+      "cause": "firmware",
+      "what": "The board fills each row as [ordinal when ordinals are on (off by default, configManager.hpp:72), route number, destination, expected time]; layoutsim fills its mock's [ordinal, time, destination, platform] into the same four columns. The sample sets carry the board's columns (convert-mock.mjs), so the cells differ wherever a row is drawn. With layoutsim-shaped rows (the tflbus-mech probe) the lists, paging included, are at 0 differing pixels.",
+      "firmware": "modules/displayManager/boards/busBoard/busBoard.cpp:192-199 (BusBoard::updateData(): rowData[4] = {ordinal or \"\", route number, destination, expected}; addRow() to row0Widget and servicesWidget)",
+      "sets": [
+        "busBoard"
+      ],
+      "times": "*",
+      "region": [
+        0,
+        12,
+        256,
+        39
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "attribution-first",
+      "cause": "firmware",
+      "what": "onActivate() shows the data's attribution ('Powered by bustimes.org') as the message line's current text before the pools; layoutsim starts with the first pool message. Every later message then starts later, and after the pools the firmware does not show the attribution again. With the attribution prepended to the mock's messages (the tflbus-attr probe) the message line is at 0 differing pixels for the whole first cycle (to 29 s on TfL, 15 s on Bus), then diverges only in the message line, where layoutsim shows the attribution again.",
+      "firmware": "modules/displayManager/boards/busBoard/busBoard.cpp:92 (BusBoard::onActivate(): msgWidget.setText(dataSource.getAttributionString()))",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        52,
+        256,
+        12
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "no-services-label",
+      "cause": "firmware",
+      "what": "With no services the board hides row 0 and the list and shows the no-data label ('No scheduled services.'); layoutsim runs no board code, so the label stays hidden. With the label made visible in layoutsim the label is at 0 differing pixels.",
+      "firmware": "modules/displayManager/boards/busBoard/busBoard.cpp:256-260 (BusBoard::render(): noDataLabel.setText(...); row0Widget/servicesWidget.setVisible(false); noDataLabel.setVisible(true))",
+      "sets": [
+        "busBoard-no-services"
+      ],
+      "times": "*",
+      "region": [
+        10,
+        35,
+        246,
+        15
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "clock-after-first-minute",
+      "cause": "harness",
+      "what": "The legacy clock reads the host clock; U8G2GL's shows the clock_time subject, which the test-run harness never advances (no wall clock, WO1 gap 3).",
+      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116 (clockWidget::render(): timeMgr->updateCurrentTime() at every draw)",
+      "sets": "*",
+      "times": [
+        60000,
+        4294967295
+      ],
+      "region": [
+        216,
+        0,
+        40,
+        12
+      ],
+      "kind": "either"
+    }
+  ]
+}
