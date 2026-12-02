@@ -37,6 +37,12 @@ void wd_message_pool::set_initial_delay_ms(int32_t ms) { initial_delay_ms_ = ms;
 void wd_message_pool::set_scroll_step_ms(int32_t ms) { step_ms_ = ms; }
 void wd_message_pool::set_static_dwell_ms(int32_t ms) { static_dwell_ms_ = ms; }
 
+// The TfL and Bus boards' onActivate() calls setText(attribution) on the pool: it is the
+// current message until it has scrolled (or dwelt), then the carousel takes over.
+void wd_message_pool::set_initial_text(const char* text) {
+    set_text(text);
+}
+
 // setInterleavedMessage(): stored, and shown when the carousel next reaches it.
 void wd_message_pool::set_interleaved(const char* text) {
     db_legacy_strlcpy(interleaved_, text != nullptr ? text : "", sizeof(interleaved_));

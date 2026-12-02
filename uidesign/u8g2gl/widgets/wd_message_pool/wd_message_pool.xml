@@ -18,6 +18,7 @@
         <prop name="font" type="font" required="true" help="Font for the messages (the legacy default is NatRailSmall9)." />
         <prop name="max_messages" type="int" default="20" help="Message capacity across every pool, which sizes the storage. The legacy pools hold 10 each." />
         <prop name="max_message_chars" type="int" default="255" help="Usable characters per message; a longer one is stored truncated." />
+        <prop name="text" type="string" setter="set_initial_text" default="" help="The message shown first, before the carousel starts: the TfL and Bus boards' attribution (setText() in onActivate())." />
         <prop name="interleaved" type="string" setter="set_interleaved" default="" help="The message shown between pool messages: on National Rail the first service's calling points, else the data's attribution. Usually bound." />
         <prop name="initial_delay_ms" type="int" default="3000" help="Hold before a message starts to scroll, in ms." />
         <prop name="scroll_step_ms" type="int" default="40" help="A scroll step is due this long after the last, in ms; one pixel per step, so speed also depends on how often frames are drawn, as on the board." />

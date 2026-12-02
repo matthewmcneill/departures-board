@@ -23,6 +23,7 @@
  * - wd_message_pool: the widget
  *   - set_font(), set_max_messages(), set_max_message_chars(), set_initial_delay_ms(),
  *     set_scroll_step_ms(), set_static_dwell_ms(): the props
+ *   - set_initial_text(): the first message (the TfL and Bus attribution)
  *   - set_interleaved(), bind_interleaved(): the interleaved message
  *   - begin(), add_message(), commit(): ingestion (design_spec §9.2)
  *   - attach_rows(), tick(), render(): the lifecycle
@@ -57,6 +58,8 @@ public:
     void set_scroll_step_ms(int32_t ms);
     void set_static_dwell_ms(int32_t ms);
 
+    /** @brief scrollingTextWidget::setText() from the board: shown now, before the carousel. */
+    void set_initial_text(const char* text);
     /** @brief setInterleavedMessage(): takes effect when the carousel next reaches it. */
     void set_interleaved(const char* text);
     bool bind_interleaved(u8g2gl_subject_string_base* subject);
