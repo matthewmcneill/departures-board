@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/widgets/wd_progress_bar/wd_progress_bar.xml
+  Description: The boot and firmware-download progress bar (legacy progressBarWidget,
+               Gadec's design): a centred message above a 2-pixel bar, unframed. Its text is
+               bound with the inherited bind_text.
+-->
+<widget name="wd_progress_bar" extends="u8g2gl_obj">
+    <api label="Board progress bar" category="Indicators" description="A centred, truncated message above a 2-pixel bar filled to the percent, moving there over a duration." icon="loader">
+        <prop name="font" type="font" required="true" help="Font for the message (the legacy default is NatRailSmall9)." />
+        <prop name="text" type="string" default="" help="The message. A bound text wins over it." />
+        <prop name="percent" type="int" default="0" help="The percent, 0 to 100. Usually bound." />
+        <prop name="animate_ms" type="int" default="0" help="A change of percent moves the bar there over this long, in ms (the board's setProgress() duration); 0 jumps." />
+        <prop name="show_percent_text" type="bool" default="false" help="Append ' N%' to the message." />
+        <bind name="bind_percent" type="int" setter="bind_percent" />
+    </api>
+</widget>

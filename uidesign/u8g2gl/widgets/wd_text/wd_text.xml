@@ -19,6 +19,7 @@
         <prop name="font" type="font" required="true" help="The text's font." />
         <prop name="text" type="string" default="" help="The text. A bound text wins over it." />
         <prop name="valign" type="enum" values="top,center" default="top" emit="WD_TEXT_{VALUE^^}" help="top: drawText() at the box's top (layout text primitives). center: centred in the height by the font's ascent - descent (labelWidget)." />
+        <prop name="box_height" type="int" default="0" help="The board's box height, when its box runs off the panel (U8G2GL refuses such geometry, so `height` is cut at the panel): the clip and centring use this, as the board's do. 0 uses `height`." />
         <prop name="truncate" type="bool" default="false" help="Cut a text wider than the box and end it with '...'." />
     </api>
 </widget>

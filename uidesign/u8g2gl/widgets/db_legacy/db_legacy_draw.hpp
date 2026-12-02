@@ -13,16 +13,16 @@
  *              the firmware. Header-only (inline), so every widget that includes it compiles
  *              its own copy and no widget depends on another's unit.
  *
- *              The firmware draws with U8G2's default font reference height ("text" mode)
- *              and transparent glyphs (displayManager.cpp: setFontMode(1)). U8G2GL's render
- *              guard sets the reference height to "all glyphs", which moves FontPosTop text
- *              for fonts whose extended glyphs are taller; db_legacy_font() restores the
- *              firmware's mode after every font change.
+ *              The firmware draws with transparent glyphs and the font reference height over
+ *              every glyph (DisplayManager::begin(), displayManager.cpp:99-100: setFontMode(1),
+ *              setFontRefHeightAll()). db_legacy_font() applies both after every font change.
+ *              (WO2-WO4 set U8G2's default "text" height here, which is what layoutsim draws
+ *              with; WO5 found the firmware's setting and moved to it.)
  *
  * Exported Functions/Classes:
  * - db_legacy_align: The legacy TextAlign values (0 left, 1 center, 2 right)
  * - db_legacy_state: RAII save/restore of font, draw colour and clip (U8g2StateSaver)
- * - db_legacy_font(): setFont() in the firmware's reference-height and font mode
+ * - db_legacy_font(): setFont() in the firmware's reference height and font mode
  * - db_legacy_blank(): blankArea()
  * - db_legacy_text(): drawText(), truncation with "..." included
  * - db_legacy_strlcpy(): strlcpy(), which not every libc provides
@@ -56,12 +56,12 @@ inline void db_legacy_strlcpy(char* dst, const char* src, size_t size) {
 }
 
 /**
- * @brief Sets a font as the firmware draws it: transparent glyphs, U8G2's default
- *        ("text") reference height. Null leaves the font unchanged.
+ * @brief Sets a font as the firmware draws it: transparent glyphs, the reference height
+ *        over every glyph (displayManager.cpp:99-100). Null leaves the font unchanged.
  */
 inline void db_legacy_font(U8G2& display, const uint8_t* font) {
     if (font != nullptr) display.setFont(font);
-    display.setFontRefHeightText();
+    display.setFontRefHeightAll();
     display.setFontMode(1);
 }
 

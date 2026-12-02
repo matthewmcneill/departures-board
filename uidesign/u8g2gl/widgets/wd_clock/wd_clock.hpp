@@ -11,8 +11,8 @@
  * Description: The board clock, ported from the legacy clockWidget. It differs from U8G2GL's
  *              u8g2gl_clock in exactly the ways the firmware does: right alignment one pixel
  *              short, vertical centring that may go above the box, the seconds' boxes aligned
- *              by their bottoms, U8G2's "text" reference height, and a box cleared before
- *              drawing. The time comes from a time subject (epoch seconds, local), which the
+ *              by their bottoms, transparent glyphs, a box cleared before drawing, and no
+ *              clip to the box. The time comes from a time subject (epoch seconds, local), which the
  *              application keeps current, where the legacy widget read the host clock.
  *
  * Exported Functions/Classes:
