@@ -53,25 +53,6 @@
       "probe": "no-services-nr_swr"
     },
     {
-      "id": "seconds-clock-after-first-second",
-      "cause": "harness",
-      "what": "A seconds display changes every second. The legacy clock reads the host clock (pinned to the set's clock_time + t); U8G2GL's wd_clock shows the clock_time subject, which the application's u8g2gl_wall_clock advances, and the test-run harness has no wall clock (WO1 gap 3), so from t = 1 s the seconds (and from 60 s the minutes) differ. The digits at t < 1 s are checked and match.",
-      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116 (clockWidget::render(): timeMgr->updateCurrentTime() at every draw)",
-      "sets": "*",
-      "times": [
-        1000,
-        4294967295
-      ],
-      "region": [
-        190,
-        51,
-        66,
-        13
-      ],
-      "kind": "either",
-      "probe": "clock-digits"
-    },
-    {
       "id": "plat-label-centred",
       "cause": "firmware",
       "what": "The firmware draws the 'Plat' text primitive with drawText() centred in its 18x13 box, which clips the right edge of the 't' (the text is 19 px wide, so it starts at x 5 and the box's clip, written as x + w - 1, ends at x 22). layoutsim draws it with drawStr() at 5, 6, unclipped.",

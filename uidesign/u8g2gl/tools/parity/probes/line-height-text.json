@@ -104,60 +104,6 @@
         13
       ],
       "kind": "legacy-only"
-    },
-    {
-      "id": "seconds-after-first-second",
-      "cause": "harness",
-      "what": "Seconds clocks after 1 s (no wall clock in the test-run harness).",
-      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116",
-      "sets": "*",
-      "times": [
-        1000,
-        4294967295
-      ],
-      "region": [
-        96,
-        53,
-        80,
-        11
-      ],
-      "kind": "either"
-    },
-    {
-      "id": "seconds-after-first-second",
-      "cause": "harness",
-      "what": "Seconds clocks after 1 s (no wall clock in the test-run harness).",
-      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116",
-      "sets": "*",
-      "times": [
-        1000,
-        4294967295
-      ],
-      "region": [
-        98,
-        52,
-        80,
-        12
-      ],
-      "kind": "either"
-    },
-    {
-      "id": "seconds-after-first-second",
-      "cause": "harness",
-      "what": "Seconds clocks after 1 s (no wall clock in the test-run harness).",
-      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116",
-      "sets": "*",
-      "times": [
-        1000,
-        4294967295
-      ],
-      "region": [
-        190,
-        51,
-        66,
-        13
-      ],
-      "kind": "either"
     }
   ]
 }

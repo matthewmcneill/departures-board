@@ -69,24 +69,6 @@
         14
       ],
       "kind": "u8g2gl-only"
-    },
-    {
-      "id": "seconds-after-first-second",
-      "cause": "harness",
-      "what": "Seconds clocks after 1 s (no wall clock in the test-run harness).",
-      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116",
-      "sets": "*",
-      "times": [
-        1000,
-        4294967295
-      ],
-      "kind": "either",
-      "region": [
-        190,
-        51,
-        66,
-        13
-      ]
     }
   ]
 }

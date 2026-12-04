@@ -69,25 +69,6 @@
       ],
       "kind": "u8g2gl-only",
       "probe": "no-services-tfl_default"
-    },
-    {
-      "id": "clock-after-first-minute",
-      "cause": "harness",
-      "what": "The legacy clock reads the host clock; U8G2GL's shows the clock_time subject, which the test-run harness never advances (no wall clock, WO1 gap 3).",
-      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116 (clockWidget::render(): timeMgr->updateCurrentTime() at every draw)",
-      "sets": "*",
-      "times": [
-        60000,
-        4294967295
-      ],
-      "region": [
-        216,
-        0,
-        40,
-        12
-      ],
-      "kind": "either",
-      "probe": "clock-digits"
     }
   ]
 }

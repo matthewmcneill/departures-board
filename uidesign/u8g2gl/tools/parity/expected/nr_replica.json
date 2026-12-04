@@ -35,25 +35,6 @@
       ],
       "kind": "u8g2gl-only",
       "probe": "no-services-nr_replica"
-    },
-    {
-      "id": "seconds-clock-after-first-second",
-      "cause": "harness",
-      "what": "A seconds display changes every second. The legacy clock reads the host clock (pinned to the set's clock_time + t); U8G2GL's wd_clock shows the clock_time subject, which the application's u8g2gl_wall_clock advances, and the test-run harness has no wall clock (WO1 gap 3), so from t = 1 s the seconds (and from 60 s the minutes) differ. The digits at t < 1 s are checked and match.",
-      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116 (clockWidget::render(): timeMgr->updateCurrentTime() at every draw)",
-      "sets": "*",
-      "times": [
-        1000,
-        4294967295
-      ],
-      "region": [
-        98,
-        52,
-        80,
-        12
-      ],
-      "kind": "either",
-      "probe": "clock-digits"
     }
   ]
 }

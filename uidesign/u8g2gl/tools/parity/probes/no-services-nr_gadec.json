@@ -24,24 +24,5 @@
       "times": "0,500,5000,20000"
     }
   ],
-  "expected": [
-    {
-      "id": "seconds-after-first-second",
-      "cause": "harness",
-      "what": "Seconds clocks after 1 s (no wall clock in the test-run harness).",
-      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116",
-      "sets": "*",
-      "times": [
-        1000,
-        4294967295
-      ],
-      "kind": "either",
-      "region": [
-        96,
-        53,
-        80,
-        11
-      ]
-    }
-  ]
+  "expected": []
 }

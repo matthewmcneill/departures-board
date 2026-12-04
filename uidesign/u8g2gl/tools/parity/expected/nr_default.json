@@ -35,25 +35,6 @@
       ],
       "kind": "u8g2gl-only",
       "probe": "no-services-nr_default"
-    },
-    {
-      "id": "clock-after-first-minute",
-      "cause": "harness",
-      "what": "The legacy clock reads the host clock (pinned to the set's clock_time + t), so its minute changes at t = 60 s. U8G2GL's clock shows the clock_time subject, which the application's u8g2gl_wall_clock keeps current; the test-run harness has no wall clock, so the subject keeps its sample value. A harness gap (WO1 gap 3), not a rendering difference: the digits match for the same time.",
-      "firmware": "modules/displayManager/widgets/clockWidget.cpp:116 (clockWidget::render(): timeMgr->updateCurrentTime() each draw)",
-      "sets": "*",
-      "times": [
-        60000,
-        4294967295
-      ],
-      "region": [
-        216,
-        0,
-        40,
-        11
-      ],
-      "kind": "either",
-      "probe": "clock-digits"
     }
   ]
 }
