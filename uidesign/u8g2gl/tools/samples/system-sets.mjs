@@ -12,7 +12,8 @@
  * Description: The system screens' sample sets, and the firmware reference's input for each.
  *              Each state is written once, as the inputs the firmware gives its board (the
  *              setters displayManager.cpp and appContext.cpp call). From it this script derives
- *              - the U8G2GL set (samples/<set>.json): the subjects the application sets, holding
+ *              - the U8G2GL set (samples/<set>.json): the screen it is for (`screens`), and the
+ *                subjects the application sets, holding
  *                the sentences the board composes (FirmwareUpdateBoard::render(),
  *                WizardBoard::render(), LoadingBoard::render(), SleepingBoard::render()), each cut
  *                where the board's buffer cuts it (strlcpy into the board's char arrays);
@@ -194,7 +195,9 @@ export function subjectValues(set) {
 function main() {
   const states = {};
   for (const set of SYSTEM_SETS) {
-    const doc = { u8g2gl_samples: 1, values: subjectValues(set), rows: {} };
+    // No rows say which screen a system set is for, so it names its screen (DB1-GAPS G13);
+    // without `screens` a set with no rows fits every screen.
+    const doc = { u8g2gl_samples: 1, screens: [`screens/screen_${set.screen}.xml`], values: subjectValues(set), rows: {} };
     writeFileSync(join(PROJECT, 'samples', `${set.name}.json`), `${JSON.stringify(doc, null, 2)}\n`);
     states[set.name] = { screen: set.screen, what: set.what, epoch: set.input.epoch ?? EPOCH, input: set.input };
     console.log(`${set.name}: ${set.screen}`);

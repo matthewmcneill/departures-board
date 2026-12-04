@@ -1,5 +1,8 @@
 {
   "u8g2gl_samples": 1,
+  "screens": [
+    "screens/screen_help.xml"
+  ],
   "values": {
     "help_title": "Setup Guide",
     "help_line_1": "To configure this display,",

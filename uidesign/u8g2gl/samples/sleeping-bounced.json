@@ -1,5 +1,8 @@
 {
   "u8g2gl_samples": 1,
+  "screens": [
+    "screens/screen_sleeping.xml"
+  ],
   "values": {
     "clock_time": 1775245080,
     "sleep_time_text": "19:38",
