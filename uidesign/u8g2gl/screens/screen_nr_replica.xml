@@ -23,8 +23,9 @@
         <wd_message_pool name="messages" x="0" y="27" width="256" height="12"
                          font="natrail_small_9" bind_interleaved="first_service_calling" />
 
-        <!-- sysClock: HH_MM_SS in NatRailClockLarge9, left-aligned, no blink -->
-        <wd_clock name="clock" x="98" y="52" width="60" height="12"
+        <!-- sysClock: HH_MM_SS in NatRailClockLarge9, left-aligned, no blink. clockWidget draws
+             unclipped and the last seconds digit lies past x + w, so overflow="visible". -->
+        <wd_clock name="clock" x="98" y="52" width="60" height="12" overflow="visible"
                   font="natrail_clock_large_9" format="hh_mm_ss" blink="false" align="left"
                   bind_time="clock_time" />
 

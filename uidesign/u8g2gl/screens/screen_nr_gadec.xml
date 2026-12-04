@@ -48,8 +48,9 @@
 
         <!-- sysClock: HH_MM_SS in NatRailClockLarge9, no secondary font, no blink. The JSON
              gives no alignment and clockWidget leaves it uninitialised; left (0) is what the
-             heap gives the layoutsim build, and what the parity check finds. -->
-        <wd_clock name="clock" x="96" y="53" width="64" height="11"
+             heap gives the layoutsim build, and what the parity check finds. clockWidget draws
+             unclipped and the last seconds digit lies past x + w, so overflow="visible". -->
+        <wd_clock name="clock" x="96" y="53" width="64" height="11" overflow="visible"
                   font="natrail_clock_large_9" format="hh_mm_ss" blink="false" align="left"
                   bind_time="clock_time" />
 

@@ -12,7 +12,8 @@
  *              (modules/displayManager/widgets/clockWidget.cpp). Quirks kept: the blink timer
  *              starts from t = 0, so the first toggle is at 500 ms whatever the time; the
  *              seconds' colon is never blinked; widths are measured with getStrWidth(); the
- *              digits are not clipped to the box (a wide clock draws past it).
+ *              digits are not clipped to the box (a wide clock draws past it), so an element
+ *              whose digits run past its box sets overflow="visible" (Gadec, Replica).
  *
  * Exported Functions/Classes:
  * - wd_clock: see wd_clock.hpp
@@ -82,10 +83,6 @@ void wd_clock::render(U8G2& display) {
     const int render_h = get_h() > 0 ? get_h() : 14;
     db_legacy_state saver(display);
     db_legacy_font(display, font_);
-    // clockWidget draws unclipped: wider digits run past its box, as on Gadec and Replica,
-    // where the last seconds digit lies beyond x + w. U8G2GL clips every element to its
-    // bounds before render(), so the firmware's whole-panel clip is restored here.
-    display.setMaxClipWindow();
 
     // --- Step 2: The digits, as strftime("%H"), "%M" and "%S" give them ---
     char hour_str[3] = "--";

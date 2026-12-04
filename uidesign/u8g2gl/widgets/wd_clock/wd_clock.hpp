@@ -12,7 +12,8 @@
  *              u8g2gl_clock in exactly the ways the firmware does: right alignment one pixel
  *              short, vertical centring that may go above the box, the seconds' boxes aligned
  *              by their bottoms, transparent glyphs, a box cleared before drawing, and no
- *              clip to the box. The time comes from a time subject (epoch seconds, local), which the
+ *              clip to the box (an element whose digits run past it sets overflow="visible").
+ *              The time comes from a time subject (epoch seconds, local), which the
  *              application keeps current, where the legacy widget read the host clock.
  *
  * Exported Functions/Classes:

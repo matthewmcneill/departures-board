@@ -140,6 +140,7 @@ void ui_screen_nr_gadec_init() {
     ui_obj_services.attach_rows(0, u8g2gl_rows(ui_rows_services_rows, 15, &ui_rows_services_rows_layout));  // <data name="rows">
 
     ui_obj_clock.set_coords(96, 53, 64, 11);
+    ui_obj_clock.set_overflow(U8G2GL_OVERFLOW_VISIBLE);
     ui_obj_clock.set_font(ui_font_natrail_clock_large_9);
     ui_obj_clock.set_align(U8G2GL_ALIGN_LEFT);
     ui_obj_clock.set_format(WD_CLOCK_HH_MM_SS);

@@ -131,6 +131,7 @@ void ui_screen_nr_replica_init() {
     ui_obj_messages.attach_rows(0, u8g2gl_rows(ui_rows_messages_messages, 20, &ui_rows_messages_messages_layout));  // <data name="messages">
 
     ui_obj_clock.set_coords(98, 52, 60, 12);
+    ui_obj_clock.set_overflow(U8G2GL_OVERFLOW_VISIBLE);
     ui_obj_clock.set_font(ui_font_natrail_clock_large_9);
     ui_obj_clock.set_align(U8G2GL_ALIGN_LEFT);
     ui_obj_clock.set_format(WD_CLOCK_HH_MM_SS);
