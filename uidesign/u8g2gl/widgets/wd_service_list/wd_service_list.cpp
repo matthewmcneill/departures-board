@@ -35,11 +35,6 @@ void wd_service_list::set_max_rows(int16_t /*rows*/) {}
 void wd_service_list::set_max_cols(int16_t /*cols*/) {}
 void wd_service_list::set_max_cell_chars(int16_t /*chars*/) {}
 
-void wd_service_list::set_box_height(int16_t height) {
-    box_height_ = height;
-    mark_dirty();
-}
-
 void wd_service_list::set_row_pitch(int16_t pitch) {
     if (pitch > 0) row_pitch_ = pitch;
     mark_dirty();
@@ -109,7 +104,7 @@ void wd_service_list::reset_paging() {
 }
 
 int wd_service_list::rows_per_page() const {
-    return box_h() / row_pitch_;
+    return get_h() / row_pitch_;
 }
 
 // --- Lifecycle ---
@@ -122,7 +117,7 @@ int wd_service_list::rows_per_page() const {
 // holding, idle when everything fits.
 uint32_t wd_service_list::tick(uint32_t now_ms) {
     // --- Step 1: Nothing moves when hidden, empty, or when every row fits ---
-    const int h = box_h();
+    const int h = get_h();
     if (is_hidden() || row_count_ == 0 || h <= 0) return U8G2GL_IDLE;
     const int per_page = rows_per_page();
     if (static_cast<int>(row_count_) <= per_page) {
@@ -194,7 +189,7 @@ uint32_t wd_service_list::tick(uint32_t now_ms) {
 void wd_service_list::draw_row(U8G2& display, int row_y, size_t row) {
     db_legacy_font(display, font_);
     int current_x = get_x();
-    const int h = box_h() > 0 ? box_h() : 64;
+    const int h = get_h() > 0 ? get_h() : 64;
     const uint32_t stored = rows_.repeat(0);
     for (size_t i = 0; i < column_count_; ++i) {
         const int col_w = columns_[i].width;
@@ -213,13 +208,13 @@ void wd_service_list::render(U8G2& display) {
     if (row_count_ == 0) return;
     const int x = get_x();
     const int y = get_y();
-    const int per_page = box_h() > 0 ? rows_per_page() : 3;
+    const int per_page = get_h() > 0 ? rows_per_page() : 3;
     const int to_draw = animating_ ? per_page + 1 : per_page;
     int row_y = y - y_offset_;
 
     db_legacy_state saver(display);
     const int w = get_w() > 0 ? get_w() : DB_LEGACY_SCREEN_WIDTH;
-    const int h = box_h() > 0 ? box_h() : 64;
+    const int h = get_h() > 0 ? get_h() : 64;
     display.setClipWindow(x, y, x + w - 1, y + h - 1);
     for (int i = 0; i < to_draw; ++i) {
         const int idx = top_row_ + i;

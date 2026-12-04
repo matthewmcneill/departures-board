@@ -162,7 +162,7 @@ void ui_screen_nr_default_init() {
     ui_obj_services.add_column(55, DB_ALIGN_RIGHT);  // <column>
     ui_obj_services.attach_rows(0, u8g2gl_rows(ui_rows_services_rows, 15, &ui_rows_services_rows_layout));  // <data name="rows">
 
-    ui_obj_messages.set_coords(0, 53, 256, 11);
+    ui_obj_messages.set_coords(0, 53, 256, 12);
     ui_obj_messages.set_font(ui_font_natrail_small_9);
     ui_obj_messages.attach_rows(0, u8g2gl_rows(ui_rows_messages_messages, 20, &ui_rows_messages_messages_layout));  // <data name="messages">
 

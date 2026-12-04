@@ -45,8 +45,6 @@ public:
     /** @brief setBlink(): also shows the colon. */
     void set_blink(bool enable);
     void set_time(int32_t epoch_seconds);
-    /** @brief The legacy box height when the box runs off the panel; 0 uses the height. */
-    void set_box_height(int16_t height);
     bool bind_time(u8g2gl_subject_time_base* subject);
 
     uint32_t tick(uint32_t now_ms) override;
@@ -62,7 +60,6 @@ private:
     bool show_colon_{true};
     uint32_t last_blink_ms_{0};
     uint32_t epoch_{0};
-    int16_t box_height_{0};
 };
 
 #endif  // WD_CLOCK_HPP

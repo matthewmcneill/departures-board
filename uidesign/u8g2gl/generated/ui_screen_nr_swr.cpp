@@ -157,10 +157,9 @@ void ui_screen_nr_swr_init() {
     ui_obj_messages.set_font(ui_font_natrail_tall_12);
     ui_obj_messages.attach_rows(0, u8g2gl_rows(ui_rows_messages_messages, 20, &ui_rows_messages_messages_layout));  // <data name="messages">
 
-    ui_obj_services.set_coords(0, 54, 190, 10);
+    ui_obj_services.set_coords(0, 54, 190, 13);
     ui_obj_services.set_font(ui_font_natrail_small_9);
     ui_obj_services.set_max_rows(15);
-    ui_obj_services.set_box_height(13);
     ui_obj_services.add_column(32, DB_ALIGN_CENTER);  // <column>
     ui_obj_services.add_column(30, DB_ALIGN_LEFT);  // <column>
     ui_obj_services.add_column(70, DB_ALIGN_LEFT);  // <column>
@@ -168,13 +167,12 @@ void ui_screen_nr_swr_init() {
     ui_obj_services.add_column(50, DB_ALIGN_RIGHT);  // <column>
     ui_obj_services.attach_rows(0, u8g2gl_rows(ui_rows_services_rows, 15, &ui_rows_services_rows_layout));  // <data name="rows">
 
-    ui_obj_clock.set_coords(190, 51, 66, 13);
+    ui_obj_clock.set_coords(190, 51, 66, 16);
     ui_obj_clock.set_font(ui_font_swr_clock_huge_11);
     ui_obj_clock.set_align(U8G2GL_ALIGN_RIGHT);
     ui_obj_clock.set_secondary_font(ui_font_natrail_small_9);
     ui_obj_clock.set_format(WD_CLOCK_HH_MM_SS);
     ui_obj_clock.set_blink(false);
-    ui_obj_clock.set_box_height(16);
 
     ui_obj_no_data.set_coords(32, 17, 224, 14);
     ui_obj_no_data.set_font(ui_font_natrail_tall_12);

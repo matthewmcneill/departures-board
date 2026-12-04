@@ -39,11 +39,6 @@ void wd_text::set_truncate(bool truncate) {
     mark_dirty();
 }
 
-void wd_text::set_box_height(int16_t height) {
-    box_height_ = height;
-    mark_dirty();
-}
-
 void wd_text::render(U8G2& display) {
     // --- Step 1: The text: a binding's, else the literal, in labelWidget's buffer ---
     char scratch[32];
@@ -55,7 +50,7 @@ void wd_text::render(U8G2& display) {
     // --- Step 2: labelWidget centres by the font's ascent - descent; a primitive does not ---
     db_legacy_state saver(display);
     db_legacy_font(display, font_);
-    const int h = box_height_ > 0 ? box_height_ : get_h();
+    const int h = get_h();
     int y_offset = 0;
     if (valign_ == WD_TEXT_CENTER && h > 0) {
         const int font_h = display.getAscent() - display.getDescent();

@@ -18,7 +18,6 @@
         <prop name="secondary_font" type="font" help="Font for the seconds and their colon; unset, the main font." />
         <prop name="format" type="enum" values="hh_mm,hh_mm_ss" default="hh_mm" emit="WD_CLOCK_{VALUE^^}" help="Hours and minutes, or with seconds." />
         <prop name="blink" type="bool" default="true" help="Blink the hours-minutes colon, toggling every 500 ms." />
-        <prop name="box_height" type="int" default="0" help="The legacy layout's box height, when its box runs off the panel (U8G2GL refuses such geometry, so `height` is cut at the panel): the vertical centring and the cleared box use this. 0 uses `height`." />
         <prop name="time" type="int" default="0" help="Epoch seconds, local time. Usually bound to a time subject." />
         <bind name="bind_time" type="time" setter="bind_time" />
     </api>

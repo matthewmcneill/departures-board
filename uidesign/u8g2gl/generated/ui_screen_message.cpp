@@ -74,11 +74,10 @@ void ui_screen_message_init() {
     ui_obj_line_2.set_align(U8G2GL_ALIGN_CENTER);
     ui_obj_line_2.set_valign(WD_TEXT_TOP);
 
-    ui_obj_line_3.set_coords(0, 58, 256, 6);
+    ui_obj_line_3.set_coords(0, 58, 256, 10);
     ui_obj_line_3.set_font(ui_font_natrail_small_9);
     ui_obj_line_3.set_align(U8G2GL_ALIGN_CENTER);
     ui_obj_line_3.set_valign(WD_TEXT_TOP);
-    ui_obj_line_3.set_box_height(10);
 
     ui_obj_warning.set_coords(0, 50, 16, 14);
     ui_obj_warning.set_font(ui_font_natrail_tall_12);

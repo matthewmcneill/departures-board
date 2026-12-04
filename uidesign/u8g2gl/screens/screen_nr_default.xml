@@ -58,9 +58,9 @@
             <bind_flag_if_eq subject="has_services" ref_value="false" flag="hidden" />
         </wd_service_list>
 
-        <!-- msgWidget: the JSON's height is 12, which runs a pixel off the panel (53 + 12 = 65)
-             and U8G2GL refuses; 11 draws the same pixels, since nothing below row 63 shows -->
-        <wd_message_pool name="messages" x="0" y="53" width="256" height="11"
+        <!-- msgWidget: the JSON's height is 12, which runs a pixel off the panel (53 + 12 = 65):
+             U8G2GL warns of it and clips the drawing at the panel -->
+        <wd_message_pool name="messages" x="0" y="53" width="256" height="12"
                          font="natrail_small_9" bind_interleaved="first_service_calling" />
 
         <!-- noDataLabel: shown in place of the services when there are none -->

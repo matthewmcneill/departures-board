@@ -17,7 +17,7 @@
  * Exported Functions/Classes:
  * - wd_text_valign: WD_TEXT_TOP, WD_TEXT_CENTER
  * - wd_text: the widget
- *   - set_font(), set_text(), set_valign(), set_truncate(), set_box_height(); bind_text()
+ *   - set_font(), set_text(), set_valign(), set_truncate(); bind_text()
  *     is u8g2gl_obj's
  *   - render(): the lifecycle
  */
@@ -45,8 +45,6 @@ public:
     void set_text(const char* text);
     void set_valign(wd_text_valign valign);
     void set_truncate(bool truncate);
-    /** @brief The board's box height when the box runs off the panel; 0 uses the height. */
-    void set_box_height(int16_t height);
 
     void render(U8G2& display) override;
 
@@ -55,7 +53,6 @@ private:
     char text_[TEXT_BYTES]{};
     wd_text_valign valign_{WD_TEXT_TOP};
     bool truncate_{false};
-    int16_t box_height_{0};
 };
 
 #endif  // WD_TEXT_HPP

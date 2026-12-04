@@ -52,8 +52,6 @@ public:
     void set_max_cols(int16_t cols);          ///< Sizes the generated storage; no run-time effect
     void set_max_cell_chars(int16_t chars);   ///< Sizes the generated storage; no run-time effect
     void set_row_pitch(int16_t pitch);
-    /** @brief The legacy box height when the box runs off the panel; 0 uses the height. */
-    void set_box_height(int16_t height);
     void set_scroll_dwell_ms(int32_t ms);
     void set_scroll_duration_ms(int32_t ms);
 
@@ -78,12 +76,10 @@ private:
 
     void reset_paging();
     int rows_per_page() const;
-    int box_h() const { return box_height_ > 0 ? box_height_ : get_h(); }
     void draw_row(U8G2& display, int row_y, size_t row);
 
     const uint8_t* font_{nullptr};
     int16_t row_pitch_{13};
-    int16_t box_height_{0};
     int32_t dwell_ms_{5000};
     int32_t duration_ms_{1000};
     column columns_[MAX_COLUMNS]{};

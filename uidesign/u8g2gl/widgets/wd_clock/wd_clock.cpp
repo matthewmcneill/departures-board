@@ -47,11 +47,6 @@ void wd_clock::set_time(int32_t epoch_seconds) {
     epoch_ = value;
 }
 
-void wd_clock::set_box_height(int16_t height) {
-    box_height_ = height;
-    mark_dirty();
-}
-
 bool wd_clock::bind_time(u8g2gl_subject_time_base* subject) {
     return add_value_binding(subject, U8G2GL_SUBJECT_TIME, &wd_clock::on_time_changed);
 }
@@ -84,7 +79,7 @@ void wd_clock::render(U8G2& display) {
     const int x = get_x();
     const int y = get_y();
     const int render_w = get_w() > 0 ? get_w() : 56;
-    const int render_h = box_height_ > 0 ? box_height_ : (get_h() > 0 ? get_h() : 14);
+    const int render_h = get_h() > 0 ? get_h() : 14;
     db_legacy_state saver(display);
     db_legacy_font(display, font_);
     // clockWidget draws unclipped: wider digits run past its box, as on Gadec and Replica,

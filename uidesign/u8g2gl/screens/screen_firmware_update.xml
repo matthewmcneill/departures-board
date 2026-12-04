@@ -27,8 +27,8 @@
                  valign="top" align="center" bind_text="message_title">
             <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
         </wd_text>
-        <!-- the lines at 38, 48 and 58; the third's box runs off the panel (58 + 10), so its
-             height is cut at the panel and box_height keeps the board's 10 for the clip; the
+        <!-- the lines at 38, 48 and 58; the third's box runs off the panel (58 + 10): it keeps
+             the board's height of 10, which U8G2GL warns of and clips at the panel; the
              fourth (y 68) is wholly below the panel, so draws nothing -->
         <wd_text name="line_1" x="0" y="38" width="256" height="10" font="natrail_small_9"
                  valign="top" align="center" bind_text="message_line_1">
@@ -38,7 +38,7 @@
                  valign="top" align="center" bind_text="message_line_2">
             <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
         </wd_text>
-        <wd_text name="line_3" x="0" y="58" width="256" height="6" box_height="10" font="natrail_small_9"
+        <wd_text name="line_3" x="0" y="58" width="256" height="10" font="natrail_small_9"
                  valign="top" align="center" bind_text="message_line_3">
             <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
         </wd_text>

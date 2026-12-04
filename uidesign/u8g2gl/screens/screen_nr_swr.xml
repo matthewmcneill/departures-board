@@ -14,8 +14,9 @@
                layoutSWR.json. Document order is the firmware's draw order: the JSON's widgets
                in order, then its primitives (the platform box, "Plat", the footer rule).
                Two boxes run off the panel in the JSON (servicesWidget 54 + 13, sysClock
-               51 + 16); U8G2GL refuses that, so their heights are cut at the panel and
-               box_height carries the JSON's, which the widgets draw with.
+               51 + 16). They keep the JSON's heights, which the widgets draw with; U8G2GL
+               warns (U8G2GL_OFF_PANEL) and clips the drawing at the panel, as the firmware's
+               display does.
 -->
 <screen name="nr_swr">
     <view>
@@ -38,8 +39,8 @@
         <wd_message_pool name="messages" x="32" y="17" width="224" height="14"
                          font="natrail_tall_12" bind_interleaved="first_service_calling" />
 
-        <!-- servicesWidget: one row a page; the JSON's box is 13 high at y 54 -->
-        <wd_service_list name="services" x="0" y="54" width="190" height="10" box_height="13"
+        <!-- servicesWidget: one row a page; the JSON's box is 13 high at y 54, 3 px off the panel -->
+        <wd_service_list name="services" x="0" y="54" width="190" height="13"
                          font="natrail_small_9" max_rows="15">
             <column width="32" align="center" />
             <column width="30" align="left" />
@@ -50,8 +51,8 @@
         </wd_service_list>
 
         <!-- sysClock: HH_MM_SS, SWRClockHuge11 with NatRailSmall9 seconds, right-aligned,
-             no blink; the JSON's box is 16 high at y 51 -->
-        <wd_clock name="clock" x="190" y="51" width="66" height="13" box_height="16"
+             no blink; the JSON's box is 16 high at y 51, 3 px off the panel -->
+        <wd_clock name="clock" x="190" y="51" width="66" height="16"
                   font="swr_clock_huge_11" secondary_font="natrail_small_9"
                   format="hh_mm_ss" blink="false" align="right" bind_time="clock_time" />
 
