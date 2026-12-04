@@ -1,0 +1,35 @@
+{
+  "name": "gadec-clock-first",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "nr_gadec with the clock moved before the services list in document order, the order layoutsim draws them in: raw 0 through the list's scrolls, so draw order is the only cause of the difference. Backs nr_gadec's list-over-clock entry.",
+  "project": {
+    "edits": [
+      {
+        "file": "screens/screen_nr_gadec.xml",
+        "replace": [
+          [
+            "        <!-- sysClock: HH_MM_SS in NatRailClockLarge9, no secondary font, no blink. The JSON\n             gives no alignment and clockWidget leaves it uninitialised; left (0) is what the\n             heap gives the layoutsim build, and what the parity check finds. clockWidget draws\n             unclipped and the last seconds digit lies past x + w, so overflow=\"visible\". -->\n        <wd_clock name=\"clock\" x=\"96\" y=\"53\" width=\"64\" height=\"11\" overflow=\"visible\"\n                  font=\"natrail_clock_large_9\" format=\"hh_mm_ss\" blink=\"false\" align=\"left\"\n                  bind_time=\"clock_time\" />\n\n",
+            ""
+          ],
+          [
+            "        <!-- servicesWidget: one row a page",
+            "        <!-- sysClock: HH_MM_SS in NatRailClockLarge9, no secondary font, no blink. The JSON\n             gives no alignment and clockWidget leaves it uninitialised; left (0) is what the\n             heap gives the layoutsim build, and what the parity check finds. clockWidget draws\n             unclipped and the last seconds digit lies past x + w, so overflow=\"visible\". -->\n        <wd_clock name=\"clock\" x=\"96\" y=\"53\" width=\"64\" height=\"11\" overflow=\"visible\"\n                  font=\"natrail_clock_large_9\" format=\"hh_mm_ss\" blink=\"false\" align=\"left\"\n                  bind_time=\"clock_time\" />\n\n        <!-- servicesWidget: one row a page"
+          ]
+        ]
+      }
+    ]
+  },
+  "runs": [
+    {
+      "screen": "nr_gadec",
+      "set": "nationalRailBoard",
+      "times": "0,5200-5800/100,11200-11800/100,47400"
+    },
+    {
+      "screen": "nr_gadec",
+      "set": "man",
+      "times": "0,5200-5800/100,11200-11800/100,47400"
+    }
+  ],
+  "expected": []
+}

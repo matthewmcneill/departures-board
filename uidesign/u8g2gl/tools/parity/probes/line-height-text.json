@@ -104,6 +104,21 @@
         13
       ],
       "kind": "legacy-only"
+    },
+    {
+      "id": "list-over-clock",
+      "cause": "firmware",
+      "what": "Gadec's services box (y 41-54) takes in rows 53-54 of the clock's box (y 53-63). While the list scrolls, layoutsim shows the scrolling row there, because its registry draws sysClock before servicesWidget. U8G2GL draws the JSON's order, as the firmware's full render() does, so the clock blanks its box over the list. On the device a list animation frame (serviceListWidget::renderAnimationUpdate()) clips to the list's box, blanks it and redraws the list, so the list shows in those rows only until the clock's next redraw wipes them. A legacy quirk (REPLICATION.md quirk 43): overlapping boxes whose draw order depends on the redraw path.",
+      "firmware": "modules/displayManager/widgets/serviceListWidget.cpp:252-254 (renderAnimationUpdate(): setClipWindow() to the list's box, blankArea(), render()); modules/displayManager/widgets/clockWidget.cpp:180 (clockWidget::render(): blankArea() over the clock's box); the generated layout's render() draws the widgets in the JSON's order, servicesWidget then sysClock (tools/layoutsim/scripts/gen_layout_cpp.py:189-198)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        96,
+        53,
+        64,
+        2
+      ],
+      "kind": "legacy-only"
     }
   ]
 }
