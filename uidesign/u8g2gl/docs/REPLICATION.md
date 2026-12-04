@@ -28,16 +28,22 @@ There are two references because neither covers everything. Where layoutsim and 
 disagree, the owner ruled **"Match the firmware"**. Those cases are expected differences, each
 with its firmware line.
 
-**The final check** is `parity.mjs --all`, run on 2026-12-02 (section 2):
+**The final check** is `parity.mjs --all`, run on 2026-12-04 against U8G2GL 0.31.0 (runtime
+0.18.0), after DB1-GAPS removed DB-1's workarounds (section 2):
 
 | | Count | Result |
 |---|---|---|
 | Comparisons (screen × its board's sets) | 38 | all at parity |
 | Compared frames | 3,214 | **0 unexplained** |
-| Probes | 15 (551 frames) | **all at parity** |
+| Probes | 15 (563 frames) | **all at parity** |
 
-The designer's own Run (firmware harness against its live canvas) gives **"✓ parity · 322
-cases"** (WO5).
+The designer's own Run (firmware harness against its live canvas) checks **51 cases**: each of
+the 14 screens with its initial values (no set), plus each screen with each of its own sets
+(37 pairs: the five National Rail sets on four screens, two sets each on TfL and Bus, and the
+13 system sets on their own screens). It was 322 at WO5, when every set fitted every screen
+(14 × 23), and 220 once U8G2GL scoped sets with rows (gap 13). The 51 were counted with the
+built CLI's test-run job, the one Run posts to (DB-1 WO7). `--all`'s 38 comparisons are the 37
+pairs and Diagnostic, which has no set; it does not repeat the initial-values cases.
 
 ## 2. How to run it
 
@@ -47,10 +53,10 @@ is that version):
 ```bash
 source tools/layoutsim/emsdk/emsdk_env.sh
 node uidesign/u8g2gl/tools/parity/parity.mjs --all \
-    --u8g2gl ../U8G2GL-db1cli --u8g2 ../U8G2GL/extern/u8g2   # a built U8G2GL CLI; U8G2 at its pinned commit
+    --u8g2gl ../U8G2GL-gdb1   # a built U8G2GL CLI (0.31.0); add --u8g2 <dir> if its extern/u8g2 is empty
 ```
 
-With its builds current it takes **about 30 seconds** on this machine (the run below: 28 s
+With its builds current it takes **about 30 seconds** on this machine (the run below: 22 s
 wall-clock). From cold, add a few minutes for the builds it makes first. It
 - builds layoutsim and the firmware reference if they are missing (git-ignored outputs);
 - builds the U8G2GL test-run harness;
@@ -58,7 +64,8 @@ wall-clock). From cold, add a few minutes for the builds it makes first. It
 - exits 2 if anything is not at parity.
 
 `tools/parity/README.md` covers single runs (`--screen`, `--set`, `--t`), probes (`--probe`,
-`--probes`) and time windows. The output of the final run:
+`--probes`) and time windows. The output of the final run, without the five
+`U8G2GL_OFF_PANEL` warnings (section 3) that the harness build prints each time it runs:
 
 ```
 screen            set                              compared  skipped  max raw  max unexplained  verdict
@@ -67,21 +74,21 @@ nr_default        man                                    90        0       25   
 nr_default        nationalRailBoard-no-services          90        0      236                0  PARITY
 nr_default        nationalRailBoard-disruption           90        0       25                0  PARITY
 nr_default        nationalRailBoard-long-filters         90        0       25                0  PARITY
-nr_gadec          nationalRailBoard                      90        0      120                0  PARITY
-nr_gadec          man                                    90        0      137                0  PARITY
-nr_gadec          nationalRailBoard-no-services          90        0      315                0  PARITY
-nr_gadec          nationalRailBoard-disruption           90        0      120                0  PARITY
-nr_gadec          nationalRailBoard-long-filters         90        0      120                0  PARITY
-nr_replica        nationalRailBoard                      90        0      129                0  PARITY
-nr_replica        man                                    90        0      129                0  PARITY
-nr_replica        nationalRailBoard-no-services          90        0      340                0  PARITY
-nr_replica        nationalRailBoard-disruption           90        0      129                0  PARITY
-nr_replica        nationalRailBoard-long-filters         90        0      129                0  PARITY
-nr_swr            nationalRailBoard                      90        0      291                0  PARITY
-nr_swr            man                                    90        0       46                0  PARITY
-nr_swr            nationalRailBoard-no-services          90        0      284                0  PARITY
-nr_swr            nationalRailBoard-disruption           90        0      291                0  PARITY
-nr_swr            nationalRailBoard-long-filters         90        0      291                0  PARITY
+nr_gadec          nationalRailBoard                      90        0       28                0  PARITY
+nr_gadec          man                                    90        0       33                0  PARITY
+nr_gadec          nationalRailBoard-no-services          90        0      211                0  PARITY
+nr_gadec          nationalRailBoard-disruption           90        0       28                0  PARITY
+nr_gadec          nationalRailBoard-long-filters         90        0       28                0  PARITY
+nr_replica        nationalRailBoard                      90        0       25                0  PARITY
+nr_replica        man                                    90        0       25                0  PARITY
+nr_replica        nationalRailBoard-no-services          90        0      236                0  PARITY
+nr_replica        nationalRailBoard-disruption           90        0       25                0  PARITY
+nr_replica        nationalRailBoard-long-filters         90        0       25                0  PARITY
+nr_swr            nationalRailBoard                      90        0      250                0  PARITY
+nr_swr            man                                    90        0        2                0  PARITY
+nr_swr            nationalRailBoard-no-services          90        0      261                0  PARITY
+nr_swr            nationalRailBoard-disruption           90        0      250                0  PARITY
+nr_swr            nationalRailBoard-long-filters         90        0      250                0  PARITY
 tfl_default       tflBoard                               88        0     1189                0  PARITY
 tfl_default       tflBoard-no-services                   88        0      942                0  PARITY
 bus_default       busBoard                               88        0      892                0  PARITY
@@ -102,10 +109,10 @@ firmware_update   firmware-update-downloading            80        0        0   
 firmware_update   firmware-update-failed                 80        0        0                0  PARITY
 probe bus-credit                      61 frame(s)  PARITY
 probe bus-mech                        88 frame(s)  PARITY
-probe clock-digits                    20 frame(s)  PARITY
 probe diagnostic-frames                2 frame(s)  PARITY
 probe formation-fit                   61 frame(s)  PARITY
 probe formation-marquee               61 frame(s)  PARITY
+probe gadec-clock-first               32 frame(s)  PARITY
 probe line-height-text                30 frame(s)  PARITY
 probe no-services-bus_default          4 frame(s)  PARITY
 probe no-services-nr_default           4 frame(s)  PARITY
@@ -115,8 +122,8 @@ probe no-services-nr_swr               4 frame(s)  PARITY
 probe no-services-tfl_default          4 frame(s)  PARITY
 probe tfl-credit                     116 frame(s)  PARITY
 probe tfl-mech                        88 frame(s)  PARITY
-ALL: 38 comparison(s), 3214 compared frame(s), 0 unexplained; 15 probe(s), 551 frame(s), all at PARITY; 0.5 min
-exit 0 wall 28 s
+ALL: 38 comparison(s), 3214 compared frame(s), 0 unexplained; 15 probe(s), 563 frame(s), all at PARITY; 0.4 min
+exit 0 wall 22 s
 ```
 
 **Time windows.** Two sets are valid only for part of a run, which `tools/parity/windows.json`
@@ -149,6 +156,33 @@ for line, quirks included, through one shared port of the legacy `drawText()`
 The built-ins are used where they match: `u8g2gl_line`, `u8g2gl_box`, `u8g2gl_xbm` (the
 Gadec logo) and `u8g2gl_obj` containers. The fonts are the 12 legacy BDFs through `<bdf>`; their
 compiled bytes equal the legacy `fonts.cpp`.
+
+### What DB1-GAPS took away (WO7)
+
+U8G2GL 0.31.0 (runtime 0.18.0) fixed gaps 1, 3, 9 and 13, and DB-1 dropped its workarounds
+with **no change to any parity number** except the probes removed and added:
+
+- **Off-panel geometry (gap 1).** `box_height` is gone from `wd_service_list`, `wd_text` and
+  `wd_clock`. Every element keeps the legacy layout's height, and `validate` gives a
+  `U8G2GL_OFF_PANEL` warning, not an error, for each one that runs past the panel: SWR's list
+  (3 px) and clock (3 px), Default's message line (1 px), and the third message line on Message
+  and Firmware update (4 px each). Those are its only warnings. The line ends at x 255 (the JSON
+  has 256), the TfL/Bus no-data label widths and Message's fourth line (wholly below the panel)
+  are as before.
+- **The clock's clip (gap 9).** `wd_clock` no longer widens the clip itself. Gadec's and
+  Replica's clocks, whose last seconds digit lies past the box, set `overflow="visible"`.
+- **The clock in the harness (gap 3).** The test-run harness now advances a time subject from
+  its sample value by whole elapsed seconds, the same rule as the legacy side's pinned host
+  clock. The harness-cause clock entries (`clock-after-first-minute`,
+  `seconds-clock-after-first-second`, and the probes' own `seconds-after-first-second`) and the
+  `clock-digits` probe that backed them are gone: the clocks are compared at every second.
+- **What the clock entries had hidden.** On Gadec, the list's box overlaps two rows of the
+  clock's, and during the list's scroll layoutsim shows the list there where U8G2GL shows the
+  cleared clock box. It is a legacy quirk, not a U8G2GL defect (quirk 43): a firmware-cause
+  entry, `list-over-clock`, backed by the probe `gadec-clock-first` (the clock first in
+  document order, as layoutsim draws it: raw 0 through the scrolls).
+- **Sets fit their screens (gap 13).** The 13 system sets name their screen in `"screens"`
+  (written by `tools/samples/system-sets.mjs`). The departures sets' rows already name theirs.
 
 ### What the application must set
 
@@ -230,28 +264,29 @@ decides.**
 | 40 | Nothing calls `setWarningIcon()` | `messageBoard.cpp` | — | doesn't matter |
 | 41 | Nothing sets the splash notice | `splashBoard.cpp` | — | doesn't matter |
 | 42 | The help board keeps its callers' line pointers | `helpBoard.cpp:48` | copies | keep (safe today) |
+| 43 | Gadec's list box (y 41–54) overlaps rows 53–54 of its clock box (y 53–63). A full `render()` draws the clock last, which blanks its box over the list; a list animation frame clips to the list's box, blanks it and redraws the list, so during a scroll those two rows show the list until the clock's next redraw (each second at most). U8G2GL redraws whole frames in document order, so it always shows the clock's box | `serviceListWidget.cpp:252-254`, `clockWidget.cpp:180`, `layoutGadec.json` | make every frame look like a full render: redraw the clock after a list animation frame, or stop the boxes overlapping. The list cannot simply end at row 52: at 12 px it holds no 13 px row, so it would stop paging; the clock would have to move or shrink instead | fix (redraw the clock after a list animation frame; it keeps the layout) |
 
 ## 5. The gaps in U8G2GL
 
 Every gap found, across the three stages. **No schema change was needed, and nothing
-blocked the work.** The PA's draft plan **DB1-GAPS** covers gaps **1, 3 and 9**, the ones
-that put workarounds into widget code.
+blocked the work.** **DB1-GAPS** fixed gaps **1, 3, 9 and 13** in U8G2GL 0.31.0 (runtime
+0.18.0), merged as PR #72; DB-1 WO7 then removed their workarounds (section 3).
 
 | # | Gap | Screens | Class | Severity | Workaround in DB-1 |
 |---|---|---|---|---|---|
-| 1 | Geometry off the panel is refused; legacy layouts use it, and the box's height drives drawing | Default, SWR, TfL, Bus, Message | CLI (validator) | medium | heights cut at the panel, `box_height` in four widgets, Message's fourth line omitted |
+| 1 | Geometry off the panel is refused; legacy layouts use it, and the box's height drives drawing | Default, SWR, TfL, Bus, Message | CLI (validator) | medium | **Fixed in U8G2GL 0.31.0**: a `U8G2GL_OFF_PANEL` warning, drawing clipped at the panel. `box_height` removed; the elements keep their legacy heights (Message's fourth line, wholly off the panel, still omitted) |
 | 2 | **Withdrawn.** Reported in stage 1 as "U8G2GL draws in the all-glyph font height, the firmware in 'text'". The firmware sets the all-glyph height itself (`displayManager.cpp:100`); it was layoutsim, the reference, that used 'text'. WO5 found it and moved the widgets to the firmware's setting | — | — | — | — |
-| 3 | The test-run harness has no wall clock, so a time subject never advances in a run | every clock | CLI | medium | harness-cause expected entries, backed by `clock-digits` |
+| 3 | The test-run harness has no wall clock, so a time subject never advances in a run | every clock | CLI | medium | **Fixed in U8G2GL 0.31.0**: the harness advances time subjects. The clock entries and `clock-digits` removed |
 | 4 | No CLI command runs the test-run harness or renders a screen at given times | the harness | CLI | low | `parity.mjs` imports the CLI's `dist/` modules |
 | 5 | `<bdf src>` must be inside the project; `validate` passes one outside that `generate` refuses | fonts | owner (asset policy) + CLI | medium | copies in `fonts/` with a refresh note |
 | 6 | The design server and Run cannot be pointed at a U8G2 checkout | designer | CLI | low | served from a tree copy |
 | 7 | A sample set fills only an element's one `<data>` | message lines | schema (owner) | low | one `<data>` with a `pool` field |
 | 8 | No API to read and restore the clip | every DB-1 widget | runtime | low | the widgets read `u8g2_t`'s clip |
-| 9 | Every element is clipped to its bounds; the firmware's clock draws past its box | Gadec, Replica | runtime | medium | `wd_clock` widens the clip itself |
+| 9 | Every element is clipped to its bounds; the firmware's clock draws past its box | Gadec, Replica | runtime | medium | **Fixed in runtime 0.18.0**: `overflow="visible"` on those two clocks; `wd_clock`'s own clip widening removed |
 | 10 | Collection widgets preview empty in the widget context; an unplaced widget only in a free frame | designer | designer (E-4b) | low | probes |
 | 11 | The reference's own differences (no board code, primitives first, solid glyphs, `drawStr()` text, 'text' font height) | all | not U8G2GL | — | the firmware ruling, expected entries and probes |
 | 12 | Board behaviour is application code (row 0, via, the interleaved message, platform "A", no-data text, screen switching) | departures | application | — | subjects and facades (section 3) |
-| 13 | Sample sets are project-wide, not scoped to screens | all | designer / schema (owner) | low | none; Run checks 322 cases |
+| 13 | Sample sets are project-wide, not scoped to screens | all | designer / schema (owner) | low | **Fixed in U8G2GL 0.31.0** (design-time only, no schema change): the system sets name their screens; Run checks 51 cases (section 1) |
 | 14 | Bound geometry is container-relative; an element's own x/y do not offset it | Sleeping | schema (owner) | low | a container per bound pair |
 | 15 | `u8g2gl_progress_bar` has no unframed bar | Loading, Firmware update | runtime | low | `wd_progress_bar` |
 | 16 | `<xbm src>` reads only inside the project | Splash | owner (as 5) | low | a copy in `assets/` |
@@ -277,8 +312,12 @@ that put workarounds into widget code.
   the same frame times, so every animation compares exactly. Sets that exist only at some
   times need windows (section 2).
 - **Where U8G2GL clips or validates more strictly than the legacy code**, a faithful port
-  needs a workaround (`box_height`, the clock's clip). Those are the gaps worth fixing first
-  (DB1-GAPS).
+  needs a workaround (`box_height`, the clock's clip). Those were the gaps worth fixing first,
+  and DB1-GAPS fixed them.
+- **An expected entry can hide more than it says.** The Gadec seconds-clock entry covered the
+  whole clock box from 1 s on, so it also covered an unrelated difference (quirk 43) that only
+  appeared once the entry was removed. Keep entries' regions and times as tight as the
+  difference they describe.
 
 ## 7. What a real migration still needs
 

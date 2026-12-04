@@ -25,7 +25,12 @@ sample set at one or more times:
    it compiles C++ widgets and the project's fonts in (the editor Wasm has fonts injected
    by the browser page), and it renders frames at chosen times. The CLI has no command for
    it, so the script imports the built CLI's own modules (`cli/dist/node/design/...`).
-   It is given the same frame times as the legacy side.
+   It is given the same frame times as the legacy side. Since U8G2GL 0.31.0 it advances a
+   time subject from the set's value by whole elapsed seconds (`clock_time` + floor(*ms* /
+   1000)), the same rule as the legacy side's pinned host clock, so the clocks are compared at
+   every time. Before that the harness had no wall clock (gap 3) and the clocks needed
+   harness-cause entries after 1 s or 60 s, backed by a `clock-digits` probe; DB-1 WO7
+   removed both.
 3. Checks each compared frame's differing pixels against the screen's **expected-difference
    list**, `expected/<screen>.json` (below), and prints, per time, the raw differing count
    (legacy-only and U8G2GL-only), the count each expected entry accounts for, the
@@ -47,13 +52,17 @@ export U8G2_SRC=/path/to/u8g2           # only if $U8G2GL_ROOT/extern/u8g2 is no
 node uidesign/u8g2gl/tools/parity/parity.mjs --screen nr_default --set nationalRailBoard --t 0,5500,47400
 ```
 
-**On this machine** the U8G2GL tree is the detached worktree `../U8G2GL-db1cli`, whose
-`extern/u8g2` submodule is **empty**, so the U8G2 sources must be given explicitly, from
-the main U8G2GL checkout (the same pinned commit, read only):
+**The project needs U8G2GL 0.31.0 (runtime 0.18.0) or later** since DB-1 WO7: it relies on
+off-panel geometry being a warning and on `overflow="visible"`, which older CLIs refuse. On
+this machine that is `../U8G2GL-gdb1`, whose `extern/u8g2` is checked out:
 
 ```bash
-node uidesign/u8g2gl/tools/parity/parity.mjs --u8g2gl ../U8G2GL-db1cli --u8g2 ../U8G2GL/extern/u8g2 --t 0
+node uidesign/u8g2gl/tools/parity/parity.mjs --u8g2gl ../U8G2GL-gdb1 --t 0
 ```
+
+The default, `../U8G2GL-db1cli` (CLI 0.29.0, used through WO6), is too old now. Its
+`extern/u8g2` submodule is empty, so a tree like it needs the U8G2 sources given
+explicitly (`--u8g2 ../U8G2GL/extern/u8g2`, the same pinned commit, read only).
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -171,8 +180,10 @@ board inputs are in `../samples/system/states.json`, written with the set by
 | `splash`, `splash-notice`, `loading`, `message-comms-error`, `message-auth-error`, `sleeping`, `sleeping-bounced`, `wizard`, `wizard-no-ip`, `help`, `firmware-update-warning`, `firmware-update-downloading`, `firmware-update-failed` | none: the firmware reference, with `../samples/system/states.json` |
 
 The departures sets are made by `../samples/convert-mock.mjs`, the system sets by
-`../samples/system-sets.mjs`. Sets are project-wide (gap 13): the designer offers every set
-on every screen, and Run checks every pair. Rows a set holds for an element the
+`../samples/system-sets.mjs`. A set fits the screens its rows name; the system sets, which
+have no rows, name theirs in `"screens"` (gap 13, fixed in U8G2GL 0.31.0). The designer lists
+a screen's own sets first, and Run checks each screen with its initial values and with each of
+its own sets (51 cases). `--all` checks each screen with its own board's sets. Rows a set holds for an element the
 screen does not have yet are left out of the run and counted in the output.
 
 ## Expected differences
@@ -184,7 +195,7 @@ the firmware (its source in `modules/displayManager/`) is the reference. Each sc
 | Field | Meaning |
 |---|---|
 | `id`, `what` | The difference |
-| `cause` | `firmware`: layoutsim differs from the firmware, and U8G2GL matches the firmware. `harness`: a limit of U8G2GL's test-run harness, not a rendering difference |
+| `cause` | `firmware`: layoutsim differs from the firmware, and U8G2GL matches the firmware. `harness`: a limit of U8G2GL's test-run harness, not a rendering difference (none remain since the clock entries went in WO7) |
 | `firmware` | The firmware source line that justifies it |
 | `sets`, `times` | Where it applies: `"*"`, a list of set names, or `[from, to]` ms |
 | `region`, `kind` | The `[x, y, w, h]` it may cover, and whether its pixels are `legacy-only`, `u8g2gl-only` or `either` |
