@@ -1,0 +1,57 @@
+{
+  "name": "plat-box-quirk-23",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "SWR's \"Plat\" with the firmware's cut put back (quirk 23 reinstated). The firmware centres the 19 px word in an 18 px box, so it starts at x 5, and drawText()'s clip, written x + w - 1 (quirk 5), ends the drawing at x 21, cutting the 't''s last column. U8G2GL clips a label to its whole box, so the probe gives the label that visible box, 17 px from x 5, left-aligned so it starts where the firmware's centring puts it. The entry below is exactly the cut column, and nothing else in the region differs. On the screen the box is 19 wide (quirk 23, fixed in DB-2 WO2b) and the whole word matches layoutsim's drawStr() at raw 0: that column is the fixed pixels.",
+  "project": {
+    "edits": [
+      {
+        "file": "screens/screen_nr_swr.xml",
+        "replace": [
+          [
+            "<u8g2gl_label name=\"plat_label\" x=\"5\" y=\"6\" width=\"19\" height=\"13\"\n                      font=\"natrail_tall_12\" valign=\"top\" align=\"center\" text=\"Plat\">",
+            "<u8g2gl_label name=\"plat_label\" x=\"5\" y=\"6\" width=\"17\" height=\"13\"\n                      font=\"natrail_tall_12\" valign=\"top\" align=\"left\" text=\"Plat\">"
+          ]
+        ]
+      }
+    ]
+  },
+  "runs": [
+    {
+      "screen": "nr_swr",
+      "set": "man",
+      "times": "0,1000"
+    }
+  ],
+  "expected": [
+    {
+      "id": "plat-cut-column",
+      "cause": "quirk 23, reinstated by this probe",
+      "what": "The 't''s last column (x 22), cut by the firmware's clip and drawn by layoutsim's drawStr().",
+      "firmware": "tools/layoutsim/scripts/gen_layout_cpp.py:224 (the generated layoutSWR.cpp: drawText(display, \"Plat\", 5, 6, 18, 13, CENTER, ...)); modules/displayManager/widgets/drawingPrimitives.cpp:138 (the clip, x + w - 1)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        22,
+        6,
+        1,
+        13
+      ],
+      "kind": "legacy-only"
+    },
+    {
+      "id": "clock-right-flush",
+      "cause": "quirk 17, dropped in DB-2 WO2b",
+      "what": "SWR's clock ends flush with its box, 1 px right of the board's (quirk 17, dropped in DB-2 WO2b).",
+      "firmware": "modules/displayManager/widgets/clockWidget.cpp:161 (clockWidget::render(): startX = x + renderW - actualW - 1)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        190,
+        51,
+        66,
+        13
+      ],
+      "kind": "either"
+    }
+  ]
+}

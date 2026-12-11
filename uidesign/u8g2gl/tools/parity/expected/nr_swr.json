@@ -53,19 +53,19 @@
       "probe": "no-services-nr_swr"
     },
     {
-      "id": "plat-label-centred",
-      "cause": "firmware",
-      "what": "The firmware draws the 'Plat' text primitive with drawText() centred in its 18x13 box, which clips the right edge of the 't' (the text is 19 px wide, so it starts at x 5 and the box's clip, written as x + w - 1, ends at x 22). layoutsim draws it with drawStr() at 5, 6, unclipped.",
-      "firmware": "tools/layoutsim/scripts/gen_layout_cpp.py:224 (a text primitive becomes drawText(display, text, x, y, w, h, TextAlign::align, false, font) in the generated layoutSWR.cpp's render()); layoutsim: tools/layoutsim/src/layoutParser.hpp:268 (drawStr(prim.x1, prim.y1, text))",
+      "id": "clock-right-flush",
+      "cause": "quirk 17, dropped in DB-2 WO2b",
+      "what": "SWR's clock is right-aligned. The legacy clockWidget ends it 1 px short of its box (startX = x + renderW - actualW - 1); U8G2GL's built-in clock ends it flush with the box (x + w - actual_w), so every glyph of the time sits 1 px right of layoutsim's. The owner's direction (DB-2): a pixel accident of the board is not reproduced. The seconds sit on the digits' baseline in U8G2GL and on the box's bottom in the board (quirk 18, accepted); with SWRClockHuge11 and NatRailSmall9 the two give the same rows, so only the 1 px shift shows.",
+      "firmware": "modules/displayManager/widgets/clockWidget.cpp:161 (clockWidget::render(): startX = x + renderW - actualW - 1)",
       "sets": "*",
       "times": "*",
       "region": [
-        5,
-        6,
-        20,
+        190,
+        51,
+        66,
         13
       ],
-      "kind": "legacy-only"
+      "kind": "either"
     }
   ]
 }

@@ -1,0 +1,86 @@
+{
+  "name": "clock-box-quirk-21",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "Gadec's and Replica's clocks with their boxes put back to the layout JSON's widths (64 and 60), which are narrower than the time (72): quirk 21 reinstated. The legacy clockWidget draws unclipped, so layoutsim shows the whole time; U8G2GL clips an element to its box, so a legacy-width box cuts the last seconds digit. The entries below are exactly the pixels past the legacy boxes, and nothing else differs. On the screens the boxes are 72 wide (quirk 21, fixed in DB-2 WO2b) and these pixels match layoutsim at raw 0: they are the fixed pixels.",
+  "project": {
+    "edits": [
+      {
+        "file": "screens/screen_nr_gadec.xml",
+        "replace": [
+          [
+            "<u8g2gl_clock name=\"clock\" x=\"96\" y=\"53\" width=\"72\" height=\"11\"",
+            "<u8g2gl_clock name=\"clock\" x=\"96\" y=\"53\" width=\"64\" height=\"11\""
+          ]
+        ]
+      },
+      {
+        "file": "screens/screen_nr_replica.xml",
+        "replace": [
+          [
+            "<u8g2gl_clock name=\"clock\" x=\"98\" y=\"52\" width=\"72\" height=\"12\"",
+            "<u8g2gl_clock name=\"clock\" x=\"98\" y=\"52\" width=\"60\" height=\"12\""
+          ]
+        ]
+      }
+    ]
+  },
+  "runs": [
+    {
+      "screen": "nr_gadec",
+      "set": "nationalRailBoard",
+      "times": "0-59000/1000"
+    },
+    {
+      "screen": "nr_replica",
+      "set": "nationalRailBoard",
+      "times": "0-59000/1000"
+    }
+  ],
+  "expected": [
+    {
+      "id": "clock-past-legacy-box",
+      "cause": "quirk 21, reinstated by this probe",
+      "what": "Gadec's last seconds digit, past the JSON's 64 px box (x 96-159): cut by U8G2GL's clip at the legacy width, drawn by layoutsim.",
+      "firmware": "modules/displayManager/widgets/clockWidget.cpp (clockWidget::render() sets no clip); modules/displayManager/boards/nationalRailBoard/layouts/layoutGadec.json (sysClock w 64)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        160,
+        53,
+        8,
+        11
+      ],
+      "kind": "legacy-only"
+    },
+    {
+      "id": "clock-past-legacy-box",
+      "cause": "quirk 21, reinstated by this probe",
+      "what": "Replica's last seconds digit, past the JSON's 60 px box (x 98-157): cut by U8G2GL's clip at the legacy width, drawn by layoutsim.",
+      "firmware": "modules/displayManager/widgets/clockWidget.cpp (clockWidget::render() sets no clip); modules/displayManager/boards/nationalRailBoard/layouts/layoutReplica.json (sysClock w 60)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        158,
+        52,
+        12,
+        12
+      ],
+      "kind": "legacy-only"
+    },
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "what": "Replica's weather icon: the firmware's all-glyph font height (displayManager.cpp:100), which layoutsim does not set; the line-height-text probe shows the rest.",
+      "firmware": "modules/displayManager/displayManager.cpp:100",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        229,
+        0,
+        11,
+        11
+      ],
+      "kind": "either"
+    }
+  ]
+}

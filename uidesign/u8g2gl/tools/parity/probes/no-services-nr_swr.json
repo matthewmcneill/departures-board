@@ -41,21 +41,6 @@
       "kind": "either"
     },
     {
-      "id": "plat-label-centred",
-      "cause": "firmware",
-      "what": "SWR's 'Plat', centred and clipped by the firmware (gen_layout_cpp.py:224), drawn unclipped by layoutsim.",
-      "firmware": "tools/layoutsim/scripts/gen_layout_cpp.py:224",
-      "sets": "*",
-      "times": "*",
-      "region": [
-        5,
-        6,
-        20,
-        13
-      ],
-      "kind": "legacy-only"
-    },
-    {
       "id": "transparent-glyphs-overlap",
       "cause": "firmware",
       "what": "The label and the message line share a box; the firmware draws glyphs transparent, so the message shows under the label's glyphs; layoutsim draws them solid. With solid glyphs the difference is 0 (WO3).",
@@ -69,6 +54,21 @@
         14
       ],
       "kind": "u8g2gl-only"
+    },
+    {
+      "id": "clock-right-flush",
+      "cause": "quirk 17, dropped in DB-2 WO2b",
+      "what": "SWR's clock ends flush with its box, 1 px right of the board's (quirk 17, dropped in DB-2 WO2b).",
+      "firmware": "modules/displayManager/widgets/clockWidget.cpp:161 (clockWidget::render(): startX = x + renderW - actualW - 1)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        190,
+        51,
+        66,
+        13
+      ],
+      "kind": "either"
     }
   ]
 }

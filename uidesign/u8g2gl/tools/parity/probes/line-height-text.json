@@ -1,7 +1,7 @@
 {
   "name": "line-height-text",
   "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
-  "what": "Every departures screen with the widgets drawing in U8G2's default 'text' font height, which layoutsim uses, instead of the firmware's all-glyph height; with layoutsim's TfL/Bus columns and no credit line. Backs the font-height-all entries: with the height as layoutsim's, nothing but SWR's 'Plat' differs.",
+  "what": "Every departures screen with the board's own text drawing in U8G2's default 'text' font height, which layoutsim uses, instead of the firmware's all-glyph height; with layoutsim's TfL/Bus columns and no credit line. The C++ widgets switch through db_legacy_font(). SWR's platform number is a built-in label, which always draws in the all-glyph height (U8G2GL's state saver sets it around every render), so the probe moves it up the 1 px the 'text' height places it (DB-2 WO2b). Backs the font-height-all entries: with the height as layoutsim's, nothing but SWR's clock (quirk 17, dropped) differs.",
   "project": {
     "edits": [
       {
@@ -36,6 +36,15 @@
           [
             "max_cols=\"4\"",
             "max_cols=\"5\""
+          ]
+        ]
+      },
+      {
+        "file": "screens/screen_nr_swr.xml",
+        "replace": [
+          [
+            "<u8g2gl_label name=\"platform\" x=\"4\" y=\"20\"",
+            "<u8g2gl_label name=\"platform\" x=\"4\" y=\"19\""
           ]
         ]
       }
@@ -91,34 +100,19 @@
   ],
   "expected": [
     {
-      "id": "plat-label-centred",
-      "cause": "firmware",
-      "what": "SWR's 'Plat' (gen_layout_cpp.py:224).",
-      "firmware": "tools/layoutsim/scripts/gen_layout_cpp.py:224",
+      "id": "clock-right-flush",
+      "cause": "quirk 17, dropped in DB-2 WO2b",
+      "what": "SWR's clock ends flush with its box, 1 px right of the board's (quirk 17, dropped in DB-2 WO2b).",
+      "firmware": "modules/displayManager/widgets/clockWidget.cpp:161 (clockWidget::render(): startX = x + renderW - actualW - 1)",
       "sets": "*",
       "times": "*",
       "region": [
-        5,
-        6,
-        20,
+        190,
+        51,
+        66,
         13
       ],
-      "kind": "legacy-only"
-    },
-    {
-      "id": "list-over-clock",
-      "cause": "firmware",
-      "what": "Gadec's services box (y 41-54) takes in rows 53-54 of the clock's box (y 53-63). While the list scrolls, layoutsim shows the scrolling row there, because its registry draws sysClock before servicesWidget. U8G2GL draws the JSON's order, as the firmware's full render() does, so the clock blanks its box over the list. On the device a list animation frame (serviceListWidget::renderAnimationUpdate()) clips to the list's box, blanks it and redraws the list, so the list shows in those rows only until the clock's next redraw wipes them. A legacy quirk (REPLICATION.md quirk 43): overlapping boxes whose draw order depends on the redraw path.",
-      "firmware": "modules/displayManager/widgets/serviceListWidget.cpp:252-254 (renderAnimationUpdate(): setClipWindow() to the list's box, blankArea(), render()); modules/displayManager/widgets/clockWidget.cpp:180 (clockWidget::render(): blankArea() over the clock's box); the generated layout's render() draws the widgets in the JSON's order, servicesWidget then sysClock (tools/layoutsim/scripts/gen_layout_cpp.py:189-198)",
-      "sets": "*",
-      "times": "*",
-      "region": [
-        96,
-        53,
-        64,
-        2
-      ],
-      "kind": "legacy-only"
+      "kind": "either"
     }
   ]
 }

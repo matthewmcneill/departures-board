@@ -1,0 +1,21 @@
+{
+  "screen": "wizard",
+  "about": "Differences from the firmware reference that parity.mjs accepts for screen_wizard. Each entry names its cause: a quirk of the legacy board dropped or fixed, or a U8G2GL behaviour accepted in its place (DB-2: where a built-in differs from the board only by a pixel accident, the built-in wins). Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0.",
+  "entries": [
+    {
+      "id": "box-last-row",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last row draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The instructions (0, 54, 256x10): drawText() clips to x + w - 1 and y + h - 1, which U8G2 treats as exclusive corners, so the box's last row is never drawn and a descender reaching it is cut. U8G2GL's label draws its whole box, so the descenders (g, p, y and the like) show whole on that row. Only that row differs.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138-139 (drawText()'s clip); modules/displayManager/boards/systemBoard/wizardBoard.cpp:106",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        63,
+        256,
+        1
+      ],
+      "kind": "u8g2gl-only"
+    }
+  ]
+}
