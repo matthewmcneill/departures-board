@@ -18,12 +18,16 @@
 <screen name="sleeping">
     <view>
         <u8g2gl_obj name="time_box" x="60" y="32" width="196" height="32">
-            <wd_text name="time" x="0" y="0" width="196" height="32" font="natrail_clock_large_9"
-                     valign="top" bind_text="sleep_time_text" bind_x="sleep_offset_x" bind_y="sleep_offset_y" />
+            <u8g2gl_label name="time" x="0" y="0" width="196" height="32" font="natrail_clock_large_9"
+                          valign="top" bind_text="sleep_time_text" bind_x="sleep_offset_x" bind_y="sleep_offset_y">
+                <style name="board_text" />
+            </u8g2gl_label>
         </u8g2gl_obj>
         <u8g2gl_obj name="date_box" x="60" y="48" width="196" height="16">
-            <wd_text name="date" x="0" y="0" width="196" height="16" font="natrail_small_9"
-                     valign="top" bind_text="sleep_date_text" bind_x="sleep_offset_x" bind_y="sleep_offset_y" />
+            <u8g2gl_label name="date" x="0" y="0" width="196" height="16" font="natrail_small_9"
+                          valign="top" bind_text="sleep_date_text" bind_x="sleep_offset_x" bind_y="sleep_offset_y">
+                <style name="board_text" />
+            </u8g2gl_label>
         </u8g2gl_obj>
     </view>
 </screen>

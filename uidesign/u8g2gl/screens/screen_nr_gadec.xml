@@ -47,17 +47,22 @@
         </wd_service_list>
 
         <!-- sysClock: HH_MM_SS in NatRailClockLarge9, no secondary font, no blink. The JSON
-             gives no alignment and clockWidget leaves it uninitialised; left (0) is what the
-             heap gives the layoutsim build, and what the parity check finds. clockWidget draws
-             unclipped and the last seconds digit lies past x + w, so overflow="visible". -->
-        <wd_clock name="clock" x="96" y="53" width="64" height="11" overflow="visible"
-                  font="natrail_clock_large_9" format="hh_mm_ss" blink="false" align="left"
-                  bind_time="clock_time" />
+             gives no alignment and clockWidget leaves it uninitialised; it is stated here as
+             left, where the legacy build draws it (quirk 22, fixed in DB-2 WO2b). The JSON's
+             box is 64 wide, and the time is 72 (three 20 px digit pairs, two 4 px colons and
+             their 1 px gaps), so the legacy clock drew its last seconds digit past the box;
+             the box is 72 wide, to hold the whole time (quirk 21, fixed in DB-2 WO2b). -->
+        <u8g2gl_clock name="clock" x="96" y="53" width="72" height="11"
+                      font="natrail_clock_large_9" format="hh_mm_ss" blink="false" align="left"
+                      bind_time="clock_time">
+            <style name="board_text" />
+        </u8g2gl_clock>
 
         <!-- noDataLabel -->
-        <wd_text name="no_data" x="10" y="41" width="236" height="14"
-                 font="natrail_tall_12" valign="center" bind_text="no_data_text">
+        <u8g2gl_label name="no_data" x="10" y="41" width="236" height="14"
+                      font="natrail_tall_12" valign="center" bind_text="no_data_text">
+            <style name="board_text" />
             <bind_flag_if_eq subject="has_services" ref_value="true" flag="hidden" />
-        </wd_text>
+        </u8g2gl_label>
     </view>
 </screen>

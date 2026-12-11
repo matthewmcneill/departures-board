@@ -15,13 +15,21 @@
 -->
 <screen name="wizard">
     <view>
-        <wd_text name="title" x="0" y="0" width="256" height="16" font="natrail_tall_12"
-                 valign="top" align="center" text="WiFi Setup Mode" />
-        <wd_text name="join" x="0" y="24" width="256" height="12" font="natrail_small_9"
-                 valign="top" align="center" bind_text="wizard_join_line" />
-        <wd_text name="browse" x="0" y="40" width="256" height="12" font="natrail_small_9"
-                 valign="top" align="center" bind_text="wizard_browse_line" />
-        <wd_text name="instructions" x="0" y="54" width="256" height="10" font="natrail_small_9"
-                 valign="top" truncate="true" text="Follow instructions on your phone" />
+        <u8g2gl_label name="title" x="0" y="0" width="256" height="16" font="natrail_tall_12"
+                      valign="top" align="center" text="WiFi Setup Mode">
+            <style name="board_text" />
+        </u8g2gl_label>
+        <u8g2gl_label name="join" x="0" y="24" width="256" height="12" font="natrail_small_9"
+                      valign="top" align="center" bind_text="wizard_join_line">
+            <style name="board_text" />
+        </u8g2gl_label>
+        <u8g2gl_label name="browse" x="0" y="40" width="256" height="12" font="natrail_small_9"
+                      valign="top" align="center" bind_text="wizard_browse_line">
+            <style name="board_text" />
+        </u8g2gl_label>
+        <u8g2gl_label name="instructions" x="0" y="54" width="256" height="10" font="natrail_small_9"
+                      valign="top" long_mode="dots" text="Follow instructions on your phone">
+            <style name="board_text" />
+        </u8g2gl_label>
     </view>
 </screen>

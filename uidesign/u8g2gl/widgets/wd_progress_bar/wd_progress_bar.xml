@@ -10,16 +10,29 @@
 
   Module: uidesign/u8g2gl/widgets/wd_progress_bar/wd_progress_bar.xml
   Description: The boot and firmware-download progress bar (legacy progressBarWidget,
-               Gadec's design): a centred message above a 2-pixel bar, unframed. Its text is
-               bound with the inherited bind_text.
+               Gadec's design), built from U8G2GL's own elements: the message, centred at the
+               box's top and cut short with "...", above an unframed, solid, 2-pixel bar at the
+               box's foot. The bar is solid because the legacy bar's "checkerboard" never drew
+               (quirk 35, kept). A layout-only widget (DB-2 WO2b): no C++.
 -->
-<widget name="wd_progress_bar" extends="u8g2gl_obj">
-    <api label="Board progress bar" category="Indicators" description="A centred, truncated message above a 2-pixel bar filled to the percent, moving there over a duration." icon="loader">
+<widget name="wd_progress_bar">
+    <api label="Board progress bar" category="Indicators" description="A centred message above a 2-pixel bar filled to the percent, moving there over a duration." icon="loader">
         <prop name="font" type="font" required="true" help="Font for the message (the legacy default is NatRailSmall9)." />
-        <prop name="text" type="string" default="" help="The message. A bound text wins over it." />
-        <prop name="percent" type="int" default="0" help="The percent, 0 to 100. Usually bound." />
+        <prop name="text_subject" type="subject" required="true" help="The string subject holding the message." />
+        <prop name="percent_subject" type="subject" required="true" help="The int subject holding the percent, 0 to 100." />
         <prop name="animate_ms" type="int" default="0" help="A change of percent moves the bar there over this long, in ms (the board's setProgress() duration); 0 jumps." />
-        <prop name="show_percent_text" type="bool" default="false" help="Append ' N%' to the message." />
-        <bind name="bind_percent" type="int" setter="bind_percent" />
     </api>
+
+    <view>
+        <!-- the message: drawText() at the box's top, in its height less the bar's -->
+        <u8g2gl_label name="message" x="0" y="0" width="#parent_width" height="#parent_height - 2"
+                      font="$font" valign="top" align="center" long_mode="dots"
+                      bind_text="$text_subject">
+            <style name="board_text" />
+        </u8g2gl_label>
+        <!-- the bar: both rows of every filled column lit -->
+        <u8g2gl_progress_bar name="bar" x="0" bottom="0" width="#parent_width" height="2"
+                             frame="false" fill_style="solid" animate_duration_ms="$animate_ms"
+                             bind_value="$percent_subject" />
+    </view>
 </widget>

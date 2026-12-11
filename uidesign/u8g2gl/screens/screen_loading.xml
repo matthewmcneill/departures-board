@@ -18,16 +18,23 @@
 <screen name="loading">
     <view>
         <!-- the heading, top-aligned and centred in 256x16 -->
-        <wd_text name="heading" x="0" y="0" width="256" height="16" font="natrail_tall_12"
-                 valign="top" align="center" bind_text="loading_heading" />
-        <!-- pBar (0, 15, 256, 24): the message above a 2-pixel bar at y 35 -->
-        <wd_progress_bar name="progress" x="0" y="15" width="256" height="24" font="natrail_small_9"
-                         bind_text="progress_text" bind_percent="progress_percent" animate_ms="600" />
+        <u8g2gl_label name="heading" x="0" y="0" width="256" height="16" font="natrail_tall_12"
+                      valign="top" align="center" bind_text="loading_heading">
+            <style name="board_text" />
+        </u8g2gl_label>
+        <!-- pBar (0, 15, 256, 24) less the two empty rows under its bar: the message above a
+             2-pixel bar at y 35, the box's foot -->
+        <wd_progress_bar name="progress" x="0" y="15" width="256" height="22" font="natrail_small_9"
+                         text_subject="progress_text" percent_subject="progress_percent" animate_ms="600" />
         <!-- drawStr(2, 53, "Version: 3.0") -->
-        <wd_text name="version" x="2" y="53" width="126" height="11" font="natrail_small_9"
-                 valign="top" text="Version: 3.0" />
-        <!-- the build line, its right edge at 254 (drawStr(256 - w - 2, 53)) -->
-        <wd_text name="build" x="0" y="53" width="255" height="11" font="natrail_small_9"
-                 valign="top" align="right" bind_text="build_label" />
+        <u8g2gl_label name="version" x="2" y="53" width="126" height="11" font="natrail_small_9"
+                      valign="top" text="Version: 3.0">
+            <style name="board_text" />
+        </u8g2gl_label>
+        <!-- the build line, right-aligned in a box ending at 254 (drawStr(256 - w - 2, 53)) -->
+        <u8g2gl_label name="build" x="0" y="53" width="254" height="11" font="natrail_small_9"
+                      valign="top" align="right" bind_text="build_label">
+            <style name="board_text" />
+        </u8g2gl_label>
     </view>
 </screen>

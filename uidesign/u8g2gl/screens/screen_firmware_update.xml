@@ -18,49 +18,58 @@
 <screen name="firmware_update">
     <view>
         <!-- the header, centred at y 3 -->
-        <wd_text name="header" x="0" y="3" width="256" height="10" font="natrail_small_9"
-                 valign="top" align="center" bind_text="message_header">
+        <u8g2gl_label name="header" x="0" y="3" width="256" height="10" font="natrail_small_9"
+                      valign="top" align="center" bind_text="message_header">
+            <style name="board_text" />
             <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
-        </wd_text>
+        </u8g2gl_label>
         <!-- the title, centred at y 20 -->
-        <wd_text name="title" x="0" y="20" width="256" height="14" font="natrail_tall_12"
-                 valign="top" align="center" bind_text="message_title">
+        <u8g2gl_label name="title" x="0" y="20" width="256" height="14" font="natrail_tall_12"
+                      valign="top" align="center" bind_text="message_title">
+            <style name="board_text" />
             <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
-        </wd_text>
+        </u8g2gl_label>
         <!-- the lines at 38, 48 and 58; the third's box runs off the panel (58 + 10): it keeps
              the board's height of 10, which U8G2GL warns of and clips at the panel; the
              fourth (y 68) is wholly below the panel, so draws nothing -->
-        <wd_text name="line_1" x="0" y="38" width="256" height="10" font="natrail_small_9"
-                 valign="top" align="center" bind_text="message_line_1">
+        <u8g2gl_label name="line_1" x="0" y="38" width="256" height="10" font="natrail_small_9"
+                      valign="top" align="center" bind_text="message_line_1">
+            <style name="board_text" />
             <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
-        </wd_text>
-        <wd_text name="line_2" x="0" y="48" width="256" height="10" font="natrail_small_9"
-                 valign="top" align="center" bind_text="message_line_2">
+        </u8g2gl_label>
+        <u8g2gl_label name="line_2" x="0" y="48" width="256" height="10" font="natrail_small_9"
+                      valign="top" align="center" bind_text="message_line_2">
+            <style name="board_text" />
             <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
-        </wd_text>
-        <wd_text name="line_3" x="0" y="58" width="256" height="10" font="natrail_small_9"
-                 valign="top" align="center" bind_text="message_line_3">
+        </u8g2gl_label>
+        <u8g2gl_label name="line_3" x="0" y="58" width="256" height="10" font="natrail_small_9"
+                      valign="top" align="center" bind_text="message_line_3">
+            <style name="board_text" />
             <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
-        </wd_text>
+        </u8g2gl_label>
         <!-- the heading, top-aligned and centred in 256x16 -->
-        <wd_text name="heading" x="0" y="0" width="256" height="16" font="natrail_tall_12"
-                 valign="top" align="center" bind_text="loading_heading">
+        <u8g2gl_label name="heading" x="0" y="0" width="256" height="16" font="natrail_tall_12"
+                      valign="top" align="center" bind_text="loading_heading">
+            <style name="board_text" />
             <bind_flag_if_eq subject="firmware_downloading" ref_value="false" flag="hidden" />
-        </wd_text>
-        <!-- pBar (0, 15, 256, 24): the message above a 2-pixel bar at y 35 -->
-        <wd_progress_bar name="progress" x="0" y="15" width="256" height="24" font="natrail_small_9"
-                         bind_text="progress_text" bind_percent="progress_percent" animate_ms="0">
+        </u8g2gl_label>
+        <!-- pBar (0, 15, 256, 24) less the two empty rows under its bar: the message above a
+             2-pixel bar at y 35, the box's foot -->
+        <wd_progress_bar name="progress" x="0" y="15" width="256" height="22" font="natrail_small_9"
+                         text_subject="progress_text" percent_subject="progress_percent" animate_ms="0">
             <bind_flag_if_eq subject="firmware_downloading" ref_value="false" flag="hidden" />
         </wd_progress_bar>
         <!-- drawStr(2, 53, "Version: 3.0") -->
-        <wd_text name="version" x="2" y="53" width="126" height="11" font="natrail_small_9"
-                 valign="top" text="Version: 3.0">
+        <u8g2gl_label name="version" x="2" y="53" width="126" height="11" font="natrail_small_9"
+                      valign="top" text="Version: 3.0">
+            <style name="board_text" />
             <bind_flag_if_eq subject="firmware_downloading" ref_value="false" flag="hidden" />
-        </wd_text>
-        <!-- the build line, its right edge at 254 (drawStr(256 - w - 2, 53)) -->
-        <wd_text name="build" x="0" y="53" width="255" height="11" font="natrail_small_9"
-                 valign="top" align="right" bind_text="build_label">
+        </u8g2gl_label>
+        <!-- the build line, right-aligned in a box ending at 254 (drawStr(256 - w - 2, 53)) -->
+        <u8g2gl_label name="build" x="0" y="53" width="254" height="11" font="natrail_small_9"
+                      valign="top" align="right" bind_text="build_label">
+            <style name="board_text" />
             <bind_flag_if_eq subject="firmware_downloading" ref_value="false" flag="hidden" />
-        </wd_text>
+        </u8g2gl_label>
     </view>
 </screen>

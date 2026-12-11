@@ -23,11 +23,15 @@
         <wd_message_pool name="messages" x="0" y="27" width="256" height="12"
                          font="natrail_small_9" bind_interleaved="first_service_calling" />
 
-        <!-- sysClock: HH_MM_SS in NatRailClockLarge9, left-aligned, no blink. clockWidget draws
-             unclipped and the last seconds digit lies past x + w, so overflow="visible". -->
-        <wd_clock name="clock" x="98" y="52" width="60" height="12" overflow="visible"
-                  font="natrail_clock_large_9" format="hh_mm_ss" blink="false" align="left"
-                  bind_time="clock_time" />
+        <!-- sysClock: HH_MM_SS in NatRailClockLarge9, left-aligned, no blink. The JSON's box is
+             60 wide, and the time is 72, so the legacy clock drew its last seconds digit past
+             the box; the box is 72 wide, to hold the whole time (quirk 21, fixed in DB-2
+             WO2b). -->
+        <u8g2gl_clock name="clock" x="98" y="52" width="72" height="12"
+                      font="natrail_clock_large_9" format="hh_mm_ss" blink="false" align="left"
+                      bind_time="clock_time">
+            <style name="board_text" />
+        </u8g2gl_clock>
 
         <!-- row0Widget: the ordinal column is 0 wide, so hidden -->
         <wd_service_list name="row0" x="0" y="13" width="256" height="14"
@@ -53,10 +57,11 @@
         </wd_service_list>
 
         <!-- noDataLabel -->
-        <wd_text name="no_data" x="10" y="39" width="236" height="14"
-                 font="natrail_tall_12" valign="center" bind_text="no_data_text">
+        <u8g2gl_label name="no_data" x="10" y="39" width="236" height="14"
+                      font="natrail_tall_12" valign="center" bind_text="no_data_text">
+            <style name="board_text" />
             <bind_flag_if_eq subject="has_services" ref_value="true" flag="hidden" />
-        </wd_text>
+        </u8g2gl_label>
 
         <wd_wifi_status name="wifi" x="242" y="1" width="12" height="11" font="wifi_icons_11"
                         bind_connected="wifi_connected" bind_rssi="wifi_rssi" />

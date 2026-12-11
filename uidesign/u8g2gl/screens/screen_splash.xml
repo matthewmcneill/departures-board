@@ -16,7 +16,9 @@
 <screen name="splash">
     <view>
         <u8g2gl_xbm name="logo" x="81" y="0" width="94" height="40" src="gadec_logo" />
-        <wd_text name="notice" x="0" y="44" width="256" height="10" font="natrail_small_9"
-                 valign="top" align="center" bind_text="splash_notice" />
+        <u8g2gl_label name="notice" x="0" y="44" width="256" height="10" font="natrail_small_9"
+                      valign="top" align="center" bind_text="splash_notice">
+            <style name="board_text" />
+        </u8g2gl_label>
     </view>
 </screen>

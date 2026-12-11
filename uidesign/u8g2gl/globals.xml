@@ -98,6 +98,14 @@
         <int name="sleep_offset_y" value="0" />
     </subjects>
 
+    <styles>
+        <!-- The board's text: glyphs drawn transparent, as the firmware draws every glyph
+             (DisplayManager::begin(), displayManager.cpp:99: setFontMode(1)). U8G2GL draws them
+             solid by default, which would clear what lies under a glyph's box. Every label and
+             clock carries it. -->
+        <style name="board_text" font_mode="transparent" />
+    </styles>
+
     <fonts>
         <!-- Text -->
         <bdf name="natrail_small_9" src="fonts/NatRailSmall9.bdf" range="0x20-0x7E,0x80-0xB0" />

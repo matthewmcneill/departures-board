@@ -31,11 +31,14 @@
         <wd_wifi_status name="wifi" x="204" y="0" width="12" height="12" font="wifi_icons_11"
                         bind_connected="wifi_connected" bind_rssi="wifi_rssi" />
 
-        <!-- sysClock: HH_MM, blinking. No font in the JSON (UndergroundClock8) and no alignment
-             (clockWidget leaves it uninitialised; left, as on Gadec) -->
-        <wd_clock name="clock" x="216" y="0" width="40" height="12"
-                  font="underground_clock_8" secondary_font="natrail_clock_small_7"
-                  format="hh_mm" blink="true" align="left" bind_time="clock_time" />
+        <!-- sysClock: HH_MM, blinking. No font in the JSON (UndergroundClock8) and no alignment:
+             clockWidget leaves it uninitialised; it is stated here as left, as on Gadec
+             (quirk 28, fixed in DB-2 WO2b) -->
+        <u8g2gl_clock name="clock" x="216" y="0" width="40" height="12"
+                      font="underground_clock_8" secondary_font="natrail_clock_small_7"
+                      format="hh_mm" blink="true" align="left" bind_time="clock_time">
+            <style name="board_text" />
+        </u8g2gl_clock>
 
         <!-- row0Widget: the first service -->
         <wd_service_list name="row0" x="0" y="12" width="256" height="13"
@@ -63,9 +66,10 @@
 
         <!-- noDataLabel: the JSON's box is 256 wide at x 10, running off the panel; 246 draws
              the same pixels (left-aligned, untruncated) -->
-        <wd_text name="no_data" x="10" y="35" width="246" height="15"
-                 font="underground_10" valign="center" bind_text="no_data_text">
+        <u8g2gl_label name="no_data" x="10" y="35" width="246" height="15"
+                      font="underground_10" valign="center" bind_text="no_data_text">
+            <style name="board_text" />
             <bind_flag_if_eq subject="has_services" ref_value="true" flag="hidden" />
-        </wd_text>
+        </u8g2gl_label>
     </view>
 </screen>
