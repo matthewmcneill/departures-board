@@ -149,9 +149,9 @@ for line, quirks included, through one shared port of the legacy `drawText()`
 | `wd_weather` | weatherWidget | The condition → icon table is code |
 | `wd_wifi_status` | wifiStatusWidget | A timed state machine (steady for 30 s after disconnecting, then blinking) |
 | `wd_train_formation` | trainFormationWidget | A variable coach count, a mode machine, pixel arithmetic |
-| `wd_clock` | clockWidget | Fixed digit columns, two fonts, and four placement differences from `u8g2gl_clock` |
-| `wd_text` | labelWidget, layout `text` primitives, the system boards' `drawText()` | Top-aligned text and the board's clipping, which `u8g2gl_label` does not reproduce |
-| `wd_progress_bar` | progressBarWidget | `u8g2gl_progress_bar` always frames its box; the board's bar is unframed and 2 px |
+| `wd_clock` | clockWidget | **Replaced in DB-2 WO2b** by U8G2GL's `u8g2gl_clock`: every clock states its `align`, right-aligned clocks end flush, and Gadec's and Replica's boxes hold the whole time. No C++ |
+| `wd_text` | labelWidget, layout `text` primitives, the system boards' `drawText()` | **Replaced in DB-2 WO2b** by U8G2GL's `u8g2gl_label` (`valign`, `align`, `long_mode="dots"` for `truncate`), with the `board_text` style (transparent glyphs) from `globals.xml`. No C++ |
+| `wd_progress_bar` | progressBarWidget | **Layout only since DB-2 WO2b**: a `<view>` of a `u8g2gl_label` (the message, centred, `dots`) above an unframed, solid, 2 px `u8g2gl_progress_bar` at the box's foot; the text and percent reach them through `type="subject"` props. No C++ |
 
 The built-ins are used where they match: `u8g2gl_line`, `u8g2gl_box`, `u8g2gl_xbm` (the
 Gadec logo) and `u8g2gl_obj` containers. The fonts are the 12 legacy BDFs through `<bdf>`; their
@@ -227,7 +227,7 @@ decides.**
 | 3 | One extra row is drawn during a row scroll but not during the reset sweep | `serviceListWidget.cpp:272` | nothing visible | doesn't matter |
 | 4 | A cell's clip is the widget's height, so a scrolling row draws over the footer rule | `drawingPrimitives.cpp:138-139` | stop the overdraw mid-scroll | fix |
 | 5 | Clips are written `x + w - 1` though U8G2's corner is exclusive, so a box's last column and row are never drawn | `drawingPrimitives.cpp:138` and the widgets | add one pixel inside each box | doesn't matter |
-| 6 | Right-aligned text ends 1 px short of its box | `drawingPrimitives.cpp:128` | move the expected column 1 px | keep (deliberate) |
+| 6 | Right-aligned text ends 1 px short of its box | `drawingPrimitives.cpp:128` | move the expected column 1 px | keep (deliberate); **dropped, DB-2 WO2b** |
 | 7 | Marquee speed depends on how often the loop runs (a pixel once 40 ms have passed) | `scrollingTextWidget.cpp:108`, `locationAndFiltersWidget.cpp` | give every device the same speed | fix |
 | 8 | After the last pool message the interleaved message shows twice | `scrollingMessagePoolWidget.cpp:77, 112` | alternate strictly | doesn't matter |
 | 9 | Messages are measured with `getStrWidth()`, not the UTF-8 width | `scrollingTextWidget.cpp:125, 163` | scroll non-ASCII messages their full length | fix |
@@ -238,18 +238,18 @@ decides.**
 | 14 | The WiFi disconnect timer uses 0 as "unset" | `wifiStatusWidget.cpp:65` | time a disconnection at t = 0 a frame sooner | doesn't matter |
 | 15 | Default's message line box runs a row off the panel | `layoutDefault.json` | nothing visible | doesn't matter |
 | 16 | The colon blinks from t = 0, not in step with the seconds | `clockWidget.cpp:64` | blink on the second | doesn't matter |
-| 17 | A right-aligned clock ends 1 px short | `clockWidget.cpp:161` | move SWR's clock 1 px | keep |
-| 18 | The seconds sit on their box's bottom, not the baseline | `clockWidget.cpp:175` | move SWR's seconds to the digits' baseline | doesn't matter |
+| 17 | A right-aligned clock ends 1 px short | `clockWidget.cpp:161` | move SWR's clock 1 px | keep; **dropped, DB-2 WO2b** |
+| 18 | The seconds sit on their box's bottom, not the baseline | `clockWidget.cpp:175` | move SWR's seconds to the digits' baseline | doesn't matter; **accepted, DB-2 WO2b** |
 | 19 | Vertical centring can go above the box | `clockWidget.cpp:168` | nothing on these layouts | doesn't matter |
 | 20 | The seconds' colon never blinks | `clockWidget.cpp:205` | blink it too | keep |
-| 21 | The clock draws unclipped; Gadec's and Replica's last seconds digit lies past its box | `clockWidget.cpp` render | cut the digit unless the boxes widen | fix (widen the layouts' clock boxes) |
-| 22 | Gadec's clock alignment is never initialised | `clockWidget.hpp:47` | make it defined (left, as observed) | fix (undefined behaviour) |
-| 23 | SWR's "Plat" (19 px) is centred in an 18 px box and its "t" clipped | `gen_layout_cpp.py:224`, `layoutSWR.json` | show the whole "t" | fix (widen the box) |
+| 21 | The clock draws unclipped; Gadec's and Replica's last seconds digit lies past its box | `clockWidget.cpp` render | cut the digit unless the boxes widen | fix (widen the layouts' clock boxes); **fixed, DB-2 WO2b** |
+| 22 | Gadec's clock alignment is never initialised | `clockWidget.hpp:47` | make it defined (left, as observed) | fix (undefined behaviour); **fixed, DB-2 WO2b** |
+| 23 | SWR's "Plat" (19 px) is centred in an 18 px box and its "t" clipped | `gen_layout_cpp.py:224`, `layoutSWR.json` | show the whole "t" | fix (widen the box); **fixed, DB-2 WO2b** |
 | 24 | SWR's list and clock boxes run off the panel | `layoutSWR.json` | nothing visible | doesn't matter |
 | 25 | SWR's message line and no-data label share one box and both draw | `layoutSWR.json`, `NationalRailBoard::render()` | show only the label when there are no services | fix |
 | 26 | One-row NatRailSmall9 lists keep the 13 px pitch; 0-width columns hide cells | `serviceListWidget.cpp:179`, the JSONs | (as 2) | keep |
 | 27 | TfL's/Bus's credit line is shown once, then never again | `tflBoard.cpp:88`, `busBoard.cpp:92` | show it again each cycle | fix (attribution terms likely expect it) |
-| 28 | TfL's and Bus's clock alignment is never initialised | `clockWidget.hpp:47` | make it defined | fix (undefined behaviour) |
+| 28 | TfL's and Bus's clock alignment is never initialised | `clockWidget.hpp:47` | make it defined | fix (undefined behaviour); **fixed, DB-2 WO2b** |
 | 29 | TfL's/Bus's no-data label box runs off the panel | the JSONs | nothing visible | doesn't matter |
 | 30 | TfL writes "1 mins" | `tflDataSource.cpp:255-256` | read "1 min" | fix |
 | 31 | TfL/Bus lists pitched at 13 | `serviceListWidget.cpp:179` | (as 2) | keep |
