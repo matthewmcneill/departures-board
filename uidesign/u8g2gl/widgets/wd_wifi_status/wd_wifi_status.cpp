@@ -8,86 +8,65 @@
  * To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
  *
  * Module: uidesign/u8g2gl/widgets/wd_wifi_status/wd_wifi_status.cpp
- * Description: Ported from wifiStatusWidget::getRssiCategory(), tick() and render(): the icon
- *              centred in the box with drawText() (top-aligned, no clear). Quirk kept: the
- *              disconnect timer's 0 sentinel, so a disconnection seen at t = 0 starts timing
- *              at the next frame.
+ * Description: The blink of wifiStatusWidget::tick(), on the view's glyphs. The cross's phase
+ *              is computed from the time since the disconnection rather than toggled frame by
+ *              frame, so it keeps its period whatever the frame rate. The disconnection's start
+ *              is tracked with its own flag, so one seen at t = 0 is timed from 0 (quirk 14,
+ *              fixed in DB-2 WO3b). Every change goes through the glyphs' own setters, which
+ *              mark the frame dirty.
  *
  * Exported Functions/Classes:
  * - wd_wifi_status: see wd_wifi_status.hpp
  */
 #include "wd_wifi_status.hpp"
 
-void wd_wifi_status::set_font(const uint8_t* font) {
-    font_ = font;
-    u8g2gl_obj::set_font(font);
-    mark_dirty();
-}
-
 void wd_wifi_status::set_connected(bool connected) {
-    if (connected_ != connected) mark_dirty();
     connected_ = connected;
-}
-
-void wd_wifi_status::set_rssi(int32_t rssi) {
-    if (rssi_ != rssi) mark_dirty();
-    rssi_ = rssi;
-}
-
-bool wd_wifi_status::bind_connected(u8g2gl_subject_bool_base* subject) {
-    return add_value_binding(subject, U8G2GL_SUBJECT_BOOL, &wd_wifi_status::on_connected_changed);
-}
-
-bool wd_wifi_status::bind_rssi(u8g2gl_subject_int_base* subject) {
-    return add_value_binding(subject, U8G2GL_SUBJECT_INT, &wd_wifi_status::on_rssi_changed);
-}
-
-void wd_wifi_status::on_connected_changed(void* binding) {
-    auto* self = static_cast<wd_wifi_status*>(binding_object(binding));
-    auto* subject = static_cast<u8g2gl_subject_bool_base*>(binding_subject(binding));
-    if (self != nullptr && subject != nullptr) self->set_connected(subject->get());
-}
-
-void wd_wifi_status::on_rssi_changed(void* binding) {
-    auto* self = static_cast<wd_wifi_status*>(binding_object(binding));
-    auto* subject = static_cast<u8g2gl_subject_int_base*>(binding_subject(binding));
-    if (self != nullptr && subject != nullptr) self->set_rssi(subject->get());
-}
-
-// getRssiCategory() and render()'s icon choice.
-const char* wd_wifi_status::glyph() const {
-    if (!connected_) return "X";
-    if (rssi_ < -85) return "1";
-    if (rssi_ < -75) return "2";
-    if (rssi_ < -65) return "3";
-    return "4";
-}
-
-// wifiStatusWidget::tick(): steady while connected or for the first 30 s of a
-// disconnection, then the cross toggles once a period.
-uint32_t wd_wifi_status::tick(uint32_t now_ms) {
-    if (is_hidden()) return U8G2GL_IDLE;
-    const bool before = blink_state_;
-    if (connected_) {
-        disconnect_time_ = 0;
-        blink_state_ = true;
-    } else {
-        if (disconnect_time_ == 0) disconnect_time_ = now_ms;
-        if (now_ms - disconnect_time_ > static_cast<uint32_t>(blink_after_ms_)) {
-            if (now_ms - last_blink_ms_ > static_cast<uint32_t>(blink_period_ms_)) {
-                blink_state_ = !blink_state_;
-                last_blink_ms_ = now_ms;
-            }
-        } else {
-            blink_state_ = true;
-        }
+    if (connected) {
+        timing_ = false;
+        cross_lit_ = true;
     }
-    if (blink_state_ != before) mark_dirty();
-    return connected_ ? U8G2GL_IDLE : 1;
+    show();
 }
 
-void wd_wifi_status::render(U8G2& display) {
-    if (font_ == nullptr) return;
-    if (!connected_ && !blink_state_) return;
-    db_legacy_text(display, glyph(), get_x(), get_y(), get_w(), get_h(), DB_ALIGN_CENTER, false, font_);
+void wd_wifi_status::set_signal(int32_t signal) {
+    signal_ = signal;
+    if (level != nullptr) level->set_index(signal);
+}
+
+void wd_wifi_status::on_view_ready() {
+    if (level != nullptr) level->set_index(signal_);
+    show();
+}
+
+// The level while connected; otherwise the cross, when lit.
+void wd_wifi_status::show() {
+    if (level != nullptr) level->set_hidden(!connected_);
+    if (cross != nullptr) cross->set_hidden(connected_ || !cross_lit_);
+}
+
+uint32_t wd_wifi_status::tick(uint32_t now_ms) {
+    if (connected_) return U8G2GL_IDLE;
+    if (!timing_) {
+        timing_ = true;
+        disconnected_since_ms_ = now_ms;
+    }
+    const uint32_t elapsed = now_ms - disconnected_since_ms_;
+    const uint32_t after = blink_after_ms_ > 0 ? static_cast<uint32_t>(blink_after_ms_) : 0;
+    bool lit = true;
+    uint32_t next = U8G2GL_IDLE;
+    if (elapsed < after) {
+        next = after - elapsed;
+    } else if (blink_period_ms_ > 0) {
+        // Steady, then off for a period, on for a period, and so on.
+        const uint32_t period = static_cast<uint32_t>(blink_period_ms_);
+        const uint32_t into = elapsed - after;
+        lit = (into / period) % 2 == 1;
+        next = period - into % period;
+    }
+    if (lit != cross_lit_) {
+        cross_lit_ = lit;
+        show();
+    }
+    return next;
 }

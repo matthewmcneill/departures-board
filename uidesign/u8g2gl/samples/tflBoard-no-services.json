@@ -8,11 +8,10 @@
     "first_service_calling": "",
     "has_services": false,
     "no_data_text": "No arrivals scheduled.",
-    "weather_available": true,
-    "weather_condition_id": 800,
+    "weather_condition": "clear",
     "weather_is_night": false,
     "wifi_connected": true,
-    "wifi_rssi": -50
+    "wifi_signal": 4
   },
   "rows": {
     "screens/screen_tfl_default.xml": {

@@ -9,16 +9,30 @@
   To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
 
   Module: uidesign/u8g2gl/widgets/wd_wifi_status/wd_wifi_status.xml
-  Description: The WiFi signal icon (legacy wifiStatusWidget, Gadec's design).
+  Description: The WiFi icon (legacy wifiStatusWidget, Gadec's design): the signal level as
+               bars while connected; a cross when disconnected, steady at first and then
+               blinking. A layout + C++ widget (DB-2 WO3b): the <view> holds the two glyphs, and
+               the class in wd_wifi_status.hpp shows one or the other and times the blink.
+               `connected` and `signal` are bound with prop=, so the generated base writes their
+               bindings. It takes display-level values (docs/INTERFACES.md): turning the radio's
+               dBm into a level is the application's data layer's job.
 -->
 <widget name="wd_wifi_status" extends="u8g2gl_obj">
-    <api label="WiFi status" category="Indicators" description="WiFi signal as one to four bars; a cross when disconnected, blinking once a second after 30 s." icon="wifi">
-        <prop name="font" type="font" required="true" help="The icon font (WifiIcons11: 1-4 bars, X disconnected)." />
-        <prop name="connected" type="bool" default="true" help="Whether WiFi is connected. Usually bound." />
-        <prop name="rssi" type="int" default="-50" help="Signal strength in dBm: below -85 one bar, -75 two, -65 three, else four. Usually bound." />
-        <prop name="blink_after_ms" type="int" default="30000" help="How long after disconnecting the cross starts to blink, in ms." />
-        <prop name="blink_period_ms" type="int" default="1000" help="The cross's blink toggle period, in ms." />
-        <bind name="bind_connected" type="bool" setter="bind_connected" />
-        <bind name="bind_rssi" type="int" setter="bind_rssi" />
+    <api label="WiFi status" category="Indicators" description="WiFi signal as a level of bars; a cross when disconnected, blinking after a while." icon="wifi">
+        <prop name="font" type="font" required="true" help="The icon font (WifiIcons11: 0-4 bars, X disconnected)." />
+        <prop name="connected" type="bool" default="true" setter="set_connected" help="Whether WiFi is connected. Usually bound (bind_connected)." />
+        <prop name="signal" type="int" default="4" setter="set_signal" help="The signal level, 0 (none) to 4 (full), shown while connected. Usually bound (bind_signal)." />
+        <prop name="blink_after_ms" type="int" default="30000" setter="set_blink_after_ms" help="How long after disconnecting the cross stays steady before it blinks, in ms." />
+        <prop name="blink_period_ms" type="int" default="1000" setter="set_blink_period_ms" help="Once blinking, the cross turns off or on every this many ms." />
+        <bind name="bind_connected" type="bool" prop="connected" />
+        <bind name="bind_signal" type="int" prop="signal" />
     </api>
+
+    <view>
+        <!-- drawText() centred in the box, at its top: align center, valign top. -->
+        <u8g2gl_glyph name="level" x="0" y="0" width="#parent_width" height="#parent_height"
+                      font="$font" glyphs="01234" index="4" align="center" valign="top" />
+        <u8g2gl_glyph name="cross" x="0" y="0" width="#parent_width" height="#parent_height"
+                      font="$font" glyphs="X" align="center" valign="top" hidden="true" />
+    </view>
 </widget>

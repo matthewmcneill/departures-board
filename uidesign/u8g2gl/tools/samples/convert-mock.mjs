@@ -194,6 +194,34 @@ export function parseMock(doc) {
 }
 
 /**
+ * @brief An OpenWeather condition id as the weather_condition enum (docs/INTERFACES.md).
+ * @param id The OpenWeather condition id.
+ * @return The value's name; 'none' for an id in no group.
+ */
+export function weatherCondition(id) {
+  if (id >= 200 && id < 300) return 'thunder';
+  if ((id >= 300 && id < 400) || (id >= 500 && id < 600)) return 'rain';
+  if (id >= 600 && id < 700) return 'snow';
+  if (id >= 700 && id < 800) return 'mist';
+  if (id === 800) return 'clear';
+  if (id === 801 || id === 802) return 'partly_cloudy';
+  if (id === 803 || id === 804) return 'cloudy';
+  return 'none';
+}
+
+/**
+ * @brief A WiFi reading in dBm as the wifi_signal level, 1 to 4 (docs/INTERFACES.md).
+ * @param dbm The RSSI in dBm.
+ * @return The level.
+ */
+export function wifiSignal(dbm) {
+  if (dbm < -85) return 1;
+  if (dbm < -75) return 2;
+  if (dbm < -65) return 3;
+  return 4;
+}
+
+/**
  * @brief The sample set for one parsed mock.
  * @param mock    parseMock()'s result.
  * @param options { board: 'nr'|'tfl'|'bus', clock: 'HH:MM:SS', screens: project-relative
@@ -210,12 +238,13 @@ export function toSampleSet(mock, options) {
     first_service_calling: mock.firstCalling,
     has_services: mock.services.length > 0,
     no_data_text: NO_DATA_TEXT[options.board],
-    weather_available: mock.weather.present,
-    weather_condition_id: mock.weather.id,
+    // The status icons take display-level values (docs/INTERFACES.md): the converter plays
+    // the application's data layer and translates the provider's vocabulary.
+    weather_condition: mock.weather.present ? weatherCondition(mock.weather.id) : 'none',
     weather_is_night: mock.weather.isNight,
     // layoutsim's SystemState defaults: connected, -50 dBm (four bars).
     wifi_connected: true,
-    wifi_rssi: -50,
+    wifi_signal: wifiSignal(-50),
   };
 
   // National Rail rows are the NR board's (populateServices(): ordinal, time, destination,

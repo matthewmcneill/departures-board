@@ -23,11 +23,11 @@
                              font="natrail_small_9" bind_location="station_name" bind_filters="station_filters" />
 
         <wd_weather name="weather" x="192" y="0" width="12" height="11" font="weather_icons_11"
-                    bind_available="weather_available" bind_condition_id="weather_condition_id"
-                    bind_is_night="weather_is_night" />
+                    condition_subject="weather_condition"
+                    night_subject="weather_is_night" />
 
         <wd_wifi_status name="wifi" x="204" y="0" width="12" height="11" font="wifi_icons_11"
-                        bind_connected="wifi_connected" bind_rssi="wifi_rssi" />
+                        bind_connected="wifi_connected" bind_signal="wifi_signal" />
 
         <!-- sysClock: HH_MM, blinking, left-aligned. The JSON names no main font, so the
              legacy widget falls back to its constructor default, UndergroundClock8. -->

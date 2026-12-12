@@ -41,12 +41,12 @@
         <bool name="has_services" value="false" />
         <string name="no_data_text" value="No services found." max_len="63" />
 
-        <!-- Status icons -->
-        <bool name="weather_available" value="false" />
-        <int name="weather_condition_id" value="800" />
+        <!-- Status icons: display-level values, which the application's data layer publishes
+             (docs/INTERFACES.md). -->
+        <enum name="weather_condition" values="none,clear,partly_cloudy,cloudy,rain,thunder,snow,mist" value="none" />
         <bool name="weather_is_night" value="false" />
         <bool name="wifi_connected" value="true" />
-        <int name="wifi_rssi" value="-60" />
+        <int name="wifi_signal" value="4" />
 
         <!-- System boards. Each string's max_len is the legacy board's buffer less its
              terminator, so a longer text is cut where the board cuts it (strlcpy). -->

@@ -9,16 +9,32 @@
   To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
 
   Module: uidesign/u8g2gl/widgets/wd_weather/wd_weather.xml
-  Description: The weather icon (legacy weatherWidget, Gadec's design).
+  Description: The weather icon (legacy weatherWidget, Gadec's design), built from U8G2GL's
+               own elements: two glyphs filling the box, centred at its top, one with the day
+               icons and one with the night icons, each choosing its icon by the condition, and
+               the night subject hiding the one that does not apply. It takes display-level
+               values (docs/INTERFACES.md): translating OpenWeather's codes into a condition is
+               the application's data layer's job. A layout-only widget (DB-2 WO3b): no C++.
 -->
-<widget name="wd_weather" extends="u8g2gl_obj">
-    <api label="Weather" category="Indicators" description="The weather as one icon, from the OpenWeather condition and day or night; nothing while there is none." icon="cloud-sun">
-        <prop name="font" type="font" required="true" help="The icon font (WeatherIcons11: A clear day, B clear night, C/D few clouds day/night, E clouds, F rain, G thunder, H snow, I mist)." />
-        <prop name="available" type="bool" default="false" help="Whether there is weather to show. Usually bound." />
-        <prop name="condition_id" type="int" default="800" help="The OpenWeather condition id. Usually bound." />
-        <prop name="is_night" type="bool" default="false" help="Night, for the clear and few-clouds icons. Usually bound." />
-        <bind name="bind_available" type="bool" setter="bind_available" />
-        <bind name="bind_condition_id" type="int" setter="bind_condition_id" />
-        <bind name="bind_is_night" type="bool" setter="bind_is_night" />
+<widget name="wd_weather">
+    <api label="Weather" category="Indicators" description="The weather as one icon, from a condition and day or night; nothing while there is none." icon="cloud-sun">
+        <prop name="font" type="font" required="true" help="The icon font (WeatherIcons11: A clear day, B clear night, C/D partly cloudy day/night, E cloudy, F rain, G thunder, H snow, I mist)." />
+        <prop name="condition_subject" type="subject" required="true" help="The enum subject holding the condition: none, clear, partly_cloudy, cloudy, rain, thunder, snow, mist (weather_condition)." />
+        <prop name="night_subject" type="subject" required="true" help="The bool subject that is true at night, for the clear and partly cloudy icons (weather_is_night)." />
     </api>
+
+    <view>
+        <!-- One glyph per condition, in the enum's order; none is a space, which draws nothing.
+             drawStr() at the box's top, centred across it: valign top, align center. -->
+        <u8g2gl_glyph name="day" x="0" y="0" width="#parent_width" height="#parent_height"
+                      font="$font" glyphs=" ACEFGHI" bind_index="$condition_subject"
+                      align="center" valign="top">
+            <bind_flag_if_eq subject="$night_subject" ref_value="true" flag="hidden" />
+        </u8g2gl_glyph>
+        <u8g2gl_glyph name="night" x="0" y="0" width="#parent_width" height="#parent_height"
+                      font="$font" glyphs=" BDEFGHI" bind_index="$condition_subject"
+                      align="center" valign="top">
+            <bind_flag_if_eq subject="$night_subject" ref_value="false" flag="hidden" />
+        </u8g2gl_glyph>
+    </view>
 </widget>

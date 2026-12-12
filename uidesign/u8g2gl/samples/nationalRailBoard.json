@@ -8,11 +8,10 @@
     "first_service_calling": "Calling at Stockport (20:00), Macclesfield (20:15), Stoke-on-Trent (20:30), Stafford (20:45), Wolverhampton (21:05), Birmingham",
     "has_services": true,
     "no_data_text": "No services found.",
-    "weather_available": true,
-    "weather_condition_id": 800,
+    "weather_condition": "clear",
     "weather_is_night": false,
     "wifi_connected": true,
-    "wifi_rssi": -50
+    "wifi_signal": 4
   },
   "rows": {
     "screens/screen_nr_default.xml": {

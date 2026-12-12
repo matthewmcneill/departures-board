@@ -25,11 +25,11 @@
                              font="underground_10" bind_location="station_name" bind_filters="station_filters" />
 
         <wd_weather name="weather" x="192" y="0" width="12" height="12" font="weather_icons_11"
-                    bind_available="weather_available" bind_condition_id="weather_condition_id"
-                    bind_is_night="weather_is_night" />
+                    condition_subject="weather_condition"
+                    night_subject="weather_is_night" />
 
         <wd_wifi_status name="wifi" x="204" y="0" width="12" height="12" font="wifi_icons_11"
-                        bind_connected="wifi_connected" bind_rssi="wifi_rssi" />
+                        bind_connected="wifi_connected" bind_signal="wifi_signal" />
 
         <!-- sysClock: HH_MM, blinking. No font in the JSON (UndergroundClock8) and no alignment:
              clockWidget leaves it uninitialised; it is stated here as left, as on Gadec
