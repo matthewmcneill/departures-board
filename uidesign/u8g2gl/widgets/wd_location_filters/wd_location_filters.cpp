@@ -8,122 +8,67 @@
  * To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
  *
  * Module: uidesign/u8g2gl/widgets/wd_location_filters/wd_location_filters.cpp
- * Description: Ported line for line from locationAndFiltersWidget::setLocation(),
- *              setFilters(), tick() and render(). Quirks kept: the layout, and the reset of
- *              the scroll, happen at the first render after a change; the marquee's speed
- *              depends on the frame cadence (a step is due 40 ms after the last); the
- *              filters are clipped to the area's x + w - 1.
+ * Description: The split of locationAndFiltersWidget::render(), on the view's labels. The
+ *              labels draw, shorten and scroll; this class only measures the name, with the
+ *              UTF-8 width (quirk 9, fixed in DB-2 WO4b), and sets their boxes.
  *
  * Exported Functions/Classes:
  * - wd_location_filters: see wd_location_filters.hpp
  */
 #include "wd_location_filters.hpp"
 
-void wd_location_filters::set_font(const uint8_t* font) {
-    if (font_ == font) return;
-    font_ = font;
-    u8g2gl_obj::set_font(font);
-    needs_layout_ = true;
-    mark_dirty();
+#include <U8g2lib.h>
+
+namespace {
+
+// A label holds a pointer to its text, and a bound subject's new value arrives at the same
+// pointer, rewritten in place: refresh_text() tells the label to re-measure it.
+void show_text(u8g2gl_label* label, const char* text) {
+    if (label == nullptr) return;
+    if (label->get_text() == text) {
+        label->refresh_text();
+    } else {
+        label->set_text(text);
+    }
 }
 
-// setLocation(): a change re-lays the header out at the next draw.
+}  // namespace
+
 void wd_location_filters::set_location(const char* text) {
-    if (text == nullptr) {
-        location_[0] = '\0';
-    } else if (strcmp(location_, text) != 0) {
-        db_legacy_strlcpy(location_, text, sizeof(location_));
-        needs_layout_ = true;
-    }
+    show_text(location_text, text);
+    needs_split_ = true;
     mark_dirty();
 }
 
-// setFilters(): as setLocation().
 void wd_location_filters::set_filters(const char* text) {
-    if (text == nullptr) {
-        filters_[0] = '\0';
-    } else if (strcmp(filters_, text) != 0) {
-        db_legacy_strlcpy(filters_, text, sizeof(filters_));
-        needs_layout_ = true;
-    }
+    show_text(filters_text, text);
+}
+
+void wd_location_filters::set_max_location_pct(int32_t pct) {
+    max_location_pct_ = pct;
+    needs_split_ = true;
     mark_dirty();
 }
 
-void wd_location_filters::set_max_location_pct(int32_t pct) { max_location_pct_ = pct; needs_layout_ = true; }
-void wd_location_filters::set_initial_delay_ms(int32_t ms) { initial_delay_ms_ = ms; }
-void wd_location_filters::set_scroll_step_ms(int32_t ms) { step_ms_ = ms; }
-
-bool wd_location_filters::bind_location(u8g2gl_subject_string_base* subject) {
-    return add_value_binding(subject, U8G2GL_SUBJECT_STRING, &wd_location_filters::on_location_changed);
-}
-
-bool wd_location_filters::bind_filters(u8g2gl_subject_string_base* subject) {
-    return add_value_binding(subject, U8G2GL_SUBJECT_STRING, &wd_location_filters::on_filters_changed);
-}
-
-void wd_location_filters::on_location_changed(void* binding) {
-    auto* self = static_cast<wd_location_filters*>(binding_object(binding));
-    auto* subject = static_cast<u8g2gl_subject_string_base*>(binding_subject(binding));
-    if (self != nullptr && subject != nullptr) self->set_location(subject->get());
-}
-
-void wd_location_filters::on_filters_changed(void* binding) {
-    auto* self = static_cast<wd_location_filters*>(binding_object(binding));
-    auto* subject = static_cast<u8g2gl_subject_string_base*>(binding_subject(binding));
-    if (self != nullptr && subject != nullptr) self->set_filters(subject->get());
-}
-
-// locationAndFiltersWidget::tick(): only while the filters need to scroll.
-uint32_t wd_location_filters::tick(uint32_t now_ms) {
-    if (is_hidden() || !needs_scroll_) return needs_layout_ ? 0 : U8G2GL_IDLE;
-    if (last_scroll_ms_ == 0) {
-        last_scroll_ms_ = now_ms + static_cast<uint32_t>(initial_delay_ms_);
-        return static_cast<uint32_t>(initial_delay_ms_) + 1;
-    }
-    if (now_ms > last_scroll_ms_) {
-        scroll_x_++;
-        const int area_w = get_w() - location_width_;
-        if (scroll_x_ > filters_width_ + 20) scroll_x_ = -area_w;
-        last_scroll_ms_ = now_ms + static_cast<uint32_t>(step_ms_);
-        mark_dirty();
-    }
-    return last_scroll_ms_ + 1 > now_ms ? last_scroll_ms_ + 1 - now_ms : 0;
-}
-
-// locationAndFiltersWidget::render(): lay out after a change, clear the box, draw the
-// name truncated in its share, then the filters, scrolled when they do not fit.
+// Runs before the labels', which are drawn after their parent, so they draw in the boxes set
+// here on this frame.
 void wd_location_filters::render(U8G2& display) {
-    if (font_ == nullptr) return;
-    db_legacy_state saver(display);
-    db_legacy_font(display, font_);
-    const int x = get_x();
-    const int y = get_y();
-    const int w = get_w();
-    const int h = get_h();
+    if (!needs_split_ || location_text == nullptr || filters_text == nullptr) return;
+    needs_split_ = false;
 
-    // --- Step 1: The split, measured at the first draw after a change ---
-    if (needs_layout_) {
-        const int raw = display.getStrWidth(location_) + 4;
-        const int max_w = (w * max_location_pct_) / 100;
-        location_width_ = raw > max_w ? max_w : raw;
-        filters_width_ = display.getStrWidth(filters_);
-        needs_scroll_ = filters_width_ > (w - location_width_);
-        scroll_x_ = 0;
-        last_scroll_ms_ = 0;
-        needs_layout_ = false;
+    // --- Step 1: The name's share: its width + 4, at most max_location_pct of the box ---
+    const uint8_t* font = location_text->get_resolved_style().font;
+    const char* name = location_text->get_text();
+    int raw = 4;
+    if (font != nullptr && name != nullptr) {
+        display.setFont(font);
+        raw += display.getUTF8Width(name);
     }
+    const int max_w = (get_w() * max_location_pct_) / 100;
+    const int16_t name_w = static_cast<int16_t>(raw > max_w ? max_w : raw);
 
-    // --- Step 2: Draw ---
-    const int area_w = w - location_width_;
-    db_legacy_blank(display, x, y, w, h);
-    db_legacy_text(display, location_, x, y, location_width_, h, DB_ALIGN_LEFT, true);
-    if (filters_[0] != '\0') {
-        const int filters_x = x + location_width_;
-        if (needs_scroll_) {
-            display.setClipWindow(filters_x, y, filters_x + area_w - 1, y + h - 1);
-            db_legacy_text(display, filters_, filters_x - scroll_x_, y, filters_width_ + scroll_x_, h, DB_ALIGN_LEFT, false);
-        } else {
-            db_legacy_text(display, filters_, filters_x, y, area_w, h, DB_ALIGN_LEFT, false);
-        }
-    }
+    // --- Step 2: The boxes: the name from the left, the filters in the rest ---
+    location_text->set_w(name_w);
+    filters_text->set_coords(static_cast<int16_t>(get_x() + name_w), filters_text->get_y(),
+                             static_cast<int16_t>(get_w() - name_w), filters_text->get_h());
 }

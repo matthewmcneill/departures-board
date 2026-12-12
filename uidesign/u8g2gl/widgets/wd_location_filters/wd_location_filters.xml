@@ -10,17 +10,40 @@
 
   Module: uidesign/u8g2gl/widgets/wd_location_filters/wd_location_filters.xml
   Description: The header's station name and filters (legacy locationAndFiltersWidget,
-               Gadec's design).
+               Gadec's design). A layout + C++ widget (DB-2 WO4b): the <view> holds two
+               built-in labels, the name (shortened with dots) and the filters (a circular
+               marquee when they do not fit); the class in wd_location_filters.hpp only measures
+               the name and sets the two labels' boxes, because the split depends on the name's
+               measured width at run time ([D-7]). `location` and `filters` are bound with
+               prop=, so the generated base writes their bindings. Both are text to show
+               (docs/INTERFACES.md): composing the filters text is the data layer's job.
 -->
 <widget name="wd_location_filters" extends="u8g2gl_obj">
-    <api label="Location and filters" category="Text" description="The station name, truncated to at most 60% of the width, then the filters in the rest, scrolling when they do not fit." icon="map-pin">
+    <api label="Location and filters" category="Text" description="The station name, at most 60% of the width, then the filters in the rest, scrolling when they do not fit." icon="map-pin">
         <prop name="font" type="font" required="true" help="Font for both texts (the legacy default is NatRailSmall9)." />
-        <prop name="location" type="string" default="" help="The station or stop name. Usually bound." />
-        <prop name="filters" type="string" default="" help="The filters: 'via …', 'to … [Plat N]'. Usually bound." />
-        <prop name="max_location_pct" type="int" default="60" help="The most of the width the name may take, in percent." />
+        <prop name="location" type="string" default="" setter="set_location" help="The station or stop name. Usually bound (bind_location)." />
+        <prop name="filters" type="string" default="" setter="set_filters" help="The filters: 'via …', 'to … [Plat N]'. Usually bound (bind_filters)." />
+        <prop name="max_location_pct" type="int" default="60" setter="set_max_location_pct" help="The most of the width the name may take, in percent." />
         <prop name="initial_delay_ms" type="int" default="3000" help="Hold before the filters start to scroll, in ms." />
-        <prop name="scroll_step_ms" type="int" default="40" help="A scroll step is due this long after the last, in ms; one pixel per step." />
-        <bind name="bind_location" type="string" setter="bind_location" />
-        <bind name="bind_filters" type="string" setter="bind_filters" />
+        <prop name="scroll_px_per_sec" type="int" default="25" help="The filters' scroll speed, in pixels per second (the board's 1 px per 40 ms)." />
+        <bind name="bind_location" type="string" prop="location" />
+        <bind name="bind_filters" type="string" prop="filters" />
     </api>
+
+    <view>
+        <!-- The designed split is the default 60%; the class sets the measured one. Both texts
+             are drawText()'s: at the box's top, left-aligned. -->
+        <u8g2gl_label name="location_text" x="0" y="0" width="#parent_width * 60 / 100"
+                      height="#parent_height" font="$font" valign="top" align="left" long_mode="dots">
+            <style name="board_text" />
+        </u8g2gl_label>
+        <!-- A dwell of 0: filters that fit complete one cycle, then the label idles. -->
+        <u8g2gl_label name="filters_text" x="#parent_width * 60 / 100" y="0"
+                      width="#parent_width - #parent_width * 60 / 100" height="#parent_height"
+                      font="$font" valign="top" align="left" long_mode="scroll_circular"
+                      initial_delay_ms="$initial_delay_ms" scroll_px_per_sec="$scroll_px_per_sec"
+                      static_dwell_ms="0">
+            <style name="board_text" />
+        </u8g2gl_label>
+    </view>
 </widget>

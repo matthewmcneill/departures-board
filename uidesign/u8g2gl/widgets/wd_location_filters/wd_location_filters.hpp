@@ -8,63 +8,42 @@
  * To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
  *
  * Module: uidesign/u8g2gl/widgets/wd_location_filters/wd_location_filters.hpp
- * Description: The header's location and filters, ported from the legacy
- *              locationAndFiltersWidget. The name takes its measured width + 4 px, at most
- *              60% of the box, truncated with "..."; the filters fill the rest, and scroll when
- *              wider: a 3 s hold, then a pixel per step, wrapping from 20 px past their end
- *              back to the right edge. It is C++ rather than a <view> of two labels because
- *              the split depends on the name's measured width at run time.
+ * Description: The class of the layout + C++ widget <wd_location_filters> (DB-2 WO4b). Its
+ *              <view> (wd_location_filters.xml) holds the two labels that draw: the name, with
+ *              dots, and the filters, a circular marquee. This class only measures: the name
+ *              takes its width + 4 px, at most max_location_pct of the box, and the filters
+ *              take the rest. It measures in its own render(), where the display is available,
+ *              and the labels, drawn after it, use the new boxes on the same frame. The
+ *              bindings of `location` and `filters` are generated (prop= on <bind>), so the
+ *              class declares none.
  *
  * Exported Functions/Classes:
  * - wd_location_filters: the widget
- *   - set_font(), set_location(), set_filters(), set_max_location_pct(),
- *     set_initial_delay_ms(), set_scroll_step_ms(): the props
- *   - bind_location(), bind_filters(): the bindings
- *   - tick(), render(): the lifecycle
+ *   - set_location(), set_filters(), set_max_location_pct(): the props
+ *   - render(): the measurement
  */
 #ifndef WD_LOCATION_FILTERS_HPP
 #define WD_LOCATION_FILTERS_HPP
 
 #include <cstdint>
-#include "u8g2gl/u8g2gl_obj.h"
-#include "u8g2gl/u8g2gl_subject.h"
-#include "db_legacy_draw.hpp"
+#include "wd_location_filters_view.hpp"
 
 class U8G2;
 
-class wd_location_filters : public u8g2gl_obj {
+class wd_location_filters : public wd_location_filters_view {
 public:
-    wd_location_filters() = default;
-    ~wd_location_filters() override = default;
-
-    void set_font(const uint8_t* font);
     void set_location(const char* text);
     void set_filters(const char* text);
     void set_max_location_pct(int32_t pct);
-    void set_initial_delay_ms(int32_t ms);
-    void set_scroll_step_ms(int32_t ms);
-    bool bind_location(u8g2gl_subject_string_base* subject);
-    bool bind_filters(u8g2gl_subject_string_base* subject);
 
-    uint32_t tick(uint32_t now_ms) override;
     void render(U8G2& display) override;
 
-private:
-    static void on_location_changed(void* binding);
-    static void on_filters_changed(void* binding);
+protected:
+    void on_size_changed() override { needs_split_ = true; }
 
-    const uint8_t* font_{nullptr};
-    char location_[128]{};
-    char filters_[512]{};
+private:
     int32_t max_location_pct_{60};
-    int32_t initial_delay_ms_{3000};
-    int32_t step_ms_{40};
-    int location_width_{0};
-    int filters_width_{0};
-    int scroll_x_{0};
-    uint32_t last_scroll_ms_{0};
-    bool needs_layout_{true};
-    bool needs_scroll_{false};
+    bool needs_split_{true};  // the name or the box changed: measure at the next render
 };
 
 #endif  // WD_LOCATION_FILTERS_HPP
