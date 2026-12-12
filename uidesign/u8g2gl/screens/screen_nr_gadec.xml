@@ -34,8 +34,10 @@
         <wd_message_carousel name="messages" x="0" y="28" width="256" height="13"
                          font="natrail_small_9" bind_interleaved="first_service_calling" />
 
-        <!-- servicesWidget: one row a page, still pitched at 13 px -->
-        <wd_service_list name="services" x="0" y="41" width="256" height="14"
+        <!-- servicesWidget: one row a page, still pitched at 13 px. The JSON's box is 14 high
+             (y 41-54), overlapping the clock's top rows; it is 13 here (y 41-53), one row, and
+             the clock starts below it (quirk 43, fixed in DB-2 WO5b) -->
+        <wd_service_list name="services" x="0" y="41" width="256" height="13"
                          font="natrail_small_9" max_rows="15"
                          scroll_dwell_ms="5000" scroll_duration_ms="1000">
             <column width="34" align="left" />
@@ -51,8 +53,10 @@
              left, where the legacy build draws it (quirk 22, fixed in DB-2 WO2b). The JSON's
              box is 64 wide, and the time is 72 (three 20 px digit pairs, two 4 px colons and
              their 1 px gaps), so the legacy clock drew its last seconds digit past the box;
-             the box is 72 wide, to hold the whole time (quirk 21, fixed in DB-2 WO2b). -->
-        <u8g2gl_clock name="clock" x="96" y="53" width="72" height="11"
+             the box is 72 wide, to hold the whole time (quirk 21, fixed in DB-2 WO2b). The
+             JSON's box is y 53-63, under the list's last row; it starts at y 54, below the list,
+             and its 10 rows hold the font (quirk 43, fixed in DB-2 WO5b). -->
+        <u8g2gl_clock name="clock" x="96" y="54" width="72" height="10"
                       font="natrail_clock_large_9" format="hh_mm_ss" blink="false" align="left"
                       bind_time="clock_time">
             <style name="board_text" />
