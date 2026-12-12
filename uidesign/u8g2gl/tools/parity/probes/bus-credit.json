@@ -58,16 +58,16 @@
       "kind": "either"
     },
     {
-      "id": "dots-shortening",
-      "cause": "U8G2GL behaviour: the built-in label's dots (DB-2 A4) measure the shortened text whole",
-      "what": "The ordinal column, 16 px, with layoutsim's cells ('1 min', '12 mins'): the label keeps the longest prefix whose width with '...' fits, measured by getUTF8Width() of the whole, which (U8G2_BALANCED_STR_WIDTH_CALCULATION) adds a first glyph's left bearing on the right too, so '1...' measures 17 px and shows as '...'. drawText() measured the prefix alone against the width less '...' and drew '1...'. Since DB-2 WO5b, when the list's cells became built-in labels.",
+      "id": "dots-drawn-extent",
+      "cause": "U8G2GL behaviour (DB-2 A14): the built-in label's dots measure the shortened text as drawn",
+      "what": "The second column, 25 px, with layoutsim's cells (a time, such as '11:15'): the label keeps the longest prefix whose drawn width with '...' fits the column, '11:...', ending on its last column. drawText() measured the prefix with getUTF8Width(), which adds the first glyph's left bearing on the right too, against the width less '...', and drew '11...'. Since DB-2 WO6b (U8G2GL runtime 0.25.0).",
       "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:148-158 (drawText()'s truncation)",
       "sets": "*",
       "times": "*",
       "region": [
-        0,
-        12,
         16,
+        12,
+        25,
         39
       ],
       "kind": "either"

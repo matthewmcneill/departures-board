@@ -146,6 +146,21 @@
         15
       ],
       "kind": "either"
+    },
+    {
+      "id": "centre-drawn-extent",
+      "cause": "U8G2GL behaviour (DB-2 A14): the built-in label measures text as drawn, so a first glyph's left bearing is counted once",
+      "what": "The platform column, 16 px, centred: '11' in NatRailTall12 measures 10 px as drawn (U8G2GL) and 11 px by getUTF8Width(), which (U8G2_BALANCED_STR_WIDTH_CALCULATION) adds the first '1''s 1 px left bearing on the right too, so drawText() centres it 1 px further left. Since DB-2 WO6b (U8G2GL runtime 0.25.0).",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:124-126 (drawText(): CENTER by getUTF8Width())",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        184,
+        13,
+        16,
+        41
+      ],
+      "kind": "either"
     }
   ]
 }
