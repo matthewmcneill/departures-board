@@ -14,7 +14,8 @@
  *              static children) and the rows (<data name="rows">, filled through
  *              begin()/add_row()/commit()), and only places the view's elements: in
  *              on_view_ready() each cell at its column's x, width and alignment; then each
- *              slot at its row's y with that row's texts. When there are more rows than fit
+ *              slot at its row's y with that row's texts. Only the slot moves; its cells
+ *              follow it, as a container's contents do in U8G2GL (A13). When there are more rows than fit
  *              (height / row_pitch), it holds each page for the dwell, scrolls the next row in
  *              over the duration, and after the last page sweeps the first page back in, as
  *              serviceListWidget::tick() does. The tree clips the slots to the list's box
@@ -75,7 +76,6 @@ private:
     u8g2gl_obj* slot(size_t s) const;
     u8g2gl_label* cell(size_t s, size_t c) const;
     void place_rows();
-    void move_slot(size_t s, int16_t y);
     void fill_slot(size_t s, size_t row);
 
     int16_t row_pitch_{13};

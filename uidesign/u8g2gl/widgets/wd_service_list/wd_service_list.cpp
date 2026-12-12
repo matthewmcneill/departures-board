@@ -133,15 +133,6 @@ u8g2gl_label* wd_service_list::cell(size_t s, size_t c) const {
     return (s < SLOTS && c < N) ? cells[s * N + c] : nullptr;
 }
 
-// wd_service_list::move_slot
-// Coordinates are absolute, so a slot's cells move with it, not inside it.
-void wd_service_list::move_slot(size_t s, int16_t y) {
-    if (u8g2gl_obj* row = slot(s)) row->set_y(y);
-    for (size_t c = 0; c < COLUMNS; ++c) {
-        if (u8g2gl_label* label = cell(s, c)) label->set_y(y);
-    }
-}
-
 // wd_service_list::fill_slot
 // The row's texts into the slot's cells, when it shows another row or the rows were rewritten.
 void wd_service_list::fill_slot(size_t s, size_t row) {
@@ -155,7 +146,9 @@ void wd_service_list::fill_slot(size_t s, size_t row) {
 
 // wd_service_list::place_rows
 // serviceListWidget::render()'s rows, as slots: row top + i at y - offset + i * pitch, a page's
-// worth, and one more while a row scrolls in. A slot with no row to show is hidden.
+// worth, and one more while a row scrolls in. A slot with no row to show is hidden. Only the
+// slot moves: moving a container carries its cells with it (U8G2GL's A13), from commit() as
+// from tick(), since the generated facade opens the screen's tree as tick() does.
 void wd_service_list::place_rows() {
     if (!ready_) return;
     const int per_page = get_h() > 0 ? rows_per_page() : 3;
@@ -164,9 +157,10 @@ void wd_service_list::place_rows() {
     for (size_t s = 0; s < SLOTS; ++s) {
         const int row = top_row_ + static_cast<int>(s);
         const bool visible = static_cast<int>(s) < shown && row < static_cast<int>(row_count_);
-        if (u8g2gl_obj* r = slot(s)) r->set_hidden(!visible);
+        u8g2gl_obj* r = slot(s);
+        if (r != nullptr) r->set_hidden(!visible);
         if (visible) {
-            move_slot(s, static_cast<int16_t>(row_y));
+            if (r != nullptr) r->set_y(static_cast<int16_t>(row_y));  // its cells follow (§7.1)
             fill_slot(s, static_cast<size_t>(row));
         } else {
             shown_row_[s] = -1;
