@@ -97,6 +97,66 @@
       ],
       "kind": "either",
       "probe": "marquee-cadence"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "Row 0's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        200,
+        13,
+        55,
+        14
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "The list's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        200,
+        40,
+        55,
+        13
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "zero-width-first-column",
+      "cause": "quirk 26 (keep: 0-width columns hide cells), now whole in DB-2 WO5b",
+      "what": "Row 0's ordinal column is 0 wide, so its cells are hidden. drawText() hid a 0-wide cell only past x 0: at x 0 its clip's far corner, x + w - 1, is -1, which wraps to 65535 as a u8g2_uint_t, so the board drew the ordinal unclipped under the time. A hidden column's label is not drawn at all since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138-145 (drawText()'s clip corners, u8g2_uint_t)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        13,
+        34,
+        14
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "box-last-row",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last row draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The paged list's last row, y 52: serviceListWidget clips to y + h - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the tree clips the list's cells to its whole box, so a row scrolling through shows there. Since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/serviceListWidget.cpp:284 (render()'s clip, y + renderH - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        52,
+        256,
+        1
+      ],
+      "kind": "u8g2gl-only"
     }
   ]
 }

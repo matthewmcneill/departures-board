@@ -1,7 +1,7 @@
 {
   "name": "formation-fit",
   "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
-  "what": "wd_train_formation at SWR's place, 224 px wide, against a layout with only formationWidget there: its three modes. The widgets draw in U8G2's default 'text' font height here, as layoutsim does: with the firmware's all-glyph height the facility icons sit differently (the font-height-all entries, backed by line-height-text).",
+  "what": "wd_train_formation at SWR's place, 224 px wide, against a layout with only formationWidget there: its three modes. The widgets draw in U8G2's default 'text' font height here, as layoutsim does: with the firmware's all-glyph height the facility icons sit differently (the font-height-all entries, backed by line-height-text). Since DB-2 WO5b the probe puts the formation's facility icons back to the board's first icon (quirk 11 reinstated, as the formation-icons-quirk-11 probe does), so the formation's box is compared as the board draws it.",
   "project": {
     "files": {
       "screens/screen_formation_probe.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<screen name=\"formation_probe\">\n    <view>\n        <wd_train_formation name=\"formation\" x=\"32\" y=\"32\" width=\"224\" height=\"17\" font=\"u8g2_font_5x7_tr\" icon_font=\"formation_icons_7\" />\n    </view>\n</screen>\n"
@@ -18,11 +18,15 @@
     ],
     "edits": [
       {
-        "file": "widgets/db_legacy/db_legacy_draw.hpp",
+        "file": "widgets/wd_train_formation/wd_train_formation.cpp",
         "replace": [
           [
             "    display.setFontRefHeightAll();\n    display.setFontMode(1);",
             "    display.setFontRefHeightText();\n    display.setFontMode(1);"
+          ],
+          [
+            "constexpr uint32_t ICON_CYCLE_MS = 1500;",
+            "constexpr uint32_t ICON_CYCLE_MS = 0xFFFFFFFFu;"
           ]
         ]
       }

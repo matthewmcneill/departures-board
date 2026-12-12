@@ -1,0 +1,59 @@
+{
+  "name": "formation-icons-quirk-11",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "wd_train_formation at SWR's place, 224 px wide, against a layout with only formationWidget there, with the facility icons' cycle put back to the board's (quirk 11 reinstated): trainFormationWidget reads its icon from currentTickMs / 1500, and currentTickMs is never advanced, so every coach shows its first icon. The probe sets the cycle to 0xFFFFFFFF ms, which gives the same first icon. Every 250 ms for 60 s, through the facilities mode four times and many icon steps; at parity, so the cycling is the only difference in the formation's box. The widgets draw in U8G2's default 'text' font height here, as layoutsim does (the font-height-all entries). On SWR the icons cycle every 1.5 s (quirk 11, fixed in DB-2 WO5b): the formation-icons-cycle entry.",
+  "project": {
+    "files": {
+      "screens/screen_formation_probe.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<screen name=\"formation_probe\">\n    <view>\n        <wd_train_formation name=\"formation\" x=\"32\" y=\"32\" width=\"224\" height=\"17\" font=\"u8g2_font_5x7_tr\" icon_font=\"formation_icons_7\" />\n    </view>\n</screen>\n"
+    },
+    "setEdits": [
+      {
+        "set": "nationalRailBoard",
+        "rows": {
+          "screens/screen_formation_probe.xml": {
+            "formation": "@rows:screens/screen_nr_swr.xml:formation"
+          }
+        }
+      }
+    ],
+    "edits": [
+      {
+        "file": "widgets/wd_train_formation/wd_train_formation.cpp",
+        "replace": [
+          [
+            "    display.setFontRefHeightAll();\n    display.setFontMode(1);",
+            "    display.setFontRefHeightText();\n    display.setFontMode(1);"
+          ],
+          [
+            "constexpr uint32_t ICON_CYCLE_MS = 1500;",
+            "constexpr uint32_t ICON_CYCLE_MS = 0xFFFFFFFFu;"
+          ]
+        ]
+      }
+    ]
+  },
+  "runs": [
+    {
+      "screen": "formation_probe",
+      "set": "nationalRailBoard",
+      "layout": {
+        "from": "modules/displayManager/boards/nationalRailBoard/layouts/layoutSWR.json",
+        "keepWidgets": [
+          "formationWidget"
+        ],
+        "geometry": {
+          "formationWidget": {
+            "x": 32,
+            "y": 32,
+            "w": 224,
+            "h": 17
+          }
+        },
+        "keepPrimitives": false
+      },
+      "mock": "tools/layoutsim/mock_data/nationalRailBoard.json",
+      "times": "0-60000/250"
+    }
+  ],
+  "expected": []
+}

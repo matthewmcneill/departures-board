@@ -1,0 +1,151 @@
+{
+  "name": "gadec-boxes-quirk-43",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "Gadec with the layout JSON's boxes put back (quirk 43 reinstated): the list 14 high (y 41-54) and the clock from y 53 (y 53-63), so the two boxes share rows 53 and 54. Every second for a minute, and every 50 ms through the first row scroll (about 5-6 s) and the sweep back (about 53-54 s). The entry below is the only difference: a row scrolling in draws on row 54, inside the clock's box, where the board's list never draws (its clip ends at y + h - 1, an exclusive corner); row 53 matches. On the screen the list is 13 high (y 41-53) and the clock starts at y 54 (quirk 43, fixed in DB-2 WO5b by box sizes), so no element draws in another's box, and the screen matches layoutsim there with no entry.",
+  "project": {
+    "edits": [
+      {
+        "file": "screens/screen_nr_gadec.xml",
+        "replace": [
+          [
+            "        <wd_service_list name=\"services\" x=\"0\" y=\"41\" width=\"256\" height=\"13\"",
+            "        <wd_service_list name=\"services\" x=\"0\" y=\"41\" width=\"256\" height=\"14\""
+          ],
+          [
+            "        <u8g2gl_clock name=\"clock\" x=\"96\" y=\"54\" width=\"72\" height=\"10\"",
+            "        <u8g2gl_clock name=\"clock\" x=\"96\" y=\"53\" width=\"72\" height=\"11\""
+          ]
+        ]
+      }
+    ]
+  },
+  "runs": [
+    {
+      "screen": "nr_gadec",
+      "set": "nationalRailBoard",
+      "times": "0-59000/1000,4900-6200/50,52900-54200/50"
+    }
+  ],
+  "expected": [
+    {
+      "id": "list-over-clock",
+      "cause": "quirk 43, reinstated by this probe",
+      "what": "Row 54, inside the clock's box: the scrolling row the list draws there with the JSON's 14 px box.",
+      "firmware": "modules/displayManager/boards/nationalRailBoard/layouts/layoutGadec.json (servicesWidget y 41 h 14, sysClock y 53 h 11); modules/displayManager/widgets/serviceListWidget.cpp:284 (render()'s clip, y + renderH - 1)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        54,
+        256,
+        1
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "box-last-column",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last column draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The message line's last column, x 255: drawText() clips to x + w - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the built-in label draws its whole box, so a glyph passing through it shows there. Since DB-2 WO4b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138 (drawText()'s clip, x + w - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        255,
+        28,
+        1,
+        13
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "box-last-column",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last column draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The filters's last column, x 255: drawText() clips to x + w - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the built-in label draws its whole box, so a glyph passing through it shows there. Since DB-2 WO4b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138 (drawText()'s clip, x + w - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        255,
+        0,
+        1,
+        13
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "marquee",
+      "cause": "quirk 7, fixed in DB-2 WO4b: the built-in label's marquee",
+      "what": "The message line is a u8g2gl_label (scroll_circular) in wd_message_carousel. It scrolls at an exact 25 px/s, the board's intended 1 px per 40 ms; the board steps a pixel once a frame comes 40 ms after the last, which at layoutsim's 16.67 ms frames is every third frame, 20 px/s, so the text drifts from the reference once it moves. Also recorded, not reproduced: a message moves on when the label completes its cycle (gone 30 px past its end), and the next starts on the built-in's schedule (a step is due at, not after, its time), which can put it a step from the board's. At 20 px/s (the marquee-cadence probe) the line is at parity through its first cycles.",
+      "firmware": "modules/displayManager/widgets/scrollingTextWidget.cpp:103-108 (tick(): a pixel once the frame time passes the last step + 40 ms; finished at scroll > width + 30), scrollingMessagePoolWidget.cpp:138-139 (tick(): loadNextMessage() once the scroll is finished)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        28,
+        256,
+        13
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "marquee",
+      "cause": "quirk 7, fixed in DB-2 WO4b: the built-in label's marquee",
+      "what": "The filters are a u8g2gl_label (scroll_circular) in wd_location_filters, at an exact 25 px/s where the board gives 20 px/s at layoutsim's frames (as the message line). Also recorded, not reproduced: the gap before the filters come round is the built-in's, 30 px past their end, where the board's is 20 (quirk 10). At 20 px/s (the marquee-cadence probe) the header is at parity until the first wrap.",
+      "firmware": "modules/displayManager/widgets/locationAndFiltersWidget.cpp:100-104 (tick(): a pixel once the frame time passes the last step + 40 ms; wraps at scroll > width + 20 to -area width)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        0,
+        256,
+        13
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "Row 0's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        200,
+        13,
+        55,
+        15
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "The list's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        200,
+        41,
+        55,
+        14
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "zero-width-first-column",
+      "cause": "quirk 26 (keep: 0-width columns hide cells), now whole in DB-2 WO5b",
+      "what": "Row 0's ordinal column is 0 wide, so its cells are hidden. drawText() hid a 0-wide cell only past x 0: at x 0 its clip's far corner, x + w - 1, is -1, which wraps to 65535 as a u8g2_uint_t, so the board drew the ordinal unclipped under the time. A hidden column's label is not drawn at all since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138-145 (drawText()'s clip corners, u8g2_uint_t)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        13,
+        34,
+        15
+      ],
+      "kind": "either"
+    }
+  ]
+}

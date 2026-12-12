@@ -1,7 +1,7 @@
 {
   "name": "plat-box-quirk-23",
   "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
-  "what": "SWR's \"Plat\" with the firmware's cut put back (quirk 23 reinstated). The firmware centres the 19 px word in an 18 px box, so it starts at x 5, and drawText()'s clip, written x + w - 1 (quirk 5), ends the drawing at x 21, cutting the 't''s last column. U8G2GL clips a label to its whole box, so the probe gives the label that visible box, 17 px from x 5, left-aligned so it starts where the firmware's centring puts it. The entry below is exactly the cut column, and nothing else in the region differs. On the screen the box is 19 wide (quirk 23, fixed in DB-2 WO2b) and the whole word matches layoutsim's drawStr() at raw 0: that column is the fixed pixels.",
+  "what": "SWR's \"Plat\" with the firmware's cut put back (quirk 23 reinstated). The firmware centres the 19 px word in an 18 px box, so it starts at x 5, and drawText()'s clip, written x + w - 1 (quirk 5), ends the drawing at x 21, cutting the 't''s last column. U8G2GL clips a label to its whole box, so the probe gives the label that visible box, 17 px from x 5, left-aligned so it starts where the firmware's centring puts it. The entry below is exactly the cut column, and nothing else in the region differs. On the screen the box is 19 wide (quirk 23, fixed in DB-2 WO2b) and the whole word matches layoutsim's drawStr() at raw 0: that column is the fixed pixels. Since DB-2 WO5b the probe puts the formation's facility icons back to the board's first icon (quirk 11 reinstated, as the formation-icons-quirk-11 probe does), so the formation's box is compared as the board draws it.",
   "project": {
     "edits": [
       {
@@ -10,6 +10,15 @@
           [
             "<u8g2gl_label name=\"plat_label\" x=\"5\" y=\"6\" width=\"19\" height=\"13\"\n                      font=\"natrail_tall_12\" valign=\"top\" align=\"center\" text=\"Plat\">",
             "<u8g2gl_label name=\"plat_label\" x=\"5\" y=\"6\" width=\"17\" height=\"13\"\n                      font=\"natrail_tall_12\" valign=\"top\" align=\"left\" text=\"Plat\">"
+          ]
+        ]
+      },
+      {
+        "file": "widgets/wd_train_formation/wd_train_formation.cpp",
+        "replace": [
+          [
+            "constexpr uint32_t ICON_CYCLE_MS = 1500;",
+            "constexpr uint32_t ICON_CYCLE_MS = 0xFFFFFFFFu;"
           ]
         ]
       }
@@ -80,6 +89,21 @@
         17,
         224,
         14
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "The list's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        132,
+        54,
+        50,
+        10
       ],
       "kind": "either"
     }

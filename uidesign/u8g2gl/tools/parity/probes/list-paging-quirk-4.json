@@ -1,0 +1,153 @@
+{
+  "name": "list-paging-quirk-4",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "National Rail Default with nothing under the paged list: the message line and both rules removed on both sides, so rows 52-63 are blank unless a row draws past the list's box. Every 50 ms through the first row scroll (about 5-6 s) and the sweep back (about 47-48 s), when a row is drawn a pitch below the page and the page a page above it. The list's row slots are the tree's children of the list, so they are clipped to its box (quirk 4, fixed in DB-2 WO5b: the class has no clip of its own); at parity, nothing reaches row 52. The entries are the screen's own, less the message line's, and the list's last row, which the footer rule covers on the screen.",
+  "project": {
+    "edits": [
+      {
+        "file": "screens/screen_nr_default.xml",
+        "replace": [
+          [
+            "        <wd_message_carousel name=\"messages\" x=\"0\" y=\"53\" width=\"256\" height=\"12\"",
+            "        <wd_message_carousel name=\"messages\" x=\"0\" y=\"53\" width=\"256\" height=\"12\" hidden=\"true\""
+          ],
+          [
+            "        <u8g2gl_line name=\"header_sep\" x1=\"0\" y1=\"11\" x2=\"255\" y2=\"11\" />\n",
+            ""
+          ],
+          [
+            "        <u8g2gl_line name=\"footer_sep\" x1=\"0\" y1=\"51\" x2=\"255\" y2=\"51\" />\n",
+            ""
+          ]
+        ]
+      }
+    ]
+  },
+  "runs": [
+    {
+      "screen": "nr_default",
+      "set": "nationalRailBoard",
+      "layout": {
+        "from": "modules/displayManager/boards/nationalRailBoard/layouts/layoutDefault.json",
+        "keepWidgets": [
+          "locationAndFilters",
+          "weather",
+          "wifiWarning",
+          "sysClock",
+          "row0Widget",
+          "servicesWidget",
+          "noDataLabel"
+        ],
+        "keepPrimitives": false
+      },
+      "times": "4900-6200/50,46900-48200/50"
+    }
+  ],
+  "expected": [
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "what": "The weather icon (WeatherIcons11, drawn at the box's top: weatherWidget.cpp:79). The firmware sets the font reference height over every glyph (setFontRefHeightAll()); layoutsim never sets it, so it draws with U8G2's default 'text' height, which places this font's glyphs differently under setFontPosTop(). The widgets draw with the firmware's setting. With the 'text' height instead (the line-height-text probe) the screen is at 0 unexplained against layoutsim. Since DB-2 WO3b the icon is two built-in glyphs (wd_weather is layout only), at the same place; they also draw the glyph's bottom row, row 10, which the legacy widget's clip (y + h - 1, quirk 5, doesn't matter) cut in this 11 px box. Against layoutsim that row is part of the same 1 px offset: the probe, at the 'text' height, is at raw 0.",
+      "firmware": "modules/displayManager/displayManager.cpp:100 (DisplayManager::begin(): u8g2.setFontRefHeightAll()); layoutsim: tools/layoutsim/src/main.cpp:111 (initEngine() sets only setFontPosTop())",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        192,
+        0,
+        12,
+        11
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "box-last-column",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last column draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The message line's last column, x 255: drawText() clips to x + w - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the built-in label draws its whole box, so a glyph passing through it shows there. Since DB-2 WO4b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138 (drawText()'s clip, x + w - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        255,
+        53,
+        1,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "box-last-column",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last column draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The filters's last column, x 191: drawText() clips to x + w - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the built-in label draws its whole box, so a glyph passing through it shows there. Since DB-2 WO4b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138 (drawText()'s clip, x + w - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        191,
+        0,
+        1,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "marquee",
+      "cause": "quirk 7, fixed in DB-2 WO4b: the built-in label's marquee",
+      "what": "The filters are a u8g2gl_label (scroll_circular) in wd_location_filters, at an exact 25 px/s where the board gives 20 px/s at layoutsim's frames (as the message line). Also recorded, not reproduced: the gap before the filters come round is the built-in's, 30 px past their end, where the board's is 20 (quirk 10). At 20 px/s (the marquee-cadence probe) the header is at parity until the first wrap.",
+      "firmware": "modules/displayManager/widgets/locationAndFiltersWidget.cpp:100-104 (tick(): a pixel once the frame time passes the last step + 40 ms; wraps at scroll > width + 20 to -area width)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        0,
+        192,
+        11
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "Row 0's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        200,
+        13,
+        55,
+        14
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "The list's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        200,
+        26,
+        55,
+        26
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "box-last-row",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last row draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The list's last row, y 51, which the footer rule covers on the screen: serviceListWidget clips to y + h - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the tree clips the list's cells to its whole box, so the second row's descenders, and a row scrolling through, show there.",
+      "firmware": "modules/displayManager/widgets/serviceListWidget.cpp:284 (render()'s clip, y + renderH - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        51,
+        256,
+        1
+      ],
+      "kind": "u8g2gl-only"
+    }
+  ]
+}

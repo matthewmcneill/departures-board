@@ -1,7 +1,7 @@
 {
   "name": "marquee-cadence",
   "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
-  "what": "The National Rail screens with their marquees, the message line (wd_message_carousel) and the filters (wd_location_filters), at 20 px/s: the speed the board's 'a pixel once 40 ms have passed' gives at layoutsim's 16.67 ms frames. At parity until the first difference the marquee entries record and do not reproduce: the filters' first wrap (the built-in's 30 px gap, the board's 20; about 20.5 s on the long-filters set) and the message line's first start a step apart from the board's (about 39.5 s on nr_gadec). Backs the marquee entries.",
+  "what": "The National Rail screens with their marquees, the message line (wd_message_carousel) and the filters (wd_location_filters), at 20 px/s: the speed the board's 'a pixel once 40 ms have passed' gives at layoutsim's 16.67 ms frames. At parity until the first difference the marquee entries record and do not reproduce: the filters' first wrap (the built-in's 30 px gap, the board's 20; about 20.5 s on the long-filters set) and the message line's first start a step apart from the board's (about 39.5 s on nr_gadec). Backs the marquee entries. Since DB-2 WO5b the probe puts the formation's facility icons back to the board's first icon (quirk 11 reinstated, as the formation-icons-quirk-11 probe does), so the formation's box is compared as the board draws it.",
   "project": {
     "edits": [
       {
@@ -49,6 +49,15 @@
           [
             "        <wd_message_carousel name=\"messages\" x=\"32\" y=\"17\" width=\"224\" height=\"14\"",
             "        <wd_message_carousel name=\"messages\" x=\"32\" y=\"17\" width=\"224\" height=\"14\" scroll_px_per_sec=\"20\""
+          ]
+        ]
+      },
+      {
+        "file": "widgets/wd_train_formation/wd_train_formation.cpp",
+        "replace": [
+          [
+            "constexpr uint32_t ICON_CYCLE_MS = 1500;",
+            "constexpr uint32_t ICON_CYCLE_MS = 0xFFFFFFFFu;"
           ]
         ]
       }
@@ -256,6 +265,96 @@
         13
       ],
       "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "The list's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        200,
+        26,
+        55,
+        26
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "Row 0's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        200,
+        13,
+        55,
+        15
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "Row 0's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        192,
+        0,
+        60,
+        16
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "The list's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        132,
+        54,
+        50,
+        10
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "zero-width-first-column",
+      "cause": "quirk 26 (keep: 0-width columns hide cells), now whole in DB-2 WO5b",
+      "what": "Row 0's ordinal column is 0 wide, so its cells are hidden. drawText() hid a 0-wide cell only past x 0: at x 0 its clip's far corner, x + w - 1, is -1, which wraps to 65535 as a u8g2_uint_t, so the board drew the ordinal unclipped under the time. A hidden column's label is not drawn at all since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138-145 (drawText()'s clip corners, u8g2_uint_t)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        13,
+        34,
+        14
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "box-last-row",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last row draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The paged list's last row, y 52: serviceListWidget clips to y + h - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the tree clips the list's cells to its whole box, so a row scrolling through shows there. Since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/serviceListWidget.cpp:284 (render()'s clip, y + renderH - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        52,
+        256,
+        1
+      ],
+      "kind": "u8g2gl-only"
     }
   ]
 }

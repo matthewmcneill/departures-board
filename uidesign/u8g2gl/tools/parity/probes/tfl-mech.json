@@ -110,6 +110,66 @@
         12
       ],
       "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "Row 0's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        200,
+        12,
+        56,
+        13
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "The list's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        200,
+        25,
+        56,
+        26
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "dots-shortening",
+      "cause": "U8G2GL behaviour: the built-in label's dots (DB-2 A4) measure the shortened text whole",
+      "what": "The ordinal column, 16 px, with layoutsim's cells ('1 min', '12 mins'): the label keeps the longest prefix whose width with '...' fits, measured by getUTF8Width() of the whole, which (U8G2_BALANCED_STR_WIDTH_CALCULATION) adds a first glyph's left bearing on the right too, so '1...' measures 17 px and shows as '...'. drawText() measured the prefix alone against the width less '...' and drew '1...'. Since DB-2 WO5b, when the list's cells became built-in labels.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:148-158 (drawText()'s truncation)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        12,
+        16,
+        39
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "box-last-row",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last row draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The paged list's last row, y 50: serviceListWidget clips to y + h - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the tree clips the list's cells to its whole box, so a row scrolling through shows there. Since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/serviceListWidget.cpp:284 (render()'s clip, y + renderH - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        50,
+        256,
+        1
+      ],
+      "kind": "u8g2gl-only"
     }
   ]
 }

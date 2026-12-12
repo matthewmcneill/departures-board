@@ -1,15 +1,19 @@
 {
   "name": "line-height-text",
   "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
-  "what": "Every departures screen with the board's own text drawing in U8G2's default 'text' font height, which layoutsim uses, instead of the firmware's all-glyph height; with layoutsim's TfL/Bus columns and no credit line. The C++ widgets switch through db_legacy_font(). SWR's platform number is a built-in label, which always draws in the all-glyph height (U8G2GL's state saver sets it around every render), so the probe moves it up the 1 px the 'text' height places it (DB-2 WO2b); the weather icon's glyphs, built-ins since DB-2 WO3b, likewise, through a 10 px box with valign bottom (the glyph's box may not leave its widget's). Backs the font-height-all entries: with the height as layoutsim's, nothing but SWR's clock (quirk 17, dropped) differs.",
+  "what": "Every departures screen with the board's own text drawing in U8G2's default 'text' font height, which layoutsim uses, instead of the firmware's all-glyph height; with layoutsim's TfL/Bus columns and no credit line. The train formation switches through its use_font(); the lists' cells are built-in labels since DB-2 WO5b, which draw in the all-glyph height, and their fonts place glyphs alike in both heights. SWR's platform number is a built-in label, which always draws in the all-glyph height (U8G2GL's state saver sets it around every render), so the probe moves it up the 1 px the 'text' height places it (DB-2 WO2b); the weather icon's glyphs, built-ins since DB-2 WO3b, likewise, through a 10 px box with valign bottom (the glyph's box may not leave its widget's). Backs the font-height-all entries: with the height as layoutsim's, nothing but SWR's clock (quirk 17, dropped) differs. Since DB-2 WO5b the probe puts the formation's facility icons back to the board's first icon (quirk 11 reinstated, as the formation-icons-quirk-11 probe does), so the formation's box is compared as the board draws it.",
   "project": {
     "edits": [
       {
-        "file": "widgets/db_legacy/db_legacy_draw.hpp",
+        "file": "widgets/wd_train_formation/wd_train_formation.cpp",
         "replace": [
           [
             "    display.setFontRefHeightAll();\n    display.setFontMode(1);",
             "    display.setFontRefHeightText();\n    display.setFontMode(1);"
+          ],
+          [
+            "constexpr uint32_t ICON_CYCLE_MS = 1500;",
+            "constexpr uint32_t ICON_CYCLE_MS = 0xFFFFFFFFu;"
           ]
         ]
       },
@@ -456,6 +460,66 @@
         12
       ],
       "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "Row 0's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        200,
+        12,
+        56,
+        13
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "The list's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        200,
+        25,
+        56,
+        26
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "dots-shortening",
+      "cause": "U8G2GL behaviour: the built-in label's dots (DB-2 A4) measure the shortened text whole",
+      "what": "The ordinal column, 16 px, with layoutsim's cells ('1 min', '12 mins'): the label keeps the longest prefix whose width with '...' fits, measured by getUTF8Width() of the whole, which (U8G2_BALANCED_STR_WIDTH_CALCULATION) adds a first glyph's left bearing on the right too, so '1...' measures 17 px and shows as '...'. drawText() measured the prefix alone against the width less '...' and drew '1...'. Since DB-2 WO5b, when the list's cells became built-in labels.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:148-158 (drawText()'s truncation)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        12,
+        16,
+        39
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "box-last-row",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last row draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The paged list's last row, y 50: serviceListWidget clips to y + h - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the tree clips the list's cells to its whole box, so a row scrolling through shows there. Since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/serviceListWidget.cpp:284 (render()'s clip, y + renderH - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        50,
+        256,
+        1
+      ],
+      "kind": "u8g2gl-only"
     }
   ]
 }

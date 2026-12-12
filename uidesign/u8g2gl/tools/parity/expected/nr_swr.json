@@ -97,6 +97,67 @@
       ],
       "kind": "either",
       "probe": "marquee-cadence"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "Row 0's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        192,
+        0,
+        60,
+        16
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "cell-right-flush",
+      "cause": "quirk 6, dropped in DB-2 WO2b",
+      "what": "The list's right-aligned column ends flush with its box: drawText() ended right-aligned text 1 px short, and the list's cells are built-in labels since DB-2 WO5b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:128 (drawText(): x += (w - textWidth) - 1 for RIGHT)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        132,
+        54,
+        50,
+        10
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "dots-shortening",
+      "cause": "U8G2GL behaviour: the built-in label's dots (DB-2 A4) measure the shortened text whole",
+      "what": "The list's destination column, 70 px ('Alderley Edge' on the man set): the label keeps the longest prefix of whole glyphs whose width with '...' fits, so 'Alderley Ed...' lies wholly inside the column. drawText() measured the prefix alone against the width less '...', which U8G2's last-glyph width makes short, drew 'Alderley Edg...' and its clip cut the '...'. Since DB-2 WO5b, when the list's cells became built-in labels.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:148-158 (drawText()'s truncation)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        62,
+        54,
+        70,
+        10
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "formation-icons-cycle",
+      "cause": "quirk 11, fixed in DB-2 WO5b",
+      "probe": "formation-icons-quirk-11",
+      "what": "The train formation's facility icons: a coach with more than one (first class, wheelchair, bicycle) shows each in turn, every 1.5 s, as trainFormationWidget meant to. The board reads its icon from currentTickMs / 1500 and never advances currentTickMs, so it always shows the first. With the board's never-advancing clock put back (the formation-icons-quirk-11 probe) nothing else in the box differs.",
+      "firmware": "modules/displayManager/widgets/trainFormationWidget.cpp:148 (icons[(currentTickMs / 1500) % count]; currentTickMs is never set after construction)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        32,
+        32,
+        224,
+        17
+      ],
+      "kind": "either"
     }
   ]
 }
