@@ -12,8 +12,9 @@
 (OpenWeather's condition codes, the radio's dBm) is the data layer's job.
 
 The status icons (`wd_weather`, `wd_wifi_status`) read four subjects from `globals.xml`; the
-header (`wd_location_filters`) reads two more, and the message line (`wd_message_carousel`) one
-subject and its rows. The application's data layer publishes them through the generated setters
+header (`wd_location_filters`) reads two more, the message line (`wd_message_carousel`) one
+subject and its rows, and the departures (`wd_service_list`) and the train (`wd_train_formation`)
+only rows. The application's data layer publishes them through the generated setters
 (`ui_set_<name>()`) and collection facades; the widgets know neither the source nor its encoding.
 DB-2 writes this contract down. It does not change the firmware (`modules/`), which implements
 it in a real migration.
@@ -118,3 +119,65 @@ National Rail screens:
 `first_service_calling` is a string of up to 511 bytes. `tools/samples/convert-mock.mjs` plays the
 data layer for the sample sets: rows of `text` only, in the mock's order, and the calling points
 as `first_service_calling`.
+
+## The departures: `row0` and `services`
+
+`wd_service_list` shows rows of text, one cell per column: it draws each cell in its column,
+shortened with "..." when it is wider, and pages through the rows when they do not fit. It does
+not know a train from a bus; every cell is text the data layer has already formatted.
+
+**The rows** are rows of its `<data name="rows">` (one field, `cells`, repeated `max_cols` times),
+filled through the generated facade (`ui_<screen>_<element>_rows`: `begin()`, `add_row(cells, n)`
+per service, `commit()`). A commit restarts the paging on the first page, as the board's
+`clearRows()` did. A cell may be empty (`nullptr` or `""`); a row with fewer cells than columns
+leaves the rest empty.
+
+**Row 0 and the list.** Each departures screen has two instances: `row0`, one row high, and
+`services`, the paged list. The board fills **both** list widgets with every service and lets each
+widget's `skipRows`/`maxRows` pick its part; a U8G2GL instance holds exactly the rows it shows, so
+**the data layer splits**: `row0` gets the first service, `services` the rest. `row0` is declared
+`max_rows="1"`, so the whole list would not fit it. With no services, publish `has_services` false
+and commit both empty; the screens show `no_data_text` instead.
+
+**The cells, per board**, in column order:
+
+| Board | Cells | Source |
+|---|---|---|
+| National Rail | 5: ordinal (`1st`, `2nd`, `3rd`, `4th` …), scheduled time, destination, platform, expected (`On time`, `Cancelled`, a time) | `NationalRailBoard::populateServices()`, `nationalRailBoard.cpp:352-392` |
+| TfL | 4: the ordinal when `showServiceOrdinals` is on, else empty; line; destination; expected time | `TfLBoard::updateData()`, `tflBoard.cpp:190-203` |
+| Bus | 4: the ordinal when `showServiceOrdinals` is on, else empty; route; destination; expected time, else the scheduled time | `BusBoard::updateData()`, `busBoard.cpp:185-200` |
+
+The TfL and Bus screens declare `max_cols="4"`. A layout may give a column 0 px, which hides its
+cells (Gadec and Replica hide row 0's ordinal; SWR hides the platform): the data layer still
+publishes every cell, so the columns stay in step.
+
+**Row 0's via.** National Rail alternates row 0's destination with the first service's via text
+(`via Crewe`, when it has one) every 4 s: re-fill `row0` with the other text on that schedule
+(`NationalRailBoard::tick()`, `nationalRailBoard.cpp:179-185`). Only `row0` is refilled, so the
+list's paging carries on.
+
+`tools/samples/convert-mock.mjs` plays the data layer for the sample sets: `row0` the first
+service, `services` the rest, five cells on National Rail and the boards' four on TfL and Bus.
+
+## The train: `formation`
+
+`wd_train_formation` shows the first service's coaches, front first, cycling their numbers,
+their loading and their facilities. It is on the SWR screen only.
+
+**The coaches** are rows of its `<data name="coaches">`, filled through the generated facade
+(`ui_nr_swr_formation_coaches`: `begin()`, `add_row(number, class_type, wheelchair, bike,
+loading_pct)` per coach, `commit()`), at most `max_coaches` (12). A commit keeps the mode and
+the marquee where they are, as the board's `setFormationData()` did.
+
+| Field | Type and range | Meaning | From the board's `NrCoachFormation` |
+|---|---|---|---|
+| `number` | int, 0 to 255 | The number shown on the coach | `coachNumber` |
+| `class_type` | `standard` or `first` | First class shows the first-class icon | `coachClass`: `F` or `f` is `first`, anything else `standard` |
+| `wheelchair` | bool | Has a wheelchair space | `hasWheelchair` |
+| `bike` | bool | Has bicycle storage | `hasBikes` |
+| `loading_pct` | int, 0 to 100 | How full: the gauge fills 9 rows at 100 | `loading`, a text such as `30%`: its leading integer (`atoi()`) |
+
+The board has a `hasToilet` too; the widget never showed it, so it is not published. With no
+formation, commit no coaches: the widget draws nothing. `tools/samples/convert-mock.mjs` takes the
+coaches from the mock's `firstServiceFormation`, as the board's data source does.
+
