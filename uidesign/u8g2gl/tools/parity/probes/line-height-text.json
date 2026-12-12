@@ -1,7 +1,7 @@
 {
   "name": "line-height-text",
   "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
-  "what": "Every departures screen with the board's own text drawing in U8G2's default 'text' font height, which layoutsim uses, instead of the firmware's all-glyph height; with layoutsim's TfL/Bus columns and no credit line. The C++ widgets switch through db_legacy_font(). SWR's platform number is a built-in label, which always draws in the all-glyph height (U8G2GL's state saver sets it around every render), so the probe moves it up the 1 px the 'text' height places it (DB-2 WO2b). Backs the font-height-all entries: with the height as layoutsim's, nothing but SWR's clock (quirk 17, dropped) differs.",
+  "what": "Every departures screen with the board's own text drawing in U8G2's default 'text' font height, which layoutsim uses, instead of the firmware's all-glyph height; with layoutsim's TfL/Bus columns and no credit line. The C++ widgets switch through db_legacy_font(). SWR's platform number is a built-in label, which always draws in the all-glyph height (U8G2GL's state saver sets it around every render), so the probe moves it up the 1 px the 'text' height places it (DB-2 WO2b); the weather icon's glyphs, built-ins since DB-2 WO3b, likewise, through a 10 px box with valign bottom (the glyph's box may not leave its widget's). Backs the font-height-all entries: with the height as layoutsim's, nothing but SWR's clock (quirk 17, dropped) differs.",
   "project": {
     "edits": [
       {
@@ -45,6 +45,19 @@
           [
             "<u8g2gl_label name=\"platform\" x=\"4\" y=\"20\"",
             "<u8g2gl_label name=\"platform\" x=\"4\" y=\"19\""
+          ]
+        ]
+      },
+      {
+        "file": "widgets/wd_weather/wd_weather.xml",
+        "replace": [
+          [
+            "width=\"#parent_width\" height=\"#parent_height\"\n                      font=\"$font\" glyphs=\" ACEFGHI\" bind_index=\"$condition_subject\"\n                      align=\"center\" valign=\"top\">",
+            "width=\"#parent_width\" height=\"10\"\n                      font=\"$font\" glyphs=\" ACEFGHI\" bind_index=\"$condition_subject\"\n                      align=\"center\" valign=\"bottom\">"
+          ],
+          [
+            "width=\"#parent_width\" height=\"#parent_height\"\n                      font=\"$font\" glyphs=\" BDEFGHI\" bind_index=\"$condition_subject\"\n                      align=\"center\" valign=\"top\">",
+            "width=\"#parent_width\" height=\"10\"\n                      font=\"$font\" glyphs=\" BDEFGHI\" bind_index=\"$condition_subject\"\n                      align=\"center\" valign=\"bottom\">"
           ]
         ]
       }

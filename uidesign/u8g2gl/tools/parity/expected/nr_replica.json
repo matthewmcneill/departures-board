@@ -6,7 +6,7 @@
       "id": "font-height-all",
       "cause": "firmware",
       "probe": "line-height-text",
-      "what": "The weather icon (WeatherIcons11, drawn at the box's top: weatherWidget.cpp:79). The firmware sets the font reference height over every glyph (setFontRefHeightAll()); layoutsim never sets it, so it draws with U8G2's default 'text' height, which places this font's glyphs differently under setFontPosTop(). The widgets draw with the firmware's setting. With the 'text' height instead (the line-height-text probe) the screen is at 0 unexplained against layoutsim.",
+      "what": "The weather icon (WeatherIcons11, drawn at the box's top: weatherWidget.cpp:79). The firmware sets the font reference height over every glyph (setFontRefHeightAll()); layoutsim never sets it, so it draws with U8G2's default 'text' height, which places this font's glyphs differently under setFontPosTop(). The widgets draw with the firmware's setting. With the 'text' height instead (the line-height-text probe) the screen is at 0 unexplained against layoutsim. Since DB-2 WO3b the icon is two built-in glyphs (wd_weather is layout only), at the same place; they also draw the glyph's bottom row, row 10, which the legacy widget's clip (y + h - 1, quirk 5, doesn't matter) cut in this 11 px box. Against layoutsim that row is part of the same 1 px offset: the probe, at the 'text' height, is at raw 0.",
       "firmware": "modules/displayManager/displayManager.cpp:100 (DisplayManager::begin(): u8g2.setFontRefHeightAll()); layoutsim: tools/layoutsim/src/main.cpp:111 (initEngine() sets only setFontPosTop())",
       "sets": "*",
       "times": "*",

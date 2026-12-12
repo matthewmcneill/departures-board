@@ -1,0 +1,335 @@
+{
+  "name": "wifi-blink",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "The WiFi cross's blink (DB-2 WO3b): nr_default with wifi_connected false from t = 0, against layoutsim with its WiFi widget hidden (layoutsim's WiFi is always connected and the harness cannot disconnect it). The cross may appear only in its box and only while lit: steady for blink_after_ms from the disconnection, then off and on every blink_period_ms. The disconnection is timed from the first tick, t = 0, with its own flag (quirk 14, fixed): at exactly 30000 ms the cross is already off. Every other pixel is at parity.",
+  "project": {
+    "setEdits": [
+      {
+        "set": "nationalRailBoard",
+        "values": {
+          "wifi_connected": false
+        }
+      }
+    ]
+  },
+  "runs": [
+    {
+      "screen": "nr_default",
+      "set": "nationalRailBoard",
+      "layout": {
+        "from": "modules/displayManager/boards/nationalRailBoard/layouts/layoutDefault.json",
+        "widgets": {
+          "wifiWarning": {
+            "visible": false
+          }
+        }
+      },
+      "times": "0,1000,15000,29000,29900,29983,30000,30017,30500,30983,31000,31500,31983,32000,32500,33000,33500,34000,35000,45000,46000,58000,59000"
+    }
+  ],
+  "expected": [
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        0,
+        29999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        31000,
+        31999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        33000,
+        33999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        35000,
+        35999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        37000,
+        37999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        39000,
+        39999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        41000,
+        41999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        43000,
+        43999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        45000,
+        45999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        47000,
+        47999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        49000,
+        49999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        51000,
+        51999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        53000,
+        53999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        55000,
+        55999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        57000,
+        57999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "cross-lit",
+      "cause": "wifi_connected false; layoutsim's WiFi is always connected (SystemState), so its widget is hidden",
+      "what": "The cross, lit: steady from the disconnection at t = 0 until blink_after_ms (30 s), then on in every second period of blink_period_ms (1 s). No entry covers the off periods, so a cross drawn in one is unexplained.",
+      "firmware": "modules/displayManager/widgets/wifiStatusWidget.cpp (tick(): steady for 30 s, then toggling once a second)",
+      "sets": "*",
+      "times": [
+        59000,
+        59999
+      ],
+      "region": [
+        204,
+        0,
+        12,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "what": "The weather icon: the firmware's all-glyph font height (displayManager.cpp:100), which layoutsim does not set; the line-height-text probe shows the rest.",
+      "firmware": "modules/displayManager/displayManager.cpp:100",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        192,
+        0,
+        12,
+        11
+      ],
+      "kind": "either"
+    }
+  ]
+}
