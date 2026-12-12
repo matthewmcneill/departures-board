@@ -9,9 +9,10 @@
  *
  * Module: uidesign/u8g2gl/widgets/wd_train_formation/wd_train_formation.hpp
  * Description: The train formation, ported from the legacy trainFormationWidget. Three modes
- *              in turn, every interval: coach numbers, loading gauges, facility icons; a
- *              marquee when the coaches would be narrower than 15 px. C++: a variable count of
- *              coaches, a mode machine and pixel arithmetic (design_spec §6.5).
+ *              in turn, every interval: coach numbers, loading gauges, facility icons (each
+ *              coach's icons in turn, every 1.5 s); a marquee when the coaches would be
+ *              narrower than 15 px. C++ only: a variable count of coaches, a mode machine and
+ *              pixel arithmetic (design_spec §6.5), drawn with U8G2 directly.
  *
  * Exported Functions/Classes:
  * - wd_train_formation: the widget
@@ -26,7 +27,6 @@
 #include <cstdint>
 #include "u8g2gl/u8g2gl_obj.h"
 #include "u8g2gl/u8g2gl_rows.h"
-#include "db_legacy_draw.hpp"
 
 class U8G2;
 
@@ -53,6 +53,10 @@ private:
     /** The legacy Mode enum, in its declaration order: the cycle is (mode + 1) % 3. */
     enum mode : uint8_t { MODE_FACILITIES = 0, MODE_NUMBER = 1, MODE_LOADING = 2 };
 
+    bool is_marquee() const;
+    int total_w() const;
+    void draw_centred(U8G2& display, const uint8_t* font, const char* text, int x, int y, int y_offset) const;
+
     const uint8_t* font_{nullptr};
     const uint8_t* icon_font_{nullptr};
     int32_t interval_ms_{3000};
@@ -64,7 +68,7 @@ private:
 
     mode mode_{MODE_NUMBER};
     uint32_t last_animation_ms_{0};
-    uint32_t current_tick_ms_{0};   ///< Never advanced, as in the legacy widget (a quirk kept)
+    uint32_t icon_step_{0};   ///< Which of a coach's icons shows: the time / 1.5 s (quirk 11, fixed)
     int scroll_offset_{0};
 };
 
