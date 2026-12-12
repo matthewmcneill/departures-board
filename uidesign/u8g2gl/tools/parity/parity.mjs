@@ -392,7 +392,10 @@ function testRunSets(stage) {
     const values = {};
     for (const [subject, value] of Object.entries(doc.values ?? {})) {
       const type = stage.subjects.get(subject);
-      if (type !== undefined && typeOk[type]?.(value)) values[subject] = value;
+      // An enum subject is an int subject whose set value is a value's name (design_spec §8.1),
+      // which the harness sets through its typed setter.
+      const ok = stage.enumValues?.has(subject) ? typeof value === 'string' : typeOk[type]?.(value);
+      if (type !== undefined && ok) values[subject] = value;
       else skipped.push(`${name}: values.${subject}`);
     }
     const rows = {};
