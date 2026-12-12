@@ -1,7 +1,7 @@
 {
   "name": "bus-credit",
   "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
-  "what": "The real BUS screen, credit line included, against layoutsim with the credit line prepended to the mock's messages (so layoutsim shows it first too), with layoutsim's row columns: at parity for the whole first carousel cycle. Backs bus_default's attribution-first entry.",
+  "what": "The real BUS screen, credit line included, against layoutsim with the credit line prepended to the mock's messages (so layoutsim shows it first too), with layoutsim's row columns: at parity for the whole first carousel cycle. Backs bus_default's attribution-first entry. Since DB-2 WO4b the message line runs at 20 px/s here, the speed the board's 'a pixel once 40 ms have passed' gives at layoutsim's 16.67 ms frames; the screen itself runs the built-in's exact 25 px/s (the marquee entry).",
   "project": {
     "edits": [
       {
@@ -10,6 +10,10 @@
           [
             "max_cols=\"4\"",
             "max_cols=\"5\""
+          ],
+          [
+            "        <wd_message_carousel name=\"messages\" x=\"0\" y=\"52\" width=\"256\" height=\"12\"",
+            "        <wd_message_carousel name=\"messages\" x=\"0\" y=\"52\" width=\"256\" height=\"12\" scroll_px_per_sec=\"20\""
           ]
         ]
       }

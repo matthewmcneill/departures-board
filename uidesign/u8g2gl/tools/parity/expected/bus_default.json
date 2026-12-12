@@ -69,6 +69,68 @@
       ],
       "kind": "u8g2gl-only",
       "probe": "no-services-bus_default"
+    },
+    {
+      "id": "box-last-column",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last column draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The message line's last column, x 255: drawText() clips to x + w - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the built-in label draws its whole box, so a glyph passing through it shows there. Since DB-2 WO4b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138 (drawText()'s clip, x + w - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        255,
+        52,
+        1,
+        12
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "box-last-column",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last column draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The filters's last column, x 191: drawText() clips to x + w - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the built-in label draws its whole box, so a glyph passing through it shows there. Since DB-2 WO4b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138 (drawText()'s clip, x + w - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        191,
+        0,
+        1,
+        12
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "marquee",
+      "cause": "quirk 7, fixed in DB-2 WO4b: the built-in label's marquee",
+      "what": "The message line is a u8g2gl_label (scroll_circular) in wd_message_carousel. It scrolls at an exact 25 px/s, the board's intended 1 px per 40 ms; the board steps a pixel once a frame comes 40 ms after the last, which at layoutsim's 16.67 ms frames is every third frame, 20 px/s, so the text drifts from the reference once it moves. Also recorded, not reproduced: a message moves on when the label completes its cycle (gone 30 px past its end), and the next starts on the built-in's schedule (a step is due at, not after, its time), which can put it a step from the board's. At 20 px/s (the bus-credit probe) the line is at parity through its first cycles.",
+      "firmware": "modules/displayManager/widgets/scrollingTextWidget.cpp:103-108 (tick(): a pixel once the frame time passes the last step + 40 ms; finished at scroll > width + 30), scrollingMessagePoolWidget.cpp:138-139 (tick(): loadNextMessage() once the scroll is finished)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        52,
+        256,
+        12
+      ],
+      "kind": "either",
+      "probe": "bus-credit"
+    },
+    {
+      "id": "marquee",
+      "cause": "quirk 7, fixed in DB-2 WO4b: the built-in label's marquee",
+      "what": "The filters are a u8g2gl_label (scroll_circular) in wd_location_filters, at an exact 25 px/s where the board gives 20 px/s at layoutsim's frames (as the message line). Also recorded, not reproduced: the gap before the filters come round is the built-in's, 30 px past their end, where the board's is 20 (quirk 10). At 20 px/s (the marquee-cadence probe) the header is at parity until the first wrap.",
+      "firmware": "modules/displayManager/widgets/locationAndFiltersWidget.cpp:100-104 (tick(): a pixel once the frame time passes the last step + 40 ms; wraps at scroll > width + 20 to -area width)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        0,
+        192,
+        12
+      ],
+      "kind": "either",
+      "probe": "marquee-cadence"
     }
   ]
 }

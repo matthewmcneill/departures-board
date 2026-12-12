@@ -1,7 +1,7 @@
 {
   "name": "tfl-credit",
   "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
-  "what": "The real TFL screen, credit line included, against layoutsim with the credit line prepended to the mock's messages (so layoutsim shows it first too), with layoutsim's row columns: at parity for the whole first carousel cycle. Backs tfl_default's attribution-first entry.",
+  "what": "The real TFL screen, credit line included, against layoutsim with the credit line prepended to the mock's messages (so layoutsim shows it first too), with layoutsim's row columns. Backs tfl_default's attribution-first entry. Since DB-2 WO4b the message line is the built-in label, run here at 20 px/s, the speed the board's 'a pixel once 40 ms have passed' gives at layoutsim's 16.67 ms frames (the screen runs the built-in's exact 25 px/s: the marquee entry). At parity from 0 to 8 s: the credit line held, then the first message on the same frame, held until it starts to move. From then the line is the reference moved exactly 1 px (one step) on, by the built-in's schedule (a dwell or a step is due at, not after, its time), which the marquee entry records; before WO4b this probe ran to 28.75 s.",
   "project": {
     "edits": [
       {
@@ -10,6 +10,10 @@
           [
             "max_cols=\"4\"",
             "max_cols=\"5\""
+          ],
+          [
+            "        <wd_message_carousel name=\"messages\" x=\"0\" y=\"52\" width=\"256\" height=\"12\"",
+            "        <wd_message_carousel name=\"messages\" x=\"0\" y=\"52\" width=\"256\" height=\"12\" scroll_px_per_sec=\"20\""
           ]
         ]
       }
@@ -34,7 +38,7 @@
           "Powered by TfL Open Data"
         ]
       },
-      "times": "0-28750/250"
+      "times": "0-8000/250"
     }
   ],
   "expected": [
@@ -52,6 +56,21 @@
         12
       ],
       "kind": "either"
+    },
+    {
+      "id": "box-last-column",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last column draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The message line's last column, x 255: drawText() clips to x + w - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the built-in label draws its whole box, so a glyph passing through it shows there. Since DB-2 WO4b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138 (drawText()'s clip, x + w - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        255,
+        52,
+        1,
+        12
+      ],
+      "kind": "u8g2gl-only"
     }
   ]
 }

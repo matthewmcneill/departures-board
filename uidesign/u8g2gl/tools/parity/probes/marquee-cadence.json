@@ -1,0 +1,261 @@
+{
+  "name": "marquee-cadence",
+  "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
+  "what": "The National Rail screens with their marquees, the message line (wd_message_carousel) and the filters (wd_location_filters), at 20 px/s: the speed the board's 'a pixel once 40 ms have passed' gives at layoutsim's 16.67 ms frames. At parity until the first difference the marquee entries record and do not reproduce: the filters' first wrap (the built-in's 30 px gap, the board's 20; about 20.5 s on the long-filters set) and the message line's first start a step apart from the board's (about 39.5 s on nr_gadec). Backs the marquee entries.",
+  "project": {
+    "edits": [
+      {
+        "file": "screens/screen_nr_default.xml",
+        "replace": [
+          [
+            "        <wd_location_filters name=\"location_filters\" x=\"0\" y=\"0\" width=\"192\" height=\"11\"",
+            "        <wd_location_filters name=\"location_filters\" x=\"0\" y=\"0\" width=\"192\" height=\"11\" scroll_px_per_sec=\"20\""
+          ],
+          [
+            "        <wd_message_carousel name=\"messages\" x=\"0\" y=\"53\" width=\"256\" height=\"12\"",
+            "        <wd_message_carousel name=\"messages\" x=\"0\" y=\"53\" width=\"256\" height=\"12\" scroll_px_per_sec=\"20\""
+          ]
+        ]
+      },
+      {
+        "file": "screens/screen_nr_gadec.xml",
+        "replace": [
+          [
+            "        <wd_location_filters name=\"location_filters\" x=\"0\" y=\"0\" width=\"256\" height=\"13\"",
+            "        <wd_location_filters name=\"location_filters\" x=\"0\" y=\"0\" width=\"256\" height=\"13\" scroll_px_per_sec=\"20\""
+          ],
+          [
+            "        <wd_message_carousel name=\"messages\" x=\"0\" y=\"28\" width=\"256\" height=\"13\"",
+            "        <wd_message_carousel name=\"messages\" x=\"0\" y=\"28\" width=\"256\" height=\"13\" scroll_px_per_sec=\"20\""
+          ]
+        ]
+      },
+      {
+        "file": "screens/screen_nr_replica.xml",
+        "replace": [
+          [
+            "        <wd_location_filters name=\"location_filters\" x=\"0\" y=\"0\" width=\"228\" height=\"11\"",
+            "        <wd_location_filters name=\"location_filters\" x=\"0\" y=\"0\" width=\"228\" height=\"11\" scroll_px_per_sec=\"20\""
+          ],
+          [
+            "        <wd_message_carousel name=\"messages\" x=\"0\" y=\"27\" width=\"256\" height=\"12\"",
+            "        <wd_message_carousel name=\"messages\" x=\"0\" y=\"27\" width=\"256\" height=\"12\" scroll_px_per_sec=\"20\""
+          ]
+        ]
+      },
+      {
+        "file": "screens/screen_nr_swr.xml",
+        "replace": [
+          [
+            "        <wd_message_carousel name=\"messages\" x=\"32\" y=\"17\" width=\"224\" height=\"14\"",
+            "        <wd_message_carousel name=\"messages\" x=\"32\" y=\"17\" width=\"224\" height=\"14\" scroll_px_per_sec=\"20\""
+          ]
+        ]
+      }
+    ]
+  },
+  "runs": [
+    {
+      "screen": "nr_default",
+      "set": "nationalRailBoard-long-filters",
+      "times": "0-20000/500"
+    },
+    {
+      "screen": "nr_gadec",
+      "set": "nationalRailBoard",
+      "times": "0-39000/500"
+    },
+    {
+      "screen": "nr_replica",
+      "set": "nationalRailBoard-long-filters",
+      "times": "0-20000/500"
+    },
+    {
+      "screen": "nr_swr",
+      "set": "nationalRailBoard",
+      "times": "0-39000/500"
+    }
+  ],
+  "expected": [
+    {
+      "id": "box-last-column",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last column draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The message line's last column, x 255: drawText() clips to x + w - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the built-in label draws its whole box, so a glyph passing through it shows there. Since DB-2 WO4b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138 (drawText()'s clip, x + w - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        255,
+        53,
+        1,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "box-last-column",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last column draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The filters's last column, x 191: drawText() clips to x + w - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the built-in label draws its whole box, so a glyph passing through it shows there. Since DB-2 WO4b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138 (drawText()'s clip, x + w - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        191,
+        0,
+        1,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "what": "The weather icon (WeatherIcons11, drawn at the box's top: weatherWidget.cpp:79). (The screen's own entry, which its probe backs.)",
+      "firmware": "modules/displayManager/displayManager.cpp:100 (DisplayManager::begin(): u8g2.setFontRefHeightAll()); layoutsim: tools/layoutsim/src/main.cpp:111 (initEngine() sets only setFontPosTop())",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        192,
+        0,
+        12,
+        11
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "box-last-column",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last column draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The message line's last column, x 255: drawText() clips to x + w - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the built-in label draws its whole box, so a glyph passing through it shows there. Since DB-2 WO4b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138 (drawText()'s clip, x + w - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        255,
+        28,
+        1,
+        13
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "box-last-column",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last column draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The filters's last column, x 255: drawText() clips to x + w - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the built-in label draws its whole box, so a glyph passing through it shows there. Since DB-2 WO4b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138 (drawText()'s clip, x + w - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        255,
+        0,
+        1,
+        13
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "box-last-column",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last column draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The message line's last column, x 255: drawText() clips to x + w - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the built-in label draws its whole box, so a glyph passing through it shows there. Since DB-2 WO4b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138 (drawText()'s clip, x + w - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        255,
+        27,
+        1,
+        12
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "box-last-column",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last column draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The filters's last column, x 227: drawText() clips to x + w - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the built-in label draws its whole box, so a glyph passing through it shows there. Since DB-2 WO4b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138 (drawText()'s clip, x + w - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        227,
+        0,
+        1,
+        11
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "what": "The weather icon (WeatherIcons11, drawn at the box's top: weatherWidget.cpp:79). (The screen's own entry, which its probe backs.)",
+      "firmware": "modules/displayManager/displayManager.cpp:100 (DisplayManager::begin(): u8g2.setFontRefHeightAll()); layoutsim: tools/layoutsim/src/main.cpp:111 (initEngine() sets only setFontPosTop())",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        229,
+        0,
+        11,
+        11
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "box-last-column",
+      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last column draws (quirk 5, which REPLICATION.md rates doesn't matter)",
+      "what": "The message line's last column, x 255: drawText() clips to x + w - 1, which U8G2 treats as an exclusive corner, so the board never draws it; the built-in label draws its whole box, so a glyph passing through it shows there. Since DB-2 WO4b.",
+      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138 (drawText()'s clip, x + w - 1, an exclusive corner in U8G2)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        255,
+        17,
+        1,
+        14
+      ],
+      "kind": "u8g2gl-only"
+    },
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "what": "The platform number (SWRClockMega13, centred by its ascent and descent: labelWidget.cpp:78). (The screen's own entry, which its probe backs.)",
+      "firmware": "modules/displayManager/displayManager.cpp:100 (DisplayManager::begin(): u8g2.setFontRefHeightAll()); layoutsim: tools/layoutsim/src/main.cpp:111 (initEngine() sets only setFontPosTop())",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        4,
+        20,
+        20,
+        24
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "font-height-all",
+      "cause": "firmware",
+      "what": "The train formation's facility icons (FormationIcons7, drawText() with a y offset of 8: trainFormationWidget.cpp:150-151). (The screen's own entry, which its probe backs.)",
+      "firmware": "modules/displayManager/displayManager.cpp:100 (DisplayManager::begin(): u8g2.setFontRefHeightAll()); layoutsim: tools/layoutsim/src/main.cpp:111 (initEngine() sets only setFontPosTop())",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        32,
+        32,
+        224,
+        17
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "clock-right-flush",
+      "cause": "quirk 17, dropped in DB-2 WO2b",
+      "what": "SWR's clock is right-aligned. (The screen's own entry, which its probe backs.)",
+      "firmware": "modules/displayManager/widgets/clockWidget.cpp:161 (clockWidget::render(): startX = x + renderW - actualW - 1)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        190,
+        51,
+        66,
+        13
+      ],
+      "kind": "either"
+    }
+  ]
+}
