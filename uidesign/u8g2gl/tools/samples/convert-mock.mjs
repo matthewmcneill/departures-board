@@ -22,8 +22,9 @@
  *                servicesWidget skipRows=1 and row0Widget maxRows=1);
  *              - each service row is five cells: ordinal, time, destination, platform,
  *                status. A layout with four columns draws the first four;
- *              - messages are the message pool, one row each; the first service's calling
- *                points are a subject (first_service_calling), interleaved by the pool;
+ *              - messages are the message carousel's, one row each, text only, in the order
+ *                to show them; the first service's calling points are a subject
+ *                (first_service_calling), interleaved between them;
  *              - formation is the first service's coaches, on the SWR screen only.
  *              Rows go only to the board's screens that exist in the project when the
  *              converter runs: re-run it after adding a screen.
@@ -33,7 +34,7 @@
  *              mock JSON beside this script (mock/) so layoutsim can render them too:
  *              - nationalRailBoard-no-services: no services, no formation, no calling points;
  *              - nationalRailBoard-disruption: the 2nd service cancelled, the 4th delayed, and
- *                an alert first in the message pool;
+ *                an alert first in the messages;
  *              - nationalRailBoard-long-filters: filters wider than the header, so they scroll;
  *              - tflBoard-no-services and busBoard-no-services: as nationalRailBoard-no-services.
  *
@@ -262,8 +263,8 @@ export function toSampleSet(mock, options) {
   const elementRows = {
     row0: mock.services.slice(0, 1).map(cells),
     services: mock.services.slice(1).map(cells),
-    // One pool (layoutsim's g_msgPool); a second pool would carry pool 1.
-    messages: mock.messages.map((text) => ({ pool: 0, text })),
+    // In the order to show them (docs/INTERFACES.md): layoutsim's one pool, g_msgPool.
+    messages: mock.messages.map((text) => ({ text })),
   };
   if (options.board === 'nr') {
     elementRows.formation = mock.coaches.map((c) => ({

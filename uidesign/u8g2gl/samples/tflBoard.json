@@ -53,11 +53,9 @@
       ],
       "messages": [
         {
-          "pool": 0,
           "text": "A good service is operating on the London Overground."
         },
         {
-          "pool": 0,
           "text": "Please mind the gap."
         }
       ]

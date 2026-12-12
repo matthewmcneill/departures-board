@@ -38,7 +38,7 @@
         </wd_service_list>
 
         <!-- msgWidget, in the tall font -->
-        <wd_message_pool name="messages" x="32" y="17" width="224" height="14"
+        <wd_message_carousel name="messages" x="32" y="17" width="224" height="14"
                          font="natrail_tall_12" bind_interleaved="first_service_calling" />
 
         <!-- servicesWidget: one row a page; the JSON's box is 13 high at y 54, 3 px off the panel -->

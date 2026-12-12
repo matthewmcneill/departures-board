@@ -60,8 +60,8 @@
             <bind_flag_if_eq subject="has_services" ref_value="false" flag="hidden" />
         </wd_service_list>
 
-        <!-- msgWidget: the attribution first, then the pools (no interleaved message) -->
-        <wd_message_pool name="messages" x="0" y="52" width="256" height="12"
+        <!-- msgWidget: the attribution first, then the messages (no interleaved message) -->
+        <wd_message_carousel name="messages" x="0" y="52" width="256" height="12"
                          font="natrail_small_9" text="Powered by bustimes.org" />
 
         <!-- noDataLabel: the JSON's box is 256 wide at x 10, running off the panel; 246 draws

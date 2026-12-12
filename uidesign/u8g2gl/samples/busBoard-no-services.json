@@ -19,11 +19,9 @@
       "services": [],
       "messages": [
         {
-          "pool": 0,
           "text": "Board from the front door."
         },
         {
-          "pool": 0,
           "text": "Have your Oyster card ready."
         }
       ]

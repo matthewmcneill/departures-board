@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Departures Board (c) 2025-2026 Gadec Software
+  Refactored for v3.0 by Matt McNeill 2026 CB Labs
+
+  https://github.com/gadec-uk/departures-board
+
+  This work is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+  Module: uidesign/u8g2gl/widgets/wd_message_carousel/wd_message_carousel.xml
+  Description: The scrolling message line (legacy scrollingMessagePoolWidget over
+               scrollingTextWidget, Gadec's design), renamed from wd_message_pool in DB-2 WO4b. A
+               layout + C++ widget: the <view> holds one built-in label, a circular marquee; the
+               class in wd_message_carousel.hpp holds the messages and, each time the label
+               completes a cycle, shows the next: the interleaved text between messages when it
+               is set. The rows carry only the text, listed in the order to show them
+               (docs/INTERFACES.md): which data source a message came from is the data layer's.
+-->
+<widget name="wd_message_carousel" extends="u8g2gl_obj">
+    <api label="Message carousel" category="Text" description="One line of messages, each scrolled through once or held 5 s, with an interleaved message between them." icon="messages-square">
+        <prop name="font" type="font" required="true" help="Font for the messages (the legacy default is NatRailSmall9)." />
+        <prop name="text" type="string" default="" setter="set_text" help="The message shown first, before the messages: the TfL and Bus boards' attribution." />
+        <prop name="interleaved" type="string" default="" setter="set_interleaved" help="The message shown between messages: on National Rail the first service's calling points. Usually bound (bind_interleaved)." />
+        <prop name="max_messages" type="int" default="20" help="How many messages the line holds, which sizes the storage." />
+        <prop name="max_message_chars" type="int" default="255" help="Usable characters per message; a longer one is stored truncated." />
+        <prop name="initial_delay_ms" type="int" default="3000" help="Hold before a message starts to scroll, in ms." />
+        <prop name="scroll_px_per_sec" type="int" default="25" help="Scroll speed, in pixels per second (the board's 1 px per 40 ms)." />
+        <prop name="static_dwell_ms" type="int" default="2000" help="How long a message that fits is shown after the initial delay, in ms (5 s in all on the board)." />
+        <bind name="bind_interleaved" type="string" prop="interleaved" />
+        <data name="messages" access="add_message" capacity="max_messages" help="The messages, in the order to show them.">
+            <field name="text" type="string" max_len="max_message_chars" help="The message." />
+        </data>
+    </api>
+
+    <view>
+        <!-- drawText() at the box's top; a message that fits is centred, one that does not
+             scrolls from the box's left. -->
+        <u8g2gl_label name="message" x="0" y="0" width="#parent_width" height="#parent_height"
+                      font="$font" valign="top" long_mode="scroll_circular"
+                      initial_delay_ms="$initial_delay_ms" scroll_px_per_sec="$scroll_px_per_sec"
+                      static_dwell_ms="$static_dwell_ms">
+            <style name="board_text" />
+        </u8g2gl_label>
+    </view>
+</widget>

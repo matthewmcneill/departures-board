@@ -62,7 +62,7 @@
 
         <!-- msgWidget: the JSON's height is 12, which runs a pixel off the panel (53 + 12 = 65):
              U8G2GL warns of it and clips the drawing at the panel -->
-        <wd_message_pool name="messages" x="0" y="53" width="256" height="12"
+        <wd_message_carousel name="messages" x="0" y="53" width="256" height="12"
                          font="natrail_small_9" bind_interleaved="first_service_calling" />
 
         <!-- noDataLabel: shown in place of the services when there are none -->

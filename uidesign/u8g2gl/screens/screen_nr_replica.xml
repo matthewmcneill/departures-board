@@ -20,7 +20,7 @@
                              font="natrail_small_9" bind_location="station_name" bind_filters="station_filters" />
 
         <!-- msgWidget -->
-        <wd_message_pool name="messages" x="0" y="27" width="256" height="12"
+        <wd_message_carousel name="messages" x="0" y="27" width="256" height="12"
                          font="natrail_small_9" bind_interleaved="first_service_calling" />
 
         <!-- sysClock: HH_MM_SS in NatRailClockLarge9, left-aligned, no blink. The JSON's box is

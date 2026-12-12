@@ -31,7 +31,7 @@
         </wd_service_list>
 
         <!-- msgWidget -->
-        <wd_message_pool name="messages" x="0" y="28" width="256" height="13"
+        <wd_message_carousel name="messages" x="0" y="28" width="256" height="13"
                          font="natrail_small_9" bind_interleaved="first_service_calling" />
 
         <!-- servicesWidget: one row a page, still pitched at 13 px -->
