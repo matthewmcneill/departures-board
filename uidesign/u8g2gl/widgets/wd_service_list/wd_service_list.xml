@@ -12,22 +12,102 @@
   Description: The departures table (legacy serviceListWidget, Gadec's design). The
                application fills each instance with the rows it shows: row 0 and the paged
                list are two instances, and the board splits its services between them.
+               A layout + C++ widget (DB-2 WO5b): the <view> is a fixed pool of three row
+               slots, each a plain container of five built-in labels, one per column; the
+               class in wd_service_list.hpp lays the cells out from the instance's <column>s,
+               fills the slots from the rows and moves them to page. The tree clips the
+               slots to the list's box. Three slots hold two rows a page and the row
+               scrolling in. The cells are text to show (docs/INTERFACES.md).
 -->
 <widget name="wd_service_list" extends="u8g2gl_obj">
     <api label="Service list" category="Text" description="Departures, one per row, paging a row at a time when they do not fit, then sweeping back to the first page." icon="table">
         <prop name="font" type="font" required="true" help="Font for every cell (the legacy default is Underground10)." />
         <prop name="max_rows" type="int" default="16" help="Row capacity, which sizes the generated storage. The legacy widget holds 16." />
-        <prop name="max_cols" type="int" default="5" help="Cells per row: ordinal, time, destination, platform, expected. Sizes the storage." />
+        <prop name="max_cols" type="int" default="5" help="Cells per row: ordinal, time, destination, platform, expected. Sizes the storage; the view shows at most five." />
         <prop name="max_cell_chars" type="int" default="40" help="Usable characters per cell; a longer cell is stored truncated, and drawn with '...' when it is wider than its column." />
-        <prop name="row_pitch" type="int" default="13" help="Row height in pixels. Rows per page is the height divided by this. The legacy widget fixes it at 13 for every font." />
-        <prop name="scroll_dwell_ms" type="int" default="5000" help="How long each page is held before the next row scrolls in, in ms." />
-        <prop name="scroll_duration_ms" type="int" default="1000" help="How long one row's scroll, and the sweep back to the first page, take, in ms." />
-        <element name="column" access="add_column" help="One column, left to right. A width of 0 hides the column's cells.">
+        <prop name="row_pitch" type="int" default="13" setter="set_row_pitch" help="Row height in pixels. Rows per page is the height divided by this, at most two (the view holds three row slots). The legacy widget fixes it at 13 for every font." />
+        <prop name="scroll_dwell_ms" type="int" default="5000" setter="set_scroll_dwell_ms" help="How long each page is held before the next row scrolls in, in ms." />
+        <prop name="scroll_duration_ms" type="int" default="1000" setter="set_scroll_duration_ms" help="How long one row's scroll, and the sweep back to the first page, take, in ms." />
+        <element name="column" access="add_column" help="One column, left to right; the view shows at most five. A width of 0 hides the column's cells.">
             <arg name="width" type="int" help="Column width in pixels." />
-            <arg name="align" type="enum" values="left,center,right" emit="DB_ALIGN_{VALUE^^}" help="Alignment within the column. Right-aligned text ends one pixel short of the column, as on the board." />
+            <arg name="align" type="enum" values="left,center,right" emit="U8G2GL_ALIGN_{VALUE^^}" help="Alignment within the column." />
         </element>
         <data name="rows" access="add_row" capacity="max_rows" help="One service per row.">
             <field name="cells" type="string" repeat="max_cols" max_len="max_cell_chars" help="The row's cells, one per column." />
         </data>
     </api>
+
+    <view>
+        <!-- The row slots: each the list's whole height, the height a legacy cell is
+             clipped to (drawText() with the widget's height). All are designed at the top,
+             since a child must fit its parent; the class moves them a pitch apart. The cells
+             share the width equally here, and are laid out from the <column>s when the view
+             is ready. drawText() at the row's top, shortened with "..." (truncate). -->
+        <u8g2gl_obj name="slot0" x="0" y="0" width="#parent_width" height="#parent_height">
+            <u8g2gl_label name="slot0_cell0" x="#parent_width * 0 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+            <u8g2gl_label name="slot0_cell1" x="#parent_width * 1 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+            <u8g2gl_label name="slot0_cell2" x="#parent_width * 2 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+            <u8g2gl_label name="slot0_cell3" x="#parent_width * 3 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+            <u8g2gl_label name="slot0_cell4" x="#parent_width * 4 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+        </u8g2gl_obj>
+        <u8g2gl_obj name="slot1" x="0" y="0" width="#parent_width" height="#parent_height">
+            <u8g2gl_label name="slot1_cell0" x="#parent_width * 0 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+            <u8g2gl_label name="slot1_cell1" x="#parent_width * 1 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+            <u8g2gl_label name="slot1_cell2" x="#parent_width * 2 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+            <u8g2gl_label name="slot1_cell3" x="#parent_width * 3 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+            <u8g2gl_label name="slot1_cell4" x="#parent_width * 4 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+        </u8g2gl_obj>
+        <u8g2gl_obj name="slot2" x="0" y="0" width="#parent_width" height="#parent_height">
+            <u8g2gl_label name="slot2_cell0" x="#parent_width * 0 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+            <u8g2gl_label name="slot2_cell1" x="#parent_width * 1 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+            <u8g2gl_label name="slot2_cell2" x="#parent_width * 2 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+            <u8g2gl_label name="slot2_cell3" x="#parent_width * 3 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+            <u8g2gl_label name="slot2_cell4" x="#parent_width * 4 / 5" y="0" width="#parent_width / 5"
+                          height="#parent_height" font="$font" valign="top" long_mode="dots">
+                <style name="board_text" />
+            </u8g2gl_label>
+        </u8g2gl_obj>
+    </view>
 </widget>
