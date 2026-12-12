@@ -146,8 +146,8 @@ for line, quirks included, through one shared port of the legacy `drawText()`
 | `wd_service_list` | serviceListWidget | A variable row count; paging with a dwell, a row scroll and a reset sweep |
 | `wd_message_pool` | scrollingMessagePoolWidget + scrollingTextWidget | A carousel over pools with an interleaved message; a marquee measured at run time |
 | `wd_location_filters` | locationAndFiltersWidget | The name/filters split depends on the name's measured width |
-| `wd_weather` | weatherWidget | The condition → icon table is code |
-| `wd_wifi_status` | wifiStatusWidget | A timed state machine (steady for 30 s after disconnecting, then blinking) |
+| `wd_weather` | weatherWidget | **Layout only since DB-2 WO3b**: a `<view>` of two `u8g2gl_glyph`s filling the box, centred at its top, a day table (`" ACEFGHI"`) and a night table (`" BDEFGHI"`), each choosing its icon by `weather_condition` (`bind_index`) and hidden by `weather_is_night` (`bind_flag_if_eq`). Display-level props ([INTERFACES.md](INTERFACES.md)). No C++ |
+| `wd_wifi_status` | wifiStatusWidget | **Layout + C++ since DB-2 WO3b**: a `<view>` of the level glyph (`"01234"`) and the cross (`X`); the class holds only the setters and the blink (steady for 30 s after disconnecting, then blinking). `connected` and `signal` are bound through generated bindings (`prop=` on `<bind>`). Display-level props ([INTERFACES.md](INTERFACES.md)) |
 | `wd_train_formation` | trainFormationWidget | A variable coach count, a mode machine, pixel arithmetic |
 | `wd_clock` | clockWidget | **Replaced in DB-2 WO2b** by U8G2GL's `u8g2gl_clock`: every clock states its `align`, right-aligned clocks end flush, and Gadec's and Replica's boxes hold the whole time. No C++ |
 | `wd_text` | labelWidget, layout `text` primitives, the system boards' `drawText()` | **Replaced in DB-2 WO2b** by U8G2GL's `u8g2gl_label` (`valign`, `align`, `long_mode="dots"` for `truncate`), with the `board_text` style (transparent glyphs) from `globals.xml`. No C++ |
@@ -192,7 +192,7 @@ All of them are subjects in `globals.xml`, or rows through the generated facades
 | Area | Subjects (or rows) | Set by, today |
 |---|---|---|
 | Header | `station_name`, `station_filters` ("to X [Plat N]"), `clock_time` (via a `u8g2gl_wall_clock`) | the NR/TfL/Bus boards' `updateData()` |
-| Status icons | `weather_available`, `weather_condition_id`, `weather_is_night`, `wifi_connected`, `wifi_rssi` | the weather client, WiFi |
+| Status icons | `weather_condition` (an enum), `weather_is_night`, `wifi_connected`, `wifi_signal` (0–4): display-level values, with the OpenWeather and dBm translations in [INTERFACES.md](INTERFACES.md) | the weather client, WiFi |
 | Services | rows of `row0` (the first service) and `services` (the rest); `has_services`; `no_data_text` ("Loading data..." before the first update) | `populateServices()`, `render()` |
 | Messages | rows of `messages` (`pool`, `text`), in carousel order: a run of rows per pool, the pools in priority order (`prioritiseRss`); `first_service_calling` (calling points, "Last seen at", else the attribution) | the boards' `onActivate()`/`updateData()` |
 | SWR | `platform` (the filter, else "A"); rows of `formation` | `updateData()` |
@@ -235,7 +235,7 @@ decides.**
 | 11 | The formation's facility icon never cycles (`currentTickMs` is never advanced) | `trainFormationWidget.cpp:148` | cycle icons every 1.5 s, as intended | fix |
 | 12 | The formation's marquee test (`tick()`) and drawing (`render()`) use different coach widths | `trainFormationWidget.cpp` `tick()` vs `:84` | make the marquee decision consistent | fix |
 | 13 | The formation's nose rises 3 px above the body; the marquee clip is 1 px wider than the box | `trainFormationWidget.cpp:111, 97` | keep the nose in the body's band | keep (it is the look) |
-| 14 | The WiFi disconnect timer uses 0 as "unset" | `wifiStatusWidget.cpp:65` | time a disconnection at t = 0 a frame sooner | doesn't matter |
+| 14 | The WiFi disconnect timer uses 0 as "unset" | `wifiStatusWidget.cpp:65` | time a disconnection at t = 0 a frame sooner | doesn't matter; **fixed, DB-2 WO3b** (its own flag; probe `wifi-blink`) |
 | 15 | Default's message line box runs a row off the panel | `layoutDefault.json` | nothing visible | doesn't matter |
 | 16 | The colon blinks from t = 0, not in step with the seconds | `clockWidget.cpp:64` | blink on the second | doesn't matter |
 | 17 | A right-aligned clock ends 1 px short | `clockWidget.cpp:161` | move SWR's clock 1 px | keep; **dropped, DB-2 WO2b** |
