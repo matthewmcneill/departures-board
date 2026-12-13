@@ -6,7 +6,7 @@
   "values": {
     "firmware_downloading": true,
     "loading_heading": "Departures Board",
-    "build_label": "",
+    "build_label": "Build: B20261202100000-1a2b3c4",
     "progress_text": "Downloading Firmware",
     "progress_percent": 45
   },

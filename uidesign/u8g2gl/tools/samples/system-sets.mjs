@@ -43,7 +43,13 @@ const EPOCH = Date.UTC(2026, 3, 3, 19, 37, 0) / 1000;
 const cut = (text, size) => (text.length > size - 1 ? text.slice(0, size - 1) : text);
 
 const HELP_LINES = ['To configure this display,', 'connect to the same WiFi', 'and navigate to:', 'Browse: http://192.168.1.50', 'Settings -> Displays'];
-const BUILD_TIME = 'Dec  2 2026 10:00:00'; // __DATE__ " " __TIME__ (displayManager.cpp:320-322)
+// The build serial, BUILD_TIME's value (scripts/build_timestamp.py: "B" + YYYYmmddHHMMSS + "-" +
+// the git hash). The firmware never shows it: BUILD_TIME is a variable, so #ifdef BUILD_TIME is
+// false and the loading board shows __DATE__ " " __TIME__ (displayManager.cpp:318-323) and then
+// appContext::getBuildTime()'s YYMMDDHHMM (appContext.cpp:291, 450-460). Quirk 36, fixed in
+// DB-2 WO6b as a contract: the application publishes the serial (docs/INTERFACES.md); the
+// reference is given the same string, so its board draws it too.
+const BUILD_TIME = 'B20261202100000-1a2b3c4';
 
 /** The states: screen, the reference input (the board's setters), and one line on what it shows. */
 export const SYSTEM_SETS = [
@@ -104,14 +110,20 @@ export const SYSTEM_SETS = [
   {
     name: 'firmware-update-downloading',
     screen: 'firmware_update',
-    input: { board: 'firmware', state: 'DOWNLOADING', percent: 45 },
-    what: 'the download at 45% (appContext.cpp:171-179)',
+    input: { board: 'firmware', state: 'DOWNLOADING', percent: 45, build_time: BUILD_TIME },
+    what: 'the download at 45% (appContext.cpp:171-179), with the build line: quirk 37, fixed in DB-2 WO6b as a contract (the firmware board is given no context, displayManager.cpp:398-403, so it never draws one; the reference keeps that)',
   },
   {
     name: 'firmware-update-failed',
     screen: 'firmware_update',
     input: { board: 'firmware', state: 'FAILED', countdown: 0, error: 'Download failed: HTTP error 404' },
     what: 'an update error (appContext.cpp:195-203)',
+  },
+  {
+    name: 'firmware-update-success',
+    screen: 'firmware_update',
+    input: { board: 'firmware', state: 'SUCCESS', countdown: 10 },
+    what: 'after a successful update: the restart countdown is the third body line, at y 58, so its glyphs are cut at the panel (quirk 33, open: DB-2 WO6b)',
   },
 ];
 
@@ -175,7 +187,7 @@ export function subjectValues(set) {
       // FirmwareUpdateBoard::render()'s sentences; snprintf into countdownStr[60] and versionStr[64].
       const count = (s) => cut(s, 60);
       if (i.state === 'DOWNLOADING') {
-        return { firmware_downloading: true, ...loadingValues('Departures Board', '', [{ message: 'Downloading Firmware', percent: i.percent }]) };
+        return { firmware_downloading: true, ...loadingValues('Departures Board', i.build_time, [{ message: 'Downloading Firmware', percent: i.percent }]) };
       }
       const base = { firmware_downloading: false };
       if (i.state === 'WARNING') {

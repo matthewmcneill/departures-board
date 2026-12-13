@@ -46,6 +46,23 @@
         1
       ],
       "kind": "u8g2gl-only"
+    },
+    {
+      "id": "build-line-downloading",
+      "cause": "quirk 37, fixed in DB-2 WO6b (a contract)",
+      "what": "While downloading, the screen shows the build line (build_label, the build serial), as the loading screen does. The board draws none: getSystemBoard() never gives the firmware update board its context, so its `if (context)` skips setBuildTime(), and the reference keeps that.",
+      "firmware": "modules/displayManager/displayManager.cpp:398-403 (no init(context)); modules/displayManager/boards/systemBoard/firmwareUpdateBoard.cpp:155-157",
+      "sets": [
+        "firmware-update-downloading"
+      ],
+      "times": "*",
+      "region": [
+        0,
+        53,
+        254,
+        11
+      ],
+      "kind": "u8g2gl-only"
     }
   ]
 }

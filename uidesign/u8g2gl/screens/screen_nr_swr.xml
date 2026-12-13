@@ -37,9 +37,12 @@
             <bind_flag_if_eq subject="has_services" ref_value="false" flag="hidden" />
         </wd_service_list>
 
-        <!-- msgWidget, in the tall font -->
+        <!-- msgWidget, in the tall font. It shares its box with the no-data label; with no
+             services only the label shows (quirk 25, fixed in DB-2 WO6b: the board drew both) -->
         <wd_message_carousel name="messages" x="32" y="17" width="224" height="14"
-                         font="natrail_tall_12" bind_interleaved="first_service_calling" />
+                         font="natrail_tall_12" bind_interleaved="first_service_calling">
+            <bind_flag_if_eq subject="has_services" ref_value="false" flag="hidden" />
+        </wd_message_carousel>
 
         <!-- servicesWidget: one row a page; the JSON's box is 13 high at y 54, 3 px off the panel -->
         <wd_service_list name="services" x="0" y="54" width="190" height="13"

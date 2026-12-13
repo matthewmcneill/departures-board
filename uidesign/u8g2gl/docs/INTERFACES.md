@@ -116,6 +116,12 @@ National Rail screens:
 | National Rail | The first service's calling points; with `showLastSeenLocation`, then `. Last seen at <location>.`; with neither, or no services, the data's attribution | `NationalRailBoard::updateData()`, `nationalRailBoard.cpp:257-274`, and `onActivate()` |
 | TfL, Bus | none. The data's attribution is the `text` shown first instead (`Powered by TfL Open Data`, `Powered by bustimes.org`), a literal on the screen | `onActivate()`, `tflBoard.cpp:86-88`, `busBoard.cpp:90-92` |
 
+**TfL's and Bus's attribution comes round each cycle.** After its messages, the data layer lists
+the attribution once more, as the **last** message (`Powered by TfL Open Data`,
+`Powered by bustimes.org`). The screen's `text` shows it first; from then on it is shown once
+per cycle, after the last message. The board showed it once, at `onActivate()`, and never again
+(quirk 27, fixed in DB-2 WO6b; attribution terms likely expect it to stay).
+
 `first_service_calling` is a string of up to 511 bytes. `tools/samples/convert-mock.mjs` plays the
 data layer for the sample sets: rows of `text` only, in the mock's order, and the calling points
 as `first_service_calling`.
@@ -137,14 +143,16 @@ leaves the rest empty.
 widget's `skipRows`/`maxRows` pick its part; a U8G2GL instance holds exactly the rows it shows, so
 **the data layer splits**: `row0` gets the first service, `services` the rest. `row0` is declared
 `max_rows="1"`, so the whole list would not fit it. With no services, publish `has_services` false
-and commit both empty; the screens show `no_data_text` instead.
+and commit both empty; the screens show `no_data_text` instead. On SWR, where the no-data label
+and the message line share a box, the screen hides the message line then, so only the label
+shows (quirk 25, fixed in DB-2 WO6b: the board drew both).
 
 **The cells, per board**, in column order:
 
 | Board | Cells | Source |
 |---|---|---|
 | National Rail | 5: ordinal (`1st`, `2nd`, `3rd`, `4th` …), scheduled time, destination, platform, expected (`On time`, `Cancelled`, a time) | `NationalRailBoard::populateServices()`, `nationalRailBoard.cpp:352-392` |
-| TfL | 4: the ordinal when `showServiceOrdinals` is on, else empty; line; destination; expected time | `TfLBoard::updateData()`, `tflBoard.cpp:190-203` |
+| TfL | 4: the ordinal when `showServiceOrdinals` is on, else empty; line; destination; expected time: `Due` under a minute, then `1 min`, `2 mins` … (the data source wrote `1 mins`: quirk 30, fixed in DB-2 WO6b) | `TfLBoard::updateData()`, `tflBoard.cpp:190-203`; `tflDataSource.cpp:253-257` |
 | Bus | 4: the ordinal when `showServiceOrdinals` is on, else empty; route; destination; expected time, else the scheduled time | `BusBoard::updateData()`, `busBoard.cpp:185-200` |
 
 The TfL and Bus screens declare `max_cols="4"`. A layout may give a column 0 px, which hides its
@@ -181,3 +189,35 @@ The board has a `hasToilet` too; the widget never showed it, so it is not publis
 formation, commit no coaches: the widget draws nothing. `tools/samples/convert-mock.mjs` takes the
 coaches from the mock's `firstServiceFormation`, as the board's data source does.
 
+## The system screens: the build line and the firmware update
+
+**The build line** is `build_label`, on Loading and on Firmware update while downloading:
+
+| Subject | Type | Meaning | Published by |
+|---|---|---|---|
+| `build_label` | string, up to 31 bytes | `Build: ` and the **build serial**: the value of `BUILD_TIME` (`scripts/build_timestamp.py`: `B`, the build's `YYYYmmddHHMMSS`, `-`, the git hash, `+mod` when the tree was dirty), so `Build: B20261202100000-1a2b3c4` | The boot sequence, before Loading shows; the firmware updater, before downloading |
+
+The firmware never shows the serial: `BUILD_TIME` is a variable, so `#ifdef BUILD_TIME` is false,
+and Loading shows `__DATE__ " " __TIME__` and then `appContext::getBuildTime()`'s `YYMMDDHHMM`
+(`displayManager.cpp:318-323`, `appContext.cpp:291, 450-460`): quirk 36, fixed in DB-2 WO6b as
+this contract.
+
+**The firmware update** screen starts in a defined state, the one `globals.xml` gives
+(`firmware_downloading` false, the message subjects empty), and the updater publishes, for each
+state, the texts below **before** it switches to the screen:
+
+| State | `firmware_downloading` | The texts |
+|---|---|---|
+| Warning | false | `message_header` `Firmware Update Available`; `message_title`, `message_line_1`–`3` the sentences `FirmwareUpdateBoard::render()` composes, the countdown included |
+| Downloading | true | `loading_heading` `Departures Board`; `progress_text` `Downloading Firmware`; `progress_percent`; **`build_label` as above** |
+| Failed, No updates, Success | false | `message_header` `Firmware Update` and the board's sentences, as for Warning |
+
+The board was never given its context and so, while downloading, never drew a build line
+(`displayManager.cpp:398-403`, `firmwareUpdateBoard.cpp:155-157`): quirk 37, fixed in DB-2 WO6b
+as this contract. `tools/samples/system-sets.mjs` composes each state's texts as the board does.
+
+**Open (quirk 33).** Success's restart countdown (`The board will restart in N seconds...`) is the
+third body line, at y 58, so the panel cuts its glyphs, as it cuts every third line (Warning's
+`* DO NOT REMOVE THE POWER DURING THE UPDATE *`, the authorisation error's). Making it whole
+needs the body lines laid out again, which DB-2 WO6b leaves to the owner. The set
+`firmware-update-success` shows it.

@@ -1,7 +1,7 @@
 {
   "name": "no-services-nr_swr",
   "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
-  "what": "nr_swr with no services, against layoutsim made to show what the board shows (NationalRailBoard/TfLBoard/BusBoard::render(): the no-data label visible, row 0 and the list hidden). Backs nr_swr's no-services-label entry.",
+  "what": "nr_swr with no services, against layoutsim made to show what the board shows (NationalRailBoard/TfLBoard/BusBoard::render(): the no-data label visible, row 0 and the list hidden), and, since DB-2 WO6b, the message line hidden, as the screen hides it (quirk 25, fixed: the board drew the label over the message line). Backs nr_swr's no-services-label and no-data-alone entries.",
   "project": {},
   "runs": [
     {
@@ -17,6 +17,9 @@
             "visible": false
           },
           "servicesWidget": {
+            "visible": false
+          },
+          "msgWidget": {
             "visible": false
           }
         }
@@ -39,21 +42,6 @@
         24
       ],
       "kind": "either"
-    },
-    {
-      "id": "transparent-glyphs-overlap",
-      "cause": "firmware",
-      "what": "The label and the message line share a box; the firmware draws glyphs transparent, so the message shows under the label's glyphs; layoutsim draws them solid. With solid glyphs the difference is 0 (WO3).",
-      "firmware": "modules/displayManager/displayManager.cpp:99 (setFontMode(1)); layoutsim never sets it",
-      "sets": "*",
-      "times": "*",
-      "region": [
-        32,
-        17,
-        224,
-        14
-      ],
-      "kind": "u8g2gl-only"
     },
     {
       "id": "clock-right-flush",

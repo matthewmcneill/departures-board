@@ -1,7 +1,7 @@
 {
   "name": "bus-mech",
   "about": "Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0. A committed parity probe (tools/parity/README.md, Probes).",
-  "what": "BUS with layoutsim's own row columns and no credit line: the lists (paging included), the carousel, the header and the clock, against layoutsim. Backs bus_default's board-columns entry.",
+  "what": "BUS with layoutsim's own row columns and no credit line: the lists (paging included), the carousel, the header and the clock, against layoutsim. Backs bus_default's board-columns entry. Since DB-2 WO6b the set's messages end with the attribution, so it comes round each cycle (quirk 27, fixed); the probe takes it out again, as layoutsim's messages have none.",
   "project": {
     "edits": [
       {
@@ -25,6 +25,25 @@
         "board": "bus",
         "clock": "11:14:00",
         "cells": "layoutsim"
+      }
+    ],
+    "setEdits": [
+      {
+        "set": "busBoard",
+        "rows": {
+          "screens/screen_bus_default.xml": {
+            "row0": "@rows:screens/screen_bus_default.xml:row0",
+            "services": "@rows:screens/screen_bus_default.xml:services",
+            "messages": [
+              {
+                "text": "Board from the front door."
+              },
+              {
+                "text": "Have your Oyster card ready."
+              }
+            ]
+          }
+        }
       }
     ]
   },

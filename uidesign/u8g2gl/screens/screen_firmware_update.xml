@@ -10,8 +10,9 @@
 
   Module: uidesign/u8g2gl/screens/screen_firmware_update.xml
   Description: The firmware update (Gadec's design), as FirmwareUpdateBoard::render() draws
-               it (firmwareUpdateBoard.cpp): while downloading, the loading layout (with no
-               build line: the board has no context, so never sets one); otherwise the message
+               it (firmwareUpdateBoard.cpp): while downloading, the loading layout with its
+               build line (the board, given no context, drew none: quirk 37, fixed in DB-2
+               WO6b, docs/INTERFACES.md); otherwise the message
                layout with the sentences the board composes for each state. The application
                composes them into the message subjects and sets firmware_downloading.
 -->

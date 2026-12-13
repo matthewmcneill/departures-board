@@ -53,6 +53,24 @@
       "probe": "no-services-nr_swr"
     },
     {
+      "id": "no-data-alone",
+      "cause": "quirk 25, fixed in DB-2 WO6b",
+      "what": "With no services only the no-data label shows in the box it shares with the message line: the screen hides the message line. The board drew both, the label over the message line.",
+      "firmware": "modules/displayManager/boards/nationalRailBoard/nationalRailBoard.cpp render() (the label and msgWidget both drawn); layoutSWR.json (one box)",
+      "sets": [
+        "nationalRailBoard-no-services"
+      ],
+      "times": "*",
+      "region": [
+        32,
+        17,
+        224,
+        14
+      ],
+      "kind": "legacy-only",
+      "probe": "no-services-nr_swr"
+    },
+    {
       "id": "clock-right-flush",
       "cause": "quirk 17, dropped in DB-2 WO2b",
       "what": "SWR's clock is right-aligned. The legacy clockWidget ends it 1 px short of its box (startX = x + renderW - actualW - 1); U8G2GL's built-in clock ends it flush with the box (x + w - actual_w), so every glyph of the time sits 1 px right of layoutsim's. The owner's direction (DB-2): a pixel accident of the board is not reproduced. The seconds sit on the digits' baseline in U8G2GL and on the box's bottom in the board (quirk 18, accepted); with SWRClockHuge11 and NatRailSmall9 the two give the same rows, so only the 1 px shift shows.",

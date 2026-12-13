@@ -23,7 +23,7 @@
     "input": {
       "board": "loading",
       "heading": "Departures Board",
-      "build_time": "Dec  2 2026 10:00:00",
+      "build_time": "B20261202100000-1a2b3c4",
       "progress": [
         {
           "message": "Initializing...",
@@ -140,12 +140,13 @@
   },
   "firmware-update-downloading": {
     "screen": "firmware_update",
-    "what": "the download at 45% (appContext.cpp:171-179)",
+    "what": "the download at 45% (appContext.cpp:171-179), with the build line: quirk 37, fixed in DB-2 WO6b as a contract (the firmware board is given no context, displayManager.cpp:398-403, so it never draws one; the reference keeps that)",
     "epoch": 1775245020,
     "input": {
       "board": "firmware",
       "state": "DOWNLOADING",
-      "percent": 45
+      "percent": 45,
+      "build_time": "B20261202100000-1a2b3c4"
     }
   },
   "firmware-update-failed": {
@@ -157,6 +158,16 @@
       "state": "FAILED",
       "countdown": 0,
       "error": "Download failed: HTTP error 404"
+    }
+  },
+  "firmware-update-success": {
+    "screen": "firmware_update",
+    "what": "after a successful update: the restart countdown is the third body line, at y 58, so its glyphs are cut at the panel (quirk 33, open: DB-2 WO6b)",
+    "epoch": 1775245020,
+    "input": {
+      "board": "firmware",
+      "state": "SUCCESS",
+      "countdown": 10
     }
   }
 }

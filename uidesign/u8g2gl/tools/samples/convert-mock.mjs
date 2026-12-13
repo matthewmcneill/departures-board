@@ -23,7 +23,8 @@
  *              - each service row is five cells: ordinal, time, destination, platform,
  *                status. A layout with four columns draws the first four;
  *              - messages are the message carousel's, one row each, text only, in the order
- *                to show them; the first service's calling points are a subject
+ *                to show them, and on TfL and Bus the data's attribution last (quirk 27);
+ *                the first service's calling points are a subject
  *                (first_service_calling), interleaved between them;
  *              - formation is the first service's coaches, on the SWR screen only.
  *              Rows go only to the board's screens that exist in the project when the
@@ -77,6 +78,13 @@ export const BOARD_SCREENS = {
   tfl: ['screens/screen_tfl_default.xml'],
   bus: ['screens/screen_bus_default.xml'],
 };
+
+/**
+ * The TfL and Bus data's attribution, which their screens show first (the carousel's `text`)
+ * and which the data layer lists again as the last message, so it comes round each cycle
+ * (quirk 27, fixed in DB-2 WO6b: the board showed it once, tflBoard.cpp:88, busBoard.cpp:92).
+ */
+const ATTRIBUTION = { tfl: 'Powered by TfL Open Data', bus: 'Powered by bustimes.org' };
 
 /** What each board kind's no-data label says once data has loaded (the board .cpp files). */
 const NO_DATA_TEXT = { nr: 'No services found.', tfl: 'No arrivals scheduled.', bus: 'No scheduled services.' };
@@ -263,8 +271,9 @@ export function toSampleSet(mock, options) {
   const elementRows = {
     row0: mock.services.slice(0, 1).map(cells),
     services: mock.services.slice(1).map(cells),
-    // In the order to show them (docs/INTERFACES.md): layoutsim's one pool, g_msgPool.
-    messages: mock.messages.map((text) => ({ text })),
+    // In the order to show them (docs/INTERFACES.md): layoutsim's one pool, g_msgPool, then
+    // on TfL and Bus the attribution, so it comes round each cycle (quirk 27).
+    messages: [...mock.messages, ...(ATTRIBUTION[options.board] ? [ATTRIBUTION[options.board]] : [])].map((text) => ({ text })),
   };
   if (options.board === 'nr') {
     elementRows.formation = mock.coaches.map((c) => ({
