@@ -42,27 +42,22 @@ sample set at one or more times:
 
 ## Running it
 
-From the repository root, with Emscripten **5.0.3** on PATH (the version the U8G2GL CLI
-requires; layoutsim's own `tools/layoutsim/emsdk` is that version):
+From the repository root, with **U8G2GL's managed Emscripten**: U8G2GL's
+`scripts/with-toolchain.mjs` runs a command in the environment of the toolchain its CLI selects
+(its own managed install), so nothing is sourced by hand and no other project's emsdk is used.
+`--u8g2gl` is a U8G2GL tree whose CLI is built (`npm ci && npm run build` in its `cli/`):
 
 ```bash
-source tools/layoutsim/emsdk/emsdk_env.sh
-export U8G2GL_ROOT=/path/to/U8G2GL      # a U8G2GL tree whose cli/ is built (npm ci && npm run build)
-export U8G2_SRC=/path/to/u8g2           # only if $U8G2GL_ROOT/extern/u8g2 is not checked out
-node uidesign/u8g2gl/tools/parity/parity.mjs --screen nr_default --set nationalRailBoard --t 0,5500,47400
+node ../U8G2GL-db2wo6/scripts/with-toolchain.mjs \
+    node uidesign/u8g2gl/tools/parity/parity.mjs --u8g2gl ../U8G2GL-db2wo6 \
+    --screen nr_default --set nationalRailBoard --t 0,5500,47400
 ```
 
-**The project needs U8G2GL 0.31.0 (runtime 0.18.0) or later** since DB-1 WO7: it relies on
-off-panel geometry being a warning and on `overflow="visible"`, which older CLIs refuse. On
-this machine that is `../U8G2GL-gdb1`, whose `extern/u8g2` is checked out:
-
-```bash
-node uidesign/u8g2gl/tools/parity/parity.mjs --u8g2gl ../U8G2GL-gdb1 --t 0
-```
-
-The default, `../U8G2GL-db1cli` (CLI 0.29.0, used through WO6), is too old now. Its
-`extern/u8g2` submodule is empty, so a tree like it needs the U8G2 sources given
-explicitly (`--u8g2 ../U8G2GL/extern/u8g2`, the same pinned commit, read only).
+**The project needs U8G2GL runtime 0.25.0 and CLI 0.40.0 or later** since DB-2 WO6b: the
+service list moves only its row slots and relies on a container carrying its contents (A13), and
+the expected entries record the label measuring text as drawn (A14). Give `--u8g2` (or
+`$U8G2_SRC`) only when the tree's `extern/u8g2` submodule is empty: U8G2 sources at U8G2GL's
+pinned commit, read only.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -71,7 +66,7 @@ explicitly (`--u8g2 ../U8G2GL/extern/u8g2`, the same pinned commit, read only).
 | `--t` | `0` | The compared time, or a comma-separated list of them, in ms. One run steps from 0 to the last |
 | `--step` | `16.67` | The frame step from 0 to *t*, in ms |
 | `--scale` | `1` | PNG pixels per panel pixel |
-| `--u8g2gl` | `$U8G2GL_ROOT`, else `../U8G2GL-db1cli` | The U8G2GL tree |
+| `--u8g2gl` | `$U8G2GL_ROOT`, else `../U8G2GL-db1cli` (too old now: always give it) | The U8G2GL tree |
 | `--u8g2` | `$U8G2_SRC` | U8G2 sources at U8G2GL's pinned commit, when its submodule is empty; copied with the runtime sources into `tmp/parity/framework/` |
 | `--project` | this project | A probe: another project directory (a copy with a probe screen) |
 | `--layout` | the screen's | A probe: the legacy layout JSON to render; any `--screen` name is then allowed |
@@ -94,7 +89,8 @@ the staged framework in `framework/`, and the PNGs.
 ## Everything at once: `--all`
 
 ```bash
-node uidesign/u8g2gl/tools/parity/parity.mjs --all
+node ../U8G2GL-db2wo6/scripts/with-toolchain.mjs \
+    node uidesign/u8g2gl/tools/parity/parity.mjs --all --u8g2gl ../U8G2GL-db2wo6
 ```
 
 runs every screen with each of its own board's sets (the departures screens over 0–59 s,
@@ -177,13 +173,13 @@ board inputs are in `../samples/system/states.json`, written with the set by
 | `nationalRailBoard-long-filters` | `uidesign/u8g2gl/tools/samples/mock/nationalRailBoard-long-filters.json` |
 | `tflBoard-no-services` | `uidesign/u8g2gl/tools/samples/mock/tflBoard-no-services.json` |
 | `busBoard-no-services` | `uidesign/u8g2gl/tools/samples/mock/busBoard-no-services.json` |
-| `splash`, `splash-notice`, `loading`, `message-comms-error`, `message-auth-error`, `sleeping`, `sleeping-bounced`, `wizard`, `wizard-no-ip`, `help`, `firmware-update-warning`, `firmware-update-downloading`, `firmware-update-failed` | none: the firmware reference, with `../samples/system/states.json` |
+| `splash`, `splash-notice`, `loading`, `message-comms-error`, `message-auth-error`, `sleeping`, `sleeping-bounced`, `wizard`, `wizard-no-ip`, `help`, `firmware-update-warning`, `firmware-update-downloading`, `firmware-update-failed`, `firmware-update-success` | none: the firmware reference, with `../samples/system/states.json` |
 
 The departures sets are made by `../samples/convert-mock.mjs`, the system sets by
 `../samples/system-sets.mjs`. A set fits the screens its rows name; the system sets, which
 have no rows, name theirs in `"screens"` (gap 13, fixed in U8G2GL 0.31.0). The designer lists
 a screen's own sets first, and Run checks each screen with its initial values and with each of
-its own sets (51 cases). `--all` checks each screen with its own board's sets. Rows a set holds for an element the
+its own sets (51 cases at DB-1 WO7; by the same rule 52 since DB-2 WO6b added `firmware-update-success`). `--all` checks each screen with its own board's sets. Rows a set holds for an element the
 screen does not have yet are left out of the run and counted in the output.
 
 ## Expected differences

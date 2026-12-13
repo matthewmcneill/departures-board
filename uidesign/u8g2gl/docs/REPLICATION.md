@@ -6,327 +6,349 @@
   To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
 -->
 
-# DB-1: the departures board, replicated in U8G2GL
+# The departures board in U8G2GL: an exemplar
 
-DB-1 rebuilt every screen of the departures board (Gadec's design) as a U8G2GL project in
-`uidesign/u8g2gl/`. It then checked every screen, pixel by pixel and frame by frame, against
-the firmware. This is the summary. The work orders' reports (`WO1-REPORT.md` to
-`WO5-REPORT.md`) have the detail.
+This is the departures board (Gadec's design, on a 256×64 SSD1322 OLED) rebuilt as a U8G2GL
+project in `uidesign/u8g2gl/`, and checked pixel by pixel, frame by frame, against the firmware.
+It is written for someone deciding whether U8G2GL suits their own panel: what the board needed,
+how much of it the library expresses as layout, what still takes C++, and what the library had to
+grow to get there.
 
-## 1. The result
+It was done in two stages:
+- **DB-1** replicated all 14 screens exactly, quirks included, with every widget a C++ port of
+  its legacy widget (the stage reports are `WO1-REPORT.md` to `WO5-REPORT.md`).
+- **DB-2** then moved each widget as far down the ladder below as it would go, adding to U8G2GL
+  what a widget lacked rather than working round it (additions A1–A14, section 3), fixed the
+  quirks the owner chose to fix, and wrote down the interfaces the display expects.
 
-**All 14 screens draw the same pixels as the firmware**, at every time checked, with every
-sample set. Every difference from the reference is listed, justified by a line of firmware
-source, and backed by a committed probe.
+## 1. The board, and the ladder
 
-| Screens | Reference | Why this reference |
+The board shows departures from National Rail (four layouts: Default, Gadec, Replica, SWR), TfL
+and bus sources, and eight system screens (splash, loading, message, sleeping, wizard, help,
+firmware update, diagnostic). The departures screens are a header (station, filters, weather,
+WiFi, clock), a first-service row, a paged list of services, a message line and, on SWR, a
+train formation.
+
+**The ladder.** Each widget goes as low as it can:
+
+1. **Layout only:** a `<view>` of built-ins (labels, glyphs, bars, boxes, containers), no C++.
+2. **Layout + C++:** a `<view>` that draws, and a small class that only decides: what to show,
+   where, when. The class holds no drawing code.
+3. **C++ only:** a class that draws, for structure a static view cannot express.
+
+A widget that needed C++ only because a built-in lacked a feature got the feature in U8G2GL
+instead (section 3).
+
+| Rung | Widget | Why this rung |
 |---|---|---|
-| National Rail Default, Gadec, Replica, SWR; TfL; Bus; Diagnostic (7) | **layoutsim**, the repository's own Wasm renderer of the layout JSON, driven with layoutsim's mock data | These screens are layout JSON. layoutsim renders the JSON with the same widget code the firmware compiles |
-| Splash, Loading, Message, Sleeping, Wizard, Help, Firmware update (7) | **The firmware reference** (`tools/parity/firmware-ref/`): the legacy boards' own C++, compiled unmodified with stubs | These boards have no layout JSON; they draw in C++, which layoutsim cannot run |
+| Layout only | `wd_weather` | Two glyph tables (day, night) choose the icon by `weather_condition` and hide by `weather_is_night`: binding expresses it all |
+| Layout only | `wd_progress_bar` | A label above an unframed 2 px bar, both bound through `type="subject"` props |
+| Layout only (built-in) | the text, the clock | `u8g2gl_label` and `u8g2gl_clock` do what `wd_text` and `wd_clock` did, so those widgets are gone |
+| Layout + C++ | `wd_wifi_status` | The level glyph and the cross are layout; the blink (steady 30 s after disconnecting, then blinking) is time-dependent state |
+| Layout + C++ | `wd_location_filters` | Two labels; the split between them depends on the name's measured width, which a layout cannot express ([D-7]: no run-time layout) |
+| Layout + C++ | `wd_message_carousel` | One scrolling label; which message comes next, and when, is a sequence over run-time data |
+| Layout + C++ | `wd_service_list` | Three row slots of five labels; how many rows, which row is in which slot and the paging are run-time data |
+| C++ only | `wd_train_formation` | A variable coach count, a mode machine and pixel arithmetic: a `<view>` can say "three carriages", not "N carriages" (design_spec §6.5) |
 
-There are two references because neither covers everything. Where layoutsim and the firmware
-disagree, the owner ruled **"Match the firmware"**. Those cases are expected differences, each
-with its firmware line.
+## 2. Each widget, before and after
 
-**The final check** is `parity.mjs --all`, run on 2026-12-04 against U8G2GL 0.31.0 (runtime
-0.18.0), after DB1-GAPS removed DB-1's workarounds (section 2):
+**C++ lines** are counted as DB-2 has counted them throughout: the `.cpp` and `.hpp` lines after
+each file's leading header comment, blank lines included.
 
-| | Count | Result |
-|---|---|---|
-| Comparisons (screen × its board's sets) | 38 | all at parity |
-| Compared frames | 3,214 | **0 unexplained** |
-| Probes | 15 (563 frames) | **all at parity** |
+| Widget | DB-1: C++ lines, drawing | DB-2: what is layout | DB-2: what the class does | DB-2 C++ lines |
+|---|---|---|---|---|
+| `wd_text` | 81; drew through `db_legacy`'s port of `drawText()` | Replaced by `u8g2gl_label` (`valign` A1, `align`, `long_mode="dots"` A4/A14) with the `board_text` style | — | 0 |
+| `wd_clock` | 177; drew digits, secondary font, colon | Replaced by `u8g2gl_clock`: every clock states its `align`; Gadec's and Replica's boxes hold the whole time | — | 0 |
+| `wd_progress_bar` | 158; drew the text and the bar | A label (centred, `dots`) over an unframed solid 2 px `u8g2gl_progress_bar` (A2) | — (layout only) | 0 |
+| `wd_weather` | 126; chose and drew the icon | Two `u8g2gl_glyph`s, day table `" ACEFGHI"`, night `" BDEFGHI"`, indexed by `weather_condition` (A6, A7), hidden by `weather_is_night` | — (layout only) | 0 |
+| `wd_wifi_status` | 117; read the radio's RSSI, drew the level or the cross | The level glyph (`"01234"`) and the cross, bound to `wifi_signal` and `wifi_connected` through generated bindings (A5, A7) | The setters and the blink timer, with its own flag (quirk 14) | 81 |
+| `wd_location_filters` | 156; measured and drew both texts, scrolled the filters | The name (`dots`) and the filters (`scroll_circular`) labels, bound to `station_name` and `station_filters` (A5) | Measures the name (its width + 4 px, at most 60% of the box) and sets the two labels' boxes, in `render()` so a change shows on the same frame | 82 |
+| `wd_message_pool` → `wd_message_carousel` | 304; held pools of messages, drew and scrolled them | One `scroll_circular` label; the messages are `<data>` rows (A10) | Holds the messages and the interleaved text; on the label's `SCROLL_CYCLE` event (A8) shows the next, through `refresh_text()` (A11) | 141 |
+| `wd_service_list` | 276; drew every cell of every visible row through `drawText()` | A fixed pool of three row slots, each a container of five labels (`dots`); the columns are `<column>` static children (A12); the rows `<data>` (A10) | Lays the cells out from the columns once, fills the slots from the rows, and moves **only the slots** to page a row at a time; the labels follow their slot (A13). No drawing | 324 |
+| `wd_train_formation` | 210; drew coaches, gauges, icons | — (C++ only) | Draws with U8G2 directly, clipped by `u8g2gl_nested_clip` (A3); icons cycle every 1.5 s (quirk 11); one coach width for the marquee and the drawing (quirk 12) | 239 |
+| `db_legacy/` | 140; the shared port of the legacy `drawText()` | — | Deleted (DB-2 WO5b) | 0 |
+| **Total** | **1,745**; all nine widgets drew | | **one** widget draws | **867** |
 
-The designer's own Run (firmware harness against its live canvas) checks **51 cases**: each of
-the 14 screens with its initial values (no set), plus each screen with each of its own sets
-(37 pairs: the five National Rail sets on four screens, two sets each on TfL and Bus, and the
-13 system sets on their own screens). It was 322 at WO5, when every set fitted every screen
-(14 × 23), and 220 once U8G2GL scoped sets with rows (gap 13). The 51 were counted with the
-built CLI's test-run job, the one Run posts to (DB-1 WO7). `--all`'s 38 comparisons are the 37
-pairs and Diagnostic, which has no set; it does not repeat the initial-values cases.
+Every DB-1 widget drew; in DB-2 only the train formation does. The service list is the one widget
+whose C++ did not shrink (276 → 324): placing 18 elements takes more code than drawing rows did.
+Before A13 it was 331, because the class moved each slot and its five labels one by one; with A13
+it moves the slot alone, from `commit()` and from `tick()`, both of which run inside the screen's
+tree (the generated facade opens it, as `tick()` does).
 
-## 2. How to run it
+## 3. What DB-2 added to U8G2GL
 
-From the repository root, with Emscripten 5.0.3 on PATH (layoutsim's own `tools/layoutsim/emsdk`
-is that version):
+Each addition was found by a widget that could not climb the ladder without it, approved by the
+owner before its work order, and built and tested in U8G2GL with its own fixtures (no
+departures-board content enters the MIT library).
+
+| # | Addition | Kind | Needed by |
+|---|---|---|---|
+| A1 | `valign="top\|center\|bottom"` on the label, a style property | schema, additive | `wd_text`: the board's text sits at the top of its box |
+| A2 | `frame="true\|false"` on the progress bar | schema, additive | `wd_progress_bar`: an unframed 2 px fill |
+| A3 | A clip read/restore API (`u8g2gl_nested_clip`) | runtime | `wd_train_formation` (and the list in DB-1): widgets read `u8g2_t`'s clip directly |
+| A4 | The label's `dots` keeps whole glyphs and aligns the shortened text | runtime | the list's cells, every shortened label |
+| A5 | Generated bindings for a widget prop (`prop=` on `<bind>`) | generator | `wd_wifi_status`, `wd_location_filters`, `wd_message_carousel` |
+| A6 | Enum subjects | schema, additive | `wd_weather`: `weather_condition` |
+| A7 | A glyph chosen by a subject (`glyphs`, `bind_index`) | schema, additive | `wd_weather`, `wd_wifi_status` |
+| A8 | Widget events bubbled to the class (`SCROLL_CYCLE`, the clock's minute, the bar's completion) | runtime | `wd_message_carousel`: move on when a message finishes |
+| A9 | The designer edits `<bind>` and flag conditions | designer | the icons' and lists' conditions (the owner's rule: no XML-only capability) |
+| A10 | `<data>` on a layout + C++ widget | validator | `wd_message_carousel`, `wd_service_list` |
+| A11 | A public label refresh (`refresh_text()`) | runtime | the carousel and the list: a row rewritten in place |
+| A12 | Static children (`<column>`) on a layout + C++ widget | validator | `wd_service_list` |
+| A13 | Moving a container moves its contents; facades and each screen's `tick()` open their screen's tree | runtime, generator | `wd_service_list`: the slot moves, its labels follow |
+| A14 | The label measures text as drawn (the advances of every glyph but the last, plus the last glyph's offset and width) | runtime | `wd_service_list`: TfL's 16 px column showed "..." where "1..." fits |
+
+**No schema version change** was needed: every schema addition was additive and 0.7 was
+unreleased. DB-2 ends against U8G2GL runtime 0.25.0, CLI 0.40.0, schema 0.7.
+
+**Still open in U8G2GL** after DB-2 (none blocks the board): the button, clock, progress bar and
+the designer bridge's `measureText` still measure with `getUTF8Width()`, not A14's drawn extent;
+a subject set while its screen is not shown still moves a container alone if its binding reaches a
+class setter that moves one (design_spec §7.1); and Q-16, a container with a bound position may
+hold no children.
+
+## 4. The interfaces
+
+**The rule:** widgets take display-level values; translating a provider's vocabulary is the
+application's data layer's job. The weather widget takes `weather_condition` (an enum) and
+`weather_is_night`, not OpenWeather's condition codes; the WiFi widget takes `wifi_connected`
+and `wifi_signal` (0–4), not dBm; the list takes rows of text cells, not trains or buses; the
+carousel takes messages in the order to show them, not the legacy pools. Each widget knows neither
+the source nor its encoding.
+
+[INTERFACES.md](INTERFACES.md) is the contract: every subject and row the display reads, its type
+and range, who publishes it, the translation tables, and the board-code behaviour the data layer
+must reproduce (row 0's split and via, the attribution each cycle, TfL's "1 min", the build
+serial, the firmware update's states). `tools/samples/convert-mock.mjs` and
+`tools/samples/system-sets.mjs` play the data layer for the sample sets, so the sets are worked
+examples of it.
+
+## 5. Parity
+
+### The owner's rule
+
+Two rulings decide what "the same" means:
+- **Match the firmware.** Where the two references (below) disagree, the firmware (its source in
+  `modules/displayManager/`) is right.
+- **Not pixel-perfect** (DB-2): "Don't assume that the original one we are replicating is
+  completely accurate and perfect … our implementation will be cleaner and more symmetric." Where
+  a built-in differs from the board only by a pixel accident, the built-in wins and the difference
+  is recorded as an expected entry, not reproduced.
+
+So nothing is unexplained: every differing pixel is either identical, or inside an expected entry
+that names its cause, and a broad entry is backed by a committed probe that removes the
+difference and shows everything else at parity.
+
+| Screens | Reference |
+|---|---|
+| National Rail Default, Gadec, Replica, SWR; TfL; Bus; Diagnostic | **layoutsim**, the repository's Wasm renderer of the layout JSON, with its mock data |
+| Splash, Loading, Message, Sleeping, Wizard, Help, Firmware update | **The firmware reference** (`tools/parity/firmware-ref/`): the legacy boards' own C++, compiled unmodified with stubs |
+
+### How to run it
+
+From the repository root, with U8G2GL's managed Emscripten (U8G2GL's own
+`scripts/with-toolchain.mjs` selects it; nothing needs sourcing):
 
 ```bash
-source tools/layoutsim/emsdk/emsdk_env.sh
-node uidesign/u8g2gl/tools/parity/parity.mjs --all \
-    --u8g2gl ../U8G2GL-gdb1   # a built U8G2GL CLI (0.31.0); add --u8g2 <dir> if its extern/u8g2 is empty
+node ../U8G2GL-db2wo6/scripts/with-toolchain.mjs \
+    node uidesign/u8g2gl/tools/parity/parity.mjs --all --u8g2gl ../U8G2GL-db2wo6
 ```
 
-With its builds current it takes **about 30 seconds** on this machine (the run below: 22 s
-wall-clock). From cold, add a few minutes for the builds it makes first. It
-- builds layoutsim and the firmware reference if they are missing (git-ignored outputs);
-- builds the U8G2GL test-run harness;
-- runs every screen with each of its own board's sets, then every probe;
-- exits 2 if anything is not at parity.
+`--u8g2gl` is a U8G2GL tree whose CLI is built. With its builds current the run takes about a
+minute. It builds layoutsim and the firmware reference if they are missing, runs every screen with
+each of its own board's sets, then every probe, and exits 2 if anything is not at parity.
+`tools/parity/README.md` covers single runs, probes and time windows.
 
-`tools/parity/README.md` covers single runs (`--screen`, `--set`, `--t`), probes (`--probe`,
-`--probes`) and time windows. The output of the final run, without the five
-`U8G2GL_OFF_PANEL` warnings (section 3) that the harness build prints each time it runs:
+### The final run
+
+2026-12-13, against U8G2GL runtime 0.25.0, CLI 0.40.0, at the end of DB-2 WO6b (without the five
+`U8G2GL_OFF_PANEL` warnings the harness build prints each time):
 
 ```
 screen            set                              compared  skipped  max raw  max unexplained  verdict
-nr_default        nationalRailBoard                      90        0       25                0  PARITY
-nr_default        man                                    90        0       25                0  PARITY
-nr_default        nationalRailBoard-no-services          90        0      236                0  PARITY
-nr_default        nationalRailBoard-disruption           90        0       25                0  PARITY
-nr_default        nationalRailBoard-long-filters         90        0       25                0  PARITY
-nr_gadec          nationalRailBoard                      90        0       28                0  PARITY
-nr_gadec          man                                    90        0       33                0  PARITY
-nr_gadec          nationalRailBoard-no-services          90        0      211                0  PARITY
-nr_gadec          nationalRailBoard-disruption           90        0       28                0  PARITY
-nr_gadec          nationalRailBoard-long-filters         90        0       28                0  PARITY
-nr_replica        nationalRailBoard                      90        0       25                0  PARITY
-nr_replica        man                                    90        0       25                0  PARITY
-nr_replica        nationalRailBoard-no-services          90        0      236                0  PARITY
-nr_replica        nationalRailBoard-disruption           90        0       25                0  PARITY
-nr_replica        nationalRailBoard-long-filters         90        0       25                0  PARITY
-nr_swr            nationalRailBoard                      90        0      250                0  PARITY
-nr_swr            man                                    90        0        2                0  PARITY
-nr_swr            nationalRailBoard-no-services          90        0      261                0  PARITY
-nr_swr            nationalRailBoard-disruption           90        0      250                0  PARITY
-nr_swr            nationalRailBoard-long-filters         90        0      250                0  PARITY
-tfl_default       tflBoard                               88        0     1189                0  PARITY
-tfl_default       tflBoard-no-services                   88        0      942                0  PARITY
-bus_default       busBoard                               88        0      892                0  PARITY
-bus_default       busBoard-no-services                   88        0      681                0  PARITY
+nr_default        nationalRailBoard                      90        0     1193                0  PARITY
+nr_default        man                                    90        0     1059                0  PARITY
+nr_default        nationalRailBoard-no-services          90        0      973                0  PARITY
+nr_default        nationalRailBoard-disruption           90        0     1217                0  PARITY
+nr_default        nationalRailBoard-long-filters         90        0     1410                0  PARITY
+nr_gadec          nationalRailBoard                      90        0     1001                0  PARITY
+nr_gadec          man                                    90        0      869                0  PARITY
+nr_gadec          nationalRailBoard-no-services          90        0      943                0  PARITY
+nr_gadec          nationalRailBoard-disruption           90        0     1019                0  PARITY
+nr_gadec          nationalRailBoard-long-filters         90        0     1373                0  PARITY
+nr_replica        nationalRailBoard                      90        0     1047                0  PARITY
+nr_replica        man                                    90        0      915                0  PARITY
+nr_replica        nationalRailBoard-no-services          90        0      969                0  PARITY
+nr_replica        nationalRailBoard-disruption           90        0     1068                0  PARITY
+nr_replica        nationalRailBoard-long-filters         90        0     1337                0  PARITY
+nr_swr            nationalRailBoard                      90        0     1425                0  PARITY
+nr_swr            man                                    90        0     1045                0  PARITY
+nr_swr            nationalRailBoard-no-services          90        0      828                0  PARITY
+nr_swr            nationalRailBoard-disruption           90        0     1420                0  PARITY
+nr_swr            nationalRailBoard-long-filters         90        0     1425                0  PARITY
+tfl_default       tflBoard                               88        0     1203                0  PARITY
+tfl_default       tflBoard-no-services                   88        0      949                0  PARITY
+bus_default       busBoard                               88        0      896                0  PARITY
+bus_default       busBoard-no-services                   88        0      685                0  PARITY
 diagnostic        (none)                                 62        0       16                0  PARITY
 splash            splash                                 80        0        0                0  PARITY
-splash            splash-notice                          80        0        0                0  PARITY
+splash            splash-notice                          80        0        8                0  PARITY
 loading           loading                                80        0        0                0  PARITY
 message           message-comms-error                    80        0        0                0  PARITY
 message           message-auth-error                     80        0        0                0  PARITY
 sleeping          sleeping                               60        0        0                0  PARITY
 sleeping          sleeping-bounced                       60        0        0                0  PARITY
-wizard            wizard                                 80        0        0                0  PARITY
-wizard            wizard-no-ip                           80        0        0                0  PARITY
-help              help                                   80        0        0                0  PARITY
-firmware_update   firmware-update-warning                80        0        0                0  PARITY
-firmware_update   firmware-update-downloading            80        0        0                0  PARITY
-firmware_update   firmware-update-failed                 80        0        0                0  PARITY
-probe bus-credit                      61 frame(s)  PARITY
-probe bus-mech                        88 frame(s)  PARITY
-probe diagnostic-frames                2 frame(s)  PARITY
-probe formation-fit                   61 frame(s)  PARITY
-probe formation-marquee               61 frame(s)  PARITY
-probe gadec-clock-first               32 frame(s)  PARITY
-probe line-height-text                30 frame(s)  PARITY
-probe no-services-bus_default          4 frame(s)  PARITY
-probe no-services-nr_default           4 frame(s)  PARITY
-probe no-services-nr_gadec             4 frame(s)  PARITY
-probe no-services-nr_replica           4 frame(s)  PARITY
-probe no-services-nr_swr               4 frame(s)  PARITY
-probe no-services-tfl_default          4 frame(s)  PARITY
-probe tfl-credit                     116 frame(s)  PARITY
-probe tfl-mech                        88 frame(s)  PARITY
-ALL: 38 comparison(s), 3214 compared frame(s), 0 unexplained; 15 probe(s), 563 frame(s), all at PARITY; 0.4 min
-exit 0 wall 22 s
+wizard            wizard                                 80        0        5                0  PARITY
+wizard            wizard-no-ip                           80        0        5                0  PARITY
+help              help                                   80        0       25                0  PARITY
+firmware_update   firmware-update-warning                80        0        2                0  PARITY
+firmware_update   firmware-update-downloading            80        0      390                0  PARITY
+firmware_update   firmware-update-failed                 80        0        3                0  PARITY
+firmware_update   firmware-update-success                80        0       10                0  PARITY
+ALL: 39 comparison(s), 3294 compared frame(s), 0 unexplained; 21 probe(s), 1238 frame(s), all at PARITY
 ```
 
-**Time windows.** Two sets are valid only for part of a run, which `tools/parity/windows.json`
-records:
-- `sleeping` is the sleep clock before its first bounce, so 0–59.999 s;
-- `sleeping-bounced` is the clock after it, so 60.001–119.999 s.
+All 21 probes are at parity: `bus-credit`, `bus-mech`, `clock-box-quirk-21`,
+`diagnostic-frames`, `formation-fit`, `formation-icons-quirk-11`, `formation-marquee`,
+`gadec-boxes-quirk-43`, `line-height-text`, `list-paging-quirk-4`, `marquee-cadence`,
+`no-services-*` (six), `plat-box-quirk-23`, `tfl-credit`, `tfl-mech`, `wifi-blink`.
+`validate` passes with the five known `U8G2GL_OFF_PANEL` warnings (SWR's list and clock, Default's
+message line, the third message line on Message and Firmware update).
 
-A time outside a set's window is skipped and reported as skipped, never as a mismatch.
+"Max raw" is large on the departures screens because the built-ins differ from the board
+deliberately (the marquee speed, flush right alignment, the attribution); "max unexplained" is what
+counts. **Time windows:** `sleeping` is valid for 0–59.999 s and `sleeping-bounced` for
+60.001–119.999 s (`tools/parity/windows.json`); a time outside a set's window is skipped, never
+judged.
 
-## 3. What it took
+### The remaining expected entries, by cause
 
-### Widgets
+Each entry is in `tools/parity/expected/<screen>.json` with its firmware line.
 
-All the widgets are U8G2GL C++ widgets in `widgets/`. Each one ports its legacy widget line
-for line, quirks included, through one shared port of the legacy `drawText()`
-(`widgets/db_legacy/`).
+**The reference differs from the firmware** (U8G2GL matches the firmware; each backed by a probe):
 
-| Widget | Replaces | Why C++ |
+| Entry | Screens | What | Probe |
+|---|---|---|---|
+| `font-height-all` | Default, Replica, SWR, TfL, Bus | The firmware draws text in the all-glyph font height; layoutsim in U8G2's default | `line-height-text` |
+| `no-services-label` | the six departures screens | The board shows the no-data label with no services; layoutsim never runs board code | `no-services-*` |
+| `attribution-first` | TfL, Bus | The board shows the attribution first; layoutsim starts with the first message | `tfl-credit`, `bus-credit` |
+| `board-columns` | TfL, Bus | The boards' own four cells, not layoutsim's five | `tfl-mech`, `bus-mech` |
+| `corner-boxes-filled` | Diagnostic | The firmware fills the corner boxes | `diagnostic-frames` |
+
+**A quirk the owner chose to fix, or a pixel accident the built-in drops:**
+
+| Entry | Screens | What | Probe |
+|---|---|---|---|
+| `marquee` | the departures screens | Quirk 7, fixed: the built-in scrolls at an exact 25 px/s; the board's speed depends on its frame rate | `marquee-cadence`, `tfl-credit`, `bus-credit` |
+| `formation-icons-cycle` | SWR | Quirk 11, fixed: the facility icons cycle every 1.5 s | `formation-icons-quirk-11` |
+| `no-data-alone` | SWR | Quirk 25, fixed: with no services only the no-data label shows | `no-services-nr_swr` |
+| `build-line-downloading` | Firmware update | Quirk 37, fixed: the build line while downloading | none (one 11 px row of text, one set) |
+| `cell-right-flush`, `clock-right-flush` | NR screens | Quirks 6 and 17, dropped: right-aligned text ends flush with its box, not 1 px short | none (the right-aligned column only) |
+| `zero-width-first-column` | Gadec, Replica | Quirk 26, kept: a 0-wide column hides its cell whole | none |
+
+**U8G2GL's built-ins, where they are cleaner than the board:**
+
+| Entry | Screens | What |
 |---|---|---|
-| `wd_service_list` | serviceListWidget | **Layout + C++ since DB-2 WO5b**: a `<view>` of a fixed pool of three row slots, each a `u8g2gl_obj` container of five `u8g2gl_label`s (`dots`, one per column); the class lays the cells out from the instance's `<column>`s (static children, A12) in `on_view_ready()`, fills the slots from its `<data>` rows (`refresh_text()` where a commit rewrites a row in place) and moves them to page a row at a time and sweep back, with the legacy dwell and duration. The tree clips the slots to the list's box (quirk 4, fixed). No drawing code. Three slots hold two rows a page and the row scrolling in. Right-aligned cells end flush (quirk 6, dropped); a 0-wide column hides its cells, at x 0 too; the label's dots keep whole glyphs and the whole "..." in the column. Display-level rows ([INTERFACES.md](INTERFACES.md)) |
-| `wd_message_carousel` | scrollingMessagePoolWidget + scrollingTextWidget | **Layout + C++ since DB-2 WO4b**, renamed from `wd_message_pool`: a `<view>` of one `u8g2gl_label` (`scroll_circular`, 25 px/s); the class holds the messages (`<data>` rows of `text` only, in the order to show them: the `pool` field is gone) and, on the label's `SCROLL_CYCLE`, shows the next, the interleaved text between messages. `interleaved` is bound through a generated binding (`prop=`). Messages and the interleaved text strictly alternate (quirk 8 gone with the pools); the marquee's speed no longer depends on the frame rate (quirk 7, fixed). Display-level props ([INTERFACES.md](INTERFACES.md)) |
-| `wd_location_filters` | locationAndFiltersWidget | **Layout + C++ since DB-2 WO4b**: a `<view>` of two `u8g2gl_label`s, the name (`dots`) and the filters (`scroll_circular`, 25 px/s); the class only measures the name (its UTF-8 width + 4 px, at most `max_location_pct` of the box: quirk 9, fixed) and sets the labels' boxes, in its `render()`, so a change shows on the same frame. The split depends on the measured width, which a layout cannot express ([D-7]). `location` and `filters` are bound through generated bindings (`prop=`). The gap before the filters come round is the built-in's, 30 px (quirk 10). Display-level props ([INTERFACES.md](INTERFACES.md)) |
-| `wd_weather` | weatherWidget | **Layout only since DB-2 WO3b**: a `<view>` of two `u8g2gl_glyph`s filling the box, centred at its top, a day table (`" ACEFGHI"`) and a night table (`" BDEFGHI"`), each choosing its icon by `weather_condition` (`bind_index`) and hidden by `weather_is_night` (`bind_flag_if_eq`). Display-level props ([INTERFACES.md](INTERFACES.md)). No C++ |
-| `wd_wifi_status` | wifiStatusWidget | **Layout + C++ since DB-2 WO3b**: a `<view>` of the level glyph (`"01234"`) and the cross (`X`); the class holds only the setters and the blink (steady for 30 s after disconnecting, then blinking). `connected` and `signal` are bound through generated bindings (`prop=` on `<bind>`). Display-level props ([INTERFACES.md](INTERFACES.md)) |
-| `wd_train_formation` | trainFormationWidget | A variable coach count, a mode machine, pixel arithmetic: **C++ only**, cleaned up in DB-2 WO5b. The facility icons cycle every 1.5 s (quirk 11, fixed); one coach width, 15 px, decides the marquee and draws (quirk 12, fixed); the nose's rise is kept (quirk 13); it clips to its box with U8G2GL's `u8g2gl_nested_clip`, which restores the clip, and draws text with U8G2 directly, not through `db_legacy/` (deleted). Display-level rows ([INTERFACES.md](INTERFACES.md)) |
-| `wd_clock` | clockWidget | **Replaced in DB-2 WO2b** by U8G2GL's `u8g2gl_clock`: every clock states its `align`, right-aligned clocks end flush, and Gadec's and Replica's boxes hold the whole time. No C++ |
-| `wd_text` | labelWidget, layout `text` primitives, the system boards' `drawText()` | **Replaced in DB-2 WO2b** by U8G2GL's `u8g2gl_label` (`valign`, `align`, `long_mode="dots"` for `truncate`), with the `board_text` style (transparent glyphs) from `globals.xml`. No C++ |
-| `wd_progress_bar` | progressBarWidget | **Layout only since DB-2 WO2b**: a `<view>` of a `u8g2gl_label` (the message, centred, `dots`) above an unframed, solid, 2 px `u8g2gl_progress_bar` at the box's foot; the text and percent reach them through `type="subject"` props. No C++ |
+| `box-last-column`, `box-last-row` | most screens | A label is clipped to its whole box, so its last column and row draw (quirk 5: the board's clip was 1 px short) |
+| `dots-shortening` | SWR | A4: the label keeps the longest prefix whose width with "..." fits, so "Alderley Ed..." is whole; the board drew "Alderley Edg..." and clipped the dots |
+| `centre-drawn-extent` | Default, Gadec, Replica, SWR | A14: a centred cell whose first glyph has a left bearing ('11', '10th') sits 1 px right of the board's, which counted the bearing twice (`getUTF8Width()`) |
 
-The built-ins are used where they match: `u8g2gl_line`, `u8g2gl_box`, `u8g2gl_xbm` (the
-Gadec logo) and `u8g2gl_obj` containers. The fonts are the 12 legacy BDFs through `<bdf>`; their
-compiled bytes equal the legacy `fonts.cpp`.
+DB-2 WO6b also re-baselined the probes for A14: the TfL/Bus probes' `dots-shortening` entry for
+the 16 px ordinal column is gone ("1..." now fits, as the board drew it), and Bus's 25 px column
+now fits "11:..." where the board drew "11..." (`dots-drawn-extent`, in the probes that use
+layoutsim's cells).
 
-### What DB1-GAPS took away (WO7)
+## 6. The quirks
 
-U8G2GL 0.31.0 (runtime 0.18.0) fixed gaps 1, 3, 9 and 13, and DB-1 dropped its workarounds
-with **no change to any parity number** except the probes removed and added:
+The legacy code's surprises, numbered as in the DB-1 reports, each with its final mark: **fixed**
+(the screens or a built-in now do it right), **kept** (it is the look), **contract** (the fix is the
+application's data layer, written in [INTERFACES.md](INTERFACES.md) and shown in the sample sets),
+**doesn't matter** (whatever the simplest U8G2GL build gives), or **open**.
 
-- **Off-panel geometry (gap 1).** `box_height` is gone from `wd_service_list`, `wd_text` and
-  `wd_clock`. Every element keeps the legacy layout's height, and `validate` gives a
-  `U8G2GL_OFF_PANEL` warning, not an error, for each one that runs past the panel: SWR's list
-  (3 px) and clock (3 px), Default's message line (1 px), and the third message line on Message
-  and Firmware update (4 px each). Those are its only warnings. The line ends at x 255 (the JSON
-  has 256), the TfL/Bus no-data label widths and Message's fourth line (wholly below the panel)
-  are as before.
-- **The clock's clip (gap 9).** `wd_clock` no longer widens the clip itself. Gadec's and
-  Replica's clocks, whose last seconds digit lies past the box, set `overflow="visible"`.
-- **The clock in the harness (gap 3).** The test-run harness now advances a time subject from
-  its sample value by whole elapsed seconds, the same rule as the legacy side's pinned host
-  clock. The harness-cause clock entries (`clock-after-first-minute`,
-  `seconds-clock-after-first-second`, and the probes' own `seconds-after-first-second`) and the
-  `clock-digits` probe that backed them are gone: the clocks are compared at every second.
-- **What the clock entries had hidden.** On Gadec, the list's box overlaps two rows of the
-  clock's, and during the list's scroll layoutsim shows the list there where U8G2GL shows the
-  cleared clock box. It is a legacy quirk, not a U8G2GL defect (quirk 43): a firmware-cause
-  entry, `list-over-clock`, backed by the probe `gadec-clock-first` (the clock first in
-  document order, as layoutsim draws it: raw 0 through the scrolls).
-- **Sets fit their screens (gap 13).** The 13 system sets name their screen in `"screens"`
-  (written by `tools/samples/system-sets.mjs`). The departures sets' rows already name theirs.
+| # | Quirk | Source | Mark |
+|---|---|---|---|
+| 1 | The list's dwell timer uses 0 as "unset" | `serviceListWidget.cpp:191` | doesn't matter (the class keeps it) |
+| 2 | Rows are pitched at 13 px whatever the font | `serviceListWidget.cpp:179` | kept |
+| 3 | One extra row drawn during a row scroll, not the sweep | `serviceListWidget.cpp:272` | doesn't matter |
+| 4 | A cell's clip is the widget's height, so a scrolling row draws over the footer | `drawingPrimitives.cpp:138-139` | fixed, WO5b (the tree clips the slots; probe `list-paging-quirk-4`) |
+| 5 | Clips are 1 px short, so a box's last column and row never draw | `drawingPrimitives.cpp:138` | doesn't matter (the built-ins draw them) |
+| 6 | Right-aligned text ends 1 px short | `drawingPrimitives.cpp:128` | doesn't matter (dropped, WO2b) |
+| 7 | Marquee speed depends on the loop's rate | `scrollingTextWidget.cpp:108` | fixed, WO4b |
+| 8 | The interleaved message shows twice after the last pool message | `scrollingMessagePoolWidget.cpp:77, 112` | doesn't matter (strict alternation, WO4b) |
+| 9 | Messages measured with `getStrWidth()`, not UTF-8 | `scrollingTextWidget.cpp:125, 163` | fixed, WO4b |
+| 10 | Filters wrap 20 px past their end, messages 30 | `locationAndFiltersWidget.cpp:100` | doesn't matter (the built-in's 30 px) |
+| 11 | The formation's icons never cycle | `trainFormationWidget.cpp:148` | fixed, WO5b |
+| 12 | The formation's marquee test and drawing use different widths | `trainFormationWidget.cpp:84` | fixed, WO5b |
+| 13 | The nose rises 3 px above the body; the marquee clip is 1 px wide | `trainFormationWidget.cpp:97, 111` | kept |
+| 14 | The WiFi disconnect timer uses 0 as "unset" | `wifiStatusWidget.cpp:65` | fixed, WO3b |
+| 15 | Default's message box runs off the panel | `layoutDefault.json` | doesn't matter |
+| 16 | The colon blinks from t = 0 | `clockWidget.cpp:64` | doesn't matter |
+| 17 | A right-aligned clock ends 1 px short | `clockWidget.cpp:161` | doesn't matter (dropped, WO2b) |
+| 18 | The seconds sit on their box's bottom | `clockWidget.cpp:175` | doesn't matter |
+| 19 | Vertical centring can go above the box | `clockWidget.cpp:168` | doesn't matter |
+| 20 | The seconds' colon never blinks | `clockWidget.cpp:205` | kept |
+| 21 | Gadec's and Replica's last seconds digit lies past its box | `clockWidget.cpp` | fixed, WO2b (wider boxes) |
+| 22 | Gadec's clock alignment is never initialised | `clockWidget.hpp:47` | fixed, WO2b |
+| 23 | SWR's "Plat" has its "t" clipped | `layoutSWR.json` | fixed, WO2b |
+| 24 | SWR's list and clock run off the panel | `layoutSWR.json` | doesn't matter |
+| 25 | SWR's message line and no-data label share a box and both draw | `layoutSWR.json`, `NationalRailBoard::render()` | **fixed, WO6b** (the screen hides the message line with no services) |
+| 26 | One-row NatRailSmall9 lists keep the 13 px pitch; 0-wide columns hide cells | `serviceListWidget.cpp:179` | kept (whole since WO5b) |
+| 27 | TfL's/Bus's credit line is shown once, never again | `tflBoard.cpp:88`, `busBoard.cpp:92` | **contract, WO6b** (the data layer lists it as the last message) |
+| 28 | TfL's and Bus's clock alignment is never initialised | `clockWidget.hpp:47` | fixed, WO2b |
+| 29 | TfL's/Bus's no-data box runs off the panel | the JSONs | doesn't matter |
+| 30 | TfL writes "1 mins" | `tflDataSource.cpp:256` | **contract, WO6b** ("1 min") |
+| 31 | TfL/Bus lists pitched at 13 | `serviceListWidget.cpp:179` | kept |
+| 32 | The message title buffer is 32 bytes, so the update title is cut | `messageBoard.hpp:39` | open (approved as fix, in no DB-2 work order; the sets still cut it) |
+| 33 | Success's restart line ("The board will restart in N seconds...") is cut by the panel. It is the third body line, at y 58, like Warning's "* DO NOT REMOVE ..." (DB-1's note said the fourth; `setContent()`'s fifth argument is line 3) | `firmwareUpdateBoard.cpp:172-175`, `messageBoard.cpp:86-92` | **open** (a layout decision for the owner; set `firmware-update-success` shows it) |
+| 34 | The third line reaches row 63 only through the clip | `drawingPrimitives.cpp:139` | doesn't matter |
+| 35 | The "checkerboard" progress bar is solid | `progressBarWidget.cpp:191-192` | kept |
+| 36 | The build line never shows the build serial (`#ifdef BUILD_TIME` tests a variable) | `displayManager.cpp:318`, `appContext.cpp:450` | **contract, WO6b** (`build_label` carries the serial) |
+| 37 | The firmware update board is never given its context, so draws no build line | `displayManager.cpp:398-403` | **contract, WO6b** (the build line while downloading; entry `build-line-downloading`) |
+| 38 | The wizard's stage counter draws nothing | `wizardBoard.cpp:69` | doesn't matter |
+| 39 | The sleep clock first moves after 60 s | `sleepingBoard.cpp:76` | kept |
+| 40 | Nothing calls `setWarningIcon()` | `messageBoard.cpp` | doesn't matter |
+| 41 | Nothing sets the splash notice | `splashBoard.cpp` | doesn't matter |
+| 42 | The help board keeps its callers' line pointers | `helpBoard.cpp:48` | kept |
+| 43 | Gadec's list box overlaps its clock box | `layoutGadec.json` | fixed, WO5b (box sizes; probe `gadec-boxes-quirk-43`) |
 
-### What the application must set
+## 7. The C++, DB-1 → DB-2
 
-These are the application-code side of a migration: what each legacy board does today in C++.
-All of them are subjects in `globals.xml`, or rows through the generated facades.
-
-| Area | Subjects (or rows) | Set by, today |
+| | DB-1 | DB-2 |
 |---|---|---|
-| Header | `station_name`, `station_filters` ("to X [Plat N]"), `clock_time` (via a `u8g2gl_wall_clock`) | the NR/TfL/Bus boards' `updateData()` |
-| Status icons | `weather_condition` (an enum), `weather_is_night`, `wifi_connected`, `wifi_signal` (0–4): display-level values, with the OpenWeather and dBm translations in [INTERFACES.md](INTERFACES.md) | the weather client, WiFi |
-| Services | rows of `row0` (the first service) and `services` (the rest); `has_services`; `no_data_text` ("Loading data..." before the first update) | `populateServices()`, `render()` |
-| Messages | rows of `messages` (`pool`, `text`), in carousel order: a run of rows per pool, the pools in priority order (`prioritiseRss`); `first_service_calling` (calling points, "Last seen at", else the attribution) | the boards' `onActivate()`/`updateData()` |
-| SWR | `platform` (the filter, else "A"); rows of `formation` | `updateData()` |
-| Row 0's via | re-fill `row0` with the via text every 4 s | `NationalRailBoard::tick()` |
-| Splash, Loading | `splash_notice`; `loading_heading`, `progress_text`, `progress_percent`, `build_label` ("Build: …") | `appContext` boot sequence |
-| Message, Firmware update | `message_header`, `message_title`, `message_line_1`–`4`, `message_warning`, `firmware_downloading`; the sentences composed as the boards compose them | `getSystemBoard()`, the OTA callbacks |
-| Help, Wizard | `help_title`, `help_line_1`–`5`; `wizard_join_line`, `wizard_browse_line` | `getSystemBoard()` |
-| Sleeping | `sleep_time_text`, `sleep_date_text`, `sleep_offset_x`, `sleep_offset_y` (a new random offset every 60 s) | `SleepingBoard::tick()`/`render()` |
-| Which screen | switching screens (a board, its error/help screens, the system screens) | `DisplayManager` |
+| Widgets with C++ | 9, plus `db_legacy/` | 5 |
+| Widgets that draw | 9 | 1 (`wd_train_formation`) |
+| C++ lines | 1,745 | 867 |
 
-`tools/samples/system-sets.mjs` shows, for each system state, exactly what the application
-must compose.
+By stage (DB-2's work orders): WO2b, the text, clock and progress bar, 416 → 0; WO3b, the icons,
+243 → 81; WO4b, the header and message line, 460 → 223; WO5b, the list and formation, 626 → 570
+(`db_legacy/` 140 → 0); WO6b, the list on A13, 331 → 324.
 
-### Row 0
+## 8. Lessons
 
-The legacy board fills **both** list widgets with every service, and each widget's
-`skipRows`/`maxRows` picks its part. In U8G2GL a collection's rows are each instance's own
-storage. So **the application splits**: `row0` gets the first service and `services` gets
-the rest. Feeding the whole list to a one-row instance would overflow its capacity. The split
-is the same on all six departures screens.
+- **A built-in that lacks a feature is cheaper to extend than to work round.** Every DB-2 addition
+  is small and general, and each removed C++ from the board.
+- **Prefer the clean behaviour over the legacy accident, and write the difference down.** Most
+  remaining expected entries are U8G2GL being more regular than the board.
+- **A container should carry its contents.** Without A13 the list class moved 18 elements by hand,
+  and an application that committed rows while the screen was hidden would have split slots from
+  their labels.
+- **Measure text as it is drawn.** A width that counts a glyph's bearing twice moves centred text
+  and refuses "..." that fits.
+- **Broad expected entries need proof, and tight regions.** The TfL/Bus `dots-shortening` entry
+  also hid quirk 26 in the `line-height-text` probe; removing it showed the difference, which now
+  has its own entry.
+- **Compile the real code when you can.** The firmware reference needed six small stubs and no
+  change to legacy source, and makes the system screens' parity exact.
+- **Timing is data.** Both sides get the same frame times, so every animation compares exactly.
 
-## 4. The quirks
+## 9. What a real migration still needs
 
-The legacy code's surprises are matched because "match the firmware" means matching them.
-Here they are, numbered as in the reports, with a recommendation for each. **The owner
-decides.**
-
-| # | Quirk | Source | Fixing it would | Recommend |
-|---|---|---|---|---|
-| 1 | The service list's dwell timer uses 0 as "unset", so a dwell started at t = 0 restarts a frame later | `serviceListWidget.cpp:191` | turn the first page ~17 ms sooner | doesn't matter |
-| 2 | Rows are pitched at 13 px whatever the font | `serviceListWidget.cpp:179, 267, 291` | tighten the NatRailSmall9 lists (Gadec, Replica, SWR) | keep (it is the look) |
-| 3 | One extra row is drawn during a row scroll but not during the reset sweep | `serviceListWidget.cpp:272` | nothing visible | doesn't matter |
-| 4 | A cell's clip is the widget's height, so a scrolling row draws over the footer rule | `drawingPrimitives.cpp:138-139` | stop the overdraw mid-scroll | fix; **fixed, DB-2 WO5b** (the tree clips the list's row slots to its box; probe `list-paging-quirk-4`) |
-| 5 | Clips are written `x + w - 1` though U8G2's corner is exclusive, so a box's last column and row are never drawn | `drawingPrimitives.cpp:138` and the widgets | add one pixel inside each box | doesn't matter |
-| 6 | Right-aligned text ends 1 px short of its box | `drawingPrimitives.cpp:128` | move the expected column 1 px | keep (deliberate); **dropped, DB-2 WO2b** |
-| 7 | Marquee speed depends on how often the loop runs (a pixel once 40 ms have passed) | `scrollingTextWidget.cpp:108`, `locationAndFiltersWidget.cpp` | give every device the same speed | fix |
-| 8 | After the last pool message the interleaved message shows twice | `scrollingMessagePoolWidget.cpp:77, 112` | alternate strictly | doesn't matter |
-| 9 | Messages are measured with `getStrWidth()`, not the UTF-8 width | `scrollingTextWidget.cpp:125, 163` | scroll non-ASCII messages their full length | fix |
-| 10 | Filters wrap 20 px past their end, messages 30 | `locationAndFiltersWidget.cpp:100`, `scrollingTextWidget.cpp:103` | consistency only | doesn't matter |
-| 11 | The formation's facility icon never cycles (`currentTickMs` is never advanced) | `trainFormationWidget.cpp:148` | cycle icons every 1.5 s, as intended | fix; **fixed, DB-2 WO5b** (probe `formation-icons-quirk-11`) |
-| 12 | The formation's marquee test (`tick()`) and drawing (`render()`) use different coach widths | `trainFormationWidget.cpp` `tick()` vs `:84` | make the marquee decision consistent | fix; **fixed, DB-2 WO5b** (one width, 15 px, for both: the decisions already agreed, so no pixel moves) |
-| 13 | The formation's nose rises 3 px above the body; the marquee clip is 1 px wider than the box | `trainFormationWidget.cpp:111, 97` | keep the nose in the body's band | keep (it is the look) |
-| 14 | The WiFi disconnect timer uses 0 as "unset" | `wifiStatusWidget.cpp:65` | time a disconnection at t = 0 a frame sooner | doesn't matter; **fixed, DB-2 WO3b** (its own flag; probe `wifi-blink`) |
-| 15 | Default's message line box runs a row off the panel | `layoutDefault.json` | nothing visible | doesn't matter |
-| 16 | The colon blinks from t = 0, not in step with the seconds | `clockWidget.cpp:64` | blink on the second | doesn't matter |
-| 17 | A right-aligned clock ends 1 px short | `clockWidget.cpp:161` | move SWR's clock 1 px | keep; **dropped, DB-2 WO2b** |
-| 18 | The seconds sit on their box's bottom, not the baseline | `clockWidget.cpp:175` | move SWR's seconds to the digits' baseline | doesn't matter; **accepted, DB-2 WO2b** |
-| 19 | Vertical centring can go above the box | `clockWidget.cpp:168` | nothing on these layouts | doesn't matter |
-| 20 | The seconds' colon never blinks | `clockWidget.cpp:205` | blink it too | keep |
-| 21 | The clock draws unclipped; Gadec's and Replica's last seconds digit lies past its box | `clockWidget.cpp` render | cut the digit unless the boxes widen | fix (widen the layouts' clock boxes); **fixed, DB-2 WO2b** |
-| 22 | Gadec's clock alignment is never initialised | `clockWidget.hpp:47` | make it defined (left, as observed) | fix (undefined behaviour); **fixed, DB-2 WO2b** |
-| 23 | SWR's "Plat" (19 px) is centred in an 18 px box and its "t" clipped | `gen_layout_cpp.py:224`, `layoutSWR.json` | show the whole "t" | fix (widen the box); **fixed, DB-2 WO2b** |
-| 24 | SWR's list and clock boxes run off the panel | `layoutSWR.json` | nothing visible | doesn't matter |
-| 25 | SWR's message line and no-data label share one box and both draw | `layoutSWR.json`, `NationalRailBoard::render()` | show only the label when there are no services | fix |
-| 26 | One-row NatRailSmall9 lists keep the 13 px pitch; 0-width columns hide cells | `serviceListWidget.cpp:179`, the JSONs | (as 2) | keep |
-| 27 | TfL's/Bus's credit line is shown once, then never again | `tflBoard.cpp:88`, `busBoard.cpp:92` | show it again each cycle | fix (attribution terms likely expect it) |
-| 28 | TfL's and Bus's clock alignment is never initialised | `clockWidget.hpp:47` | make it defined | fix (undefined behaviour); **fixed, DB-2 WO2b** |
-| 29 | TfL's/Bus's no-data label box runs off the panel | the JSONs | nothing visible | doesn't matter |
-| 30 | TfL writes "1 mins" | `tflDataSource.cpp:255-256` | read "1 min" | fix |
-| 31 | TfL/Bus lists pitched at 13 | `serviceListWidget.cpp:179` | (as 2) | keep |
-| 32 | The message title buffer is 32 bytes: the update title prints "A new version of the Departures" | `messageBoard.hpp:39` | show the sentence | fix |
-| 33 | The message board's fourth line is drawn at y 68, below the panel. The firmware update's SUCCESS state puts "The board will restart in N seconds..." there, so it never shows. (WO5-REPORT.md says the warning and the auth error use it; they fill only three lines) | `messageBoard.cpp` `render()`, `firmwareUpdateBoard.cpp` `render()` | show four lines | fix |
-| 34 | The third line reaches row 63 only through the `y + h - 1` clip | `drawingPrimitives.cpp:139` | — | doesn't matter |
-| 35 | The "checkerboard" progress bar is solid (the draw colour stays 1) | `progressBarWidget.cpp:191-192` | a dotted bar | keep (solid reads better) |
-| 36 | The build line shows `__DATE__ __TIME__`, never the build serial (`#ifdef BUILD_TIME` tests a variable) | `displayManager.cpp:318` | show the serial | fix |
-| 37 | The firmware update board's context is never set and never initialised | `displayManager.cpp:398-403`, `firmwareUpdateBoard.cpp:156` | defined behaviour; a build line while downloading | fix (undefined behaviour) |
-| 38 | The wizard's stage counter cycles but draws nothing | `wizardBoard.cpp:69` | — | doesn't matter (dead code) |
-| 39 | The sleep clock first moves after 60 s | `sleepingBoard.cpp:76` | — | keep |
-| 40 | Nothing calls `setWarningIcon()` | `messageBoard.cpp` | — | doesn't matter |
-| 41 | Nothing sets the splash notice | `splashBoard.cpp` | — | doesn't matter |
-| 42 | The help board keeps its callers' line pointers | `helpBoard.cpp:48` | copies | keep (safe today) |
-| 43 | Gadec's list box (y 41–54) overlaps rows 53–54 of its clock box (y 53–63). A full `render()` draws the clock last, which blanks its box over the list; a list animation frame clips to the list's box, blanks it and redraws the list, so during a scroll those two rows show the list until the clock's next redraw (each second at most). U8G2GL redraws whole frames in document order, so it always shows the clock's box | `serviceListWidget.cpp:252-254`, `clockWidget.cpp:180`, `layoutGadec.json` | make every frame look like a full render: redraw the clock after a list animation frame, or stop the boxes overlapping. The list cannot simply end at row 52: at 12 px it holds no 13 px row, so it would stop paging; the clock would have to move or shrink instead | fix (redraw the clock after a list animation frame; it keeps the layout); **fixed, DB-2 WO5b**, by box sizes instead: the list is 13 px (y 41–53, one row), the clock starts at y 54, so nothing overlaps (probe `gadec-boxes-quirk-43`) |
-
-## 5. The gaps in U8G2GL
-
-Every gap found, across the three stages. **No schema change was needed, and nothing
-blocked the work.** **DB1-GAPS** fixed gaps **1, 3, 9 and 13** in U8G2GL 0.31.0 (runtime
-0.18.0), merged as PR #72; DB-1 WO7 then removed their workarounds (section 3).
-
-| # | Gap | Screens | Class | Severity | Workaround in DB-1 |
-|---|---|---|---|---|---|
-| 1 | Geometry off the panel is refused; legacy layouts use it, and the box's height drives drawing | Default, SWR, TfL, Bus, Message | CLI (validator) | medium | **Fixed in U8G2GL 0.31.0**: a `U8G2GL_OFF_PANEL` warning, drawing clipped at the panel. `box_height` removed; the elements keep their legacy heights (Message's fourth line, wholly off the panel, still omitted) |
-| 2 | **Withdrawn.** Reported in stage 1 as "U8G2GL draws in the all-glyph font height, the firmware in 'text'". The firmware sets the all-glyph height itself (`displayManager.cpp:100`); it was layoutsim, the reference, that used 'text'. WO5 found it and moved the widgets to the firmware's setting | — | — | — | — |
-| 3 | The test-run harness has no wall clock, so a time subject never advances in a run | every clock | CLI | medium | **Fixed in U8G2GL 0.31.0**: the harness advances time subjects. The clock entries and `clock-digits` removed |
-| 4 | No CLI command runs the test-run harness or renders a screen at given times | the harness | CLI | low | `parity.mjs` imports the CLI's `dist/` modules |
-| 5 | `<bdf src>` must be inside the project; `validate` passes one outside that `generate` refuses | fonts | owner (asset policy) + CLI | medium | copies in `fonts/` with a refresh note |
-| 6 | The design server and Run cannot be pointed at a U8G2 checkout | designer | CLI | low | served from a tree copy |
-| 7 | A sample set fills only an element's one `<data>` | message lines | schema (owner) | low | one `<data>` with a `pool` field |
-| 8 | No API to read and restore the clip | every DB-1 widget | runtime | low | the widgets read `u8g2_t`'s clip |
-| 9 | Every element is clipped to its bounds; the firmware's clock draws past its box | Gadec, Replica | runtime | medium | **Fixed in runtime 0.18.0**: `overflow="visible"` on those two clocks; `wd_clock`'s own clip widening removed |
-| 10 | Collection widgets preview empty in the widget context; an unplaced widget only in a free frame | designer | designer (E-4b) | low | probes |
-| 11 | The reference's own differences (no board code, primitives first, solid glyphs, `drawStr()` text, 'text' font height) | all | not U8G2GL | — | the firmware ruling, expected entries and probes |
-| 12 | Board behaviour is application code (row 0, via, the interleaved message, platform "A", no-data text, screen switching) | departures | application | — | subjects and facades (section 3) |
-| 13 | Sample sets are project-wide, not scoped to screens | all | designer / schema (owner) | low | **Fixed in U8G2GL 0.31.0** (design-time only, no schema change): the system sets name their screens; Run checks 51 cases (section 1) |
-| 14 | Bound geometry is container-relative; an element's own x/y do not offset it | Sleeping | schema (owner) | low | a container per bound pair |
-| 15 | `u8g2gl_progress_bar` has no unframed bar | Loading, Firmware update | runtime | low | `wd_progress_bar` |
-| 16 | `<xbm src>` reads only inside the project | Splash | owner (as 5) | low | a copy in `assets/` |
-
-## 6. Lessons
-
-- **Check the reference against the firmware's own setup code.** Stages 1 and 2 matched
-  layoutsim pixel for pixel, yet three elements were wrong for the firmware. The firmware's
-  `DisplayManager::begin()` sets the all-glyph font height, and layoutsim does not. Only
-  reading the firmware's setup code, while building the firmware reference in WO5, caught it.
-  A reference is a claim about the firmware that has to be verified, not assumed.
-- **Compile the real code when you can.** The firmware reference needed six small stubs and
-  no change to legacy source. It found nothing wrong in U8G2GL and made the system screens'
-  parity exact: raw 0, not "explained".
-- **Broad expected entries need proof.** An entry that masks a whole list or message line at
-  every time can hide anything. Each one now names a committed probe that removes the
-  difference and shows the rest at parity, and the harness refuses the entry if that probe
-  fails.
-- **Port line for line, quirks included, then list them.** Matching first and fixing later
-  keeps the comparison honest and gives the owner one decision table (section 4) instead of
-  silent changes.
-- **Timing is data.** The legacy widgets step once per loop call; the harness gives both sides
-  the same frame times, so every animation compares exactly. Sets that exist only at some
-  times need windows (section 2).
-- **Where U8G2GL clips or validates more strictly than the legacy code**, a faithful port
-  needs a workaround (`box_height`, the clock's clip). Those were the gaps worth fixing first,
-  and DB1-GAPS fixed them.
-- **An expected entry can hide more than it says.** The Gadec seconds-clock entry covered the
-  whole clock box from 1 s on, so it also covered an unrelated difference (quirk 43) that only
-  appeared once the entry was removed. Keep entries' regions and times as tight as the
-  difference they describe.
-
-## 7. What a real migration still needs
-
-1. **The application code** that sets the subjects and fills the rows (section 3). This
-   replaces the legacy boards' drawing calls, the screen switching in `DisplayManager`, and the
-   data plumbing into widgets, with a `u8g2gl_wall_clock` for `clock_time`.
-2. **The foundation integration.** The U8G2GL runtime in `esp32-app-foundation` is held as a
-   draft stack until cut-over (R10).
-3. **Hardware testing** on the SSD1322 panel: timing under the real loop (quirk 7), flash and
-   RAM against the budget `generate` reports, and the real data sources. DB-1 used no hardware
-   and no live data.
-4. **The owner's decisions:** the quirks (section 4) and the owner-class gaps (5, 7, 13, 14, 16).
+1. **The application code** that publishes the subjects and rows ([INTERFACES.md](INTERFACES.md)),
+   with a `u8g2gl_wall_clock` for `clock_time`, in place of the legacy boards' drawing calls and
+   `DisplayManager`'s screen switching. The firmware (`modules/`) is unchanged by DB-2.
+2. **The foundation integration:** the U8G2GL runtime in `esp32-app-foundation` is held as a draft
+   stack until cut-over.
+3. **Hardware testing** on the SSD1322 panel: timing under the real loop, flash and RAM against
+   the budget `generate` reports, the real data sources.
+4. **The owner's open decisions:** quirks 32 and 33.
