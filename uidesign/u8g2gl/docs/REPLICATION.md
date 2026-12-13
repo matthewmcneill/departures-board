@@ -252,7 +252,8 @@ Each entry is in `tools/parity/expected/<screen>.json` with its firmware line.
 |---|---|---|
 | `box-last-column`, `box-last-row` | most screens | A label is clipped to its whole box, so its last column and row draw (quirk 5: the board's clip was 1 px short) |
 | `dots-shortening` | SWR | A4: the label keeps the longest prefix whose width with "..." fits, so "Alderley Ed..." is whole; the board drew "Alderley Edg..." and clipped the dots |
-| `centre-drawn-extent` | Default, Gadec, Replica, SWR | A14: a centred cell whose first glyph has a left bearing ('11', '10th') sits 1 px right of the board's, which counted the bearing twice (`getUTF8Width()`) |
+
+Centred text matches the board: U8G2GL centres a text's lit pixels (from the first glyph's left bearing to its last lit column), as U8G2's balanced width did, so a centred '11' or '10th' sits where the board drew it.
 
 DB-2 WO6b also re-baselined the probes for A14: the TfL/Bus probes' `dots-shortening` entry for
 the 16 px ordinal column is gone ("1..." now fits, as the board drew it), and Bus's 25 px column
