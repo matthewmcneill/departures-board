@@ -6,7 +6,7 @@
   "values": {
     "firmware_downloading": false,
     "message_header": "Firmware Update",
-    "message_title": "The firmware update has complet",
+    "message_title": "The firmware update has completed successfully.",
     "message_line_1": "For more information visit the URL below:",
     "message_line_2": "github.com/gadec-uk/departures-board/releases",
     "message_line_3": "The board will restart in 10 seconds...",

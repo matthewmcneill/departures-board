@@ -30,20 +30,20 @@
             <style name="board_text" />
             <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
         </u8g2gl_label>
-        <!-- the lines at 38, 48 and 58; the third's box runs off the panel (58 + 10): it keeps
-             the board's height of 10, which U8G2GL warns of and clips at the panel; the
-             fourth (y 68) is wholly below the panel, so draws nothing -->
-        <u8g2gl_label name="line_1" x="0" y="38" width="256" height="10" font="natrail_small_9"
+        <!-- the lines at 35, 45 and 55, each a 9-row box (NatRailSmall9's height): the board
+             put them at 38, 48 and 58, so the panel cut the third line's glyphs (quirk 33,
+             fixed in DB-2 WO6c); moved up 3 px, all three draw whole on the panel -->
+        <u8g2gl_label name="line_1" x="0" y="35" width="256" height="9" font="natrail_small_9"
                       valign="top" align="center" bind_text="message_line_1">
             <style name="board_text" />
             <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
         </u8g2gl_label>
-        <u8g2gl_label name="line_2" x="0" y="48" width="256" height="10" font="natrail_small_9"
+        <u8g2gl_label name="line_2" x="0" y="45" width="256" height="9" font="natrail_small_9"
                       valign="top" align="center" bind_text="message_line_2">
             <style name="board_text" />
             <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />
         </u8g2gl_label>
-        <u8g2gl_label name="line_3" x="0" y="58" width="256" height="10" font="natrail_small_9"
+        <u8g2gl_label name="line_3" x="0" y="55" width="256" height="9" font="natrail_small_9"
                       valign="top" align="center" bind_text="message_line_3">
             <style name="board_text" />
             <bind_flag_if_eq subject="firmware_downloading" ref_value="true" flag="hidden" />

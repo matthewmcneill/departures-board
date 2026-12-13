@@ -1,0 +1,21 @@
+{
+  "screen": "message",
+  "about": "Differences from the firmware reference that parity.mjs accepts for screen_message. Each entry names its cause: a quirk of the legacy board dropped or fixed, or a U8G2GL behaviour accepted in its place (DB-2: where a built-in differs from the board only by a pixel accident, the built-in wins). Departures Board (c) 2025-2026 Gadec Software; CC BY-NC-SA 4.0.",
+  "entries": [
+    {
+      "id": "body-lines-whole",
+      "cause": "quirk 33, fixed in DB-2 WO6c",
+      "what": "The three body lines sit at y 35, 45 and 55 in 9-row boxes, 3 px higher than the board's 38, 48 and 58, so the third line (the restart countdown, the '* DO NOT REMOVE THE POWER *' warning, the authorisation error's last line) draws whole on the panel instead of being cut at row 63.",
+      "firmware": "modules/displayManager/boards/systemBoard/messageBoard.cpp:86-92 (the body lines at 38, 48, 58)",
+      "sets": "*",
+      "times": "*",
+      "region": [
+        0,
+        35,
+        256,
+        29
+      ],
+      "kind": "either"
+    }
+  ]
+}

@@ -123,7 +123,7 @@ export const SYSTEM_SETS = [
     name: 'firmware-update-success',
     screen: 'firmware_update',
     input: { board: 'firmware', state: 'SUCCESS', countdown: 10 },
-    what: 'after a successful update: the restart countdown is the third body line, at y 58, so its glyphs are cut at the panel (quirk 33, open: DB-2 WO6b)',
+    what: 'after a successful update: the title whole (quirk 32) and the restart countdown, the third body line, whole on the panel (quirk 33); both fixed in DB-2 WO6c',
   },
 ];
 
@@ -131,7 +131,9 @@ export const SYSTEM_SETS = [
 function messageValues(h, t, m1 = '', m2 = '', m3 = '', m4 = '') {
   return {
     message_header: cut(h, 32),
-    message_title: cut(t, 32),
+    // The title is whole: the board's 32-byte buffer cut it (quirk 32, fixed in DB-2 WO6c as a
+    // contract: message_title holds up to 47 bytes and the application does not cut it).
+    message_title: cut(t, 48),
     message_line_1: cut(m1, 48),
     message_line_2: cut(m2, 48),
     message_line_3: cut(m3, 48),

@@ -162,7 +162,7 @@
   },
   "firmware-update-success": {
     "screen": "firmware_update",
-    "what": "after a successful update: the restart countdown is the third body line, at y 58, so its glyphs are cut at the panel (quirk 33, open: DB-2 WO6b)",
+    "what": "after a successful update: the title whole (quirk 32) and the restart countdown, the third body line, whole on the panel (quirk 33); both fixed in DB-2 WO6c",
     "epoch": 1775245020,
     "input": {
       "board": "firmware",

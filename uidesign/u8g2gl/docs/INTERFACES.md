@@ -216,8 +216,8 @@ The board was never given its context and so, while downloading, never drew a bu
 (`displayManager.cpp:398-403`, `firmwareUpdateBoard.cpp:155-157`): quirk 37, fixed in DB-2 WO6b
 as this contract. `tools/samples/system-sets.mjs` composes each state's texts as the board does.
 
-**Open (quirk 33).** Success's restart countdown (`The board will restart in N seconds...`) is the
-third body line, at y 58, so the panel cuts its glyphs, as it cuts every third line (Warning's
-`* DO NOT REMOVE THE POWER DURING THE UPDATE *`, the authorisation error's). Making it whole
-needs the body lines laid out again, which DB-2 WO6b leaves to the owner. The set
-`firmware-update-success` shows it.
+**The message title** (`message_title`, up to 47 bytes) is published whole: the application does
+not cut it. The board copied it into a 32-byte buffer (`messageBoard.hpp:39`), so long titles
+lost their end (`The firmware update has complet`): quirk 32, fixed in DB-2 WO6c as this
+contract. The screen's body lines sit at y 35, 45 and 55, so all three draw whole on the panel
+(quirk 33, fixed in DB-2 WO6c by the layout; the board's third line was cut at row 63).

@@ -18,36 +18,6 @@
       "kind": "u8g2gl-only"
     },
     {
-      "id": "box-last-row",
-      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last row draws (quirk 5, which REPLICATION.md rates doesn't matter)",
-      "what": "The line 1 (0, 38, 256x10): drawText() clips to x + w - 1 and y + h - 1, which U8G2 treats as exclusive corners, so the box's last row is never drawn and a descender reaching it is cut. U8G2GL's label draws its whole box, so the descenders (g, p, y and the like) show whole on that row. Only that row differs.",
-      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138-139 (drawText()'s clip); modules/displayManager/boards/systemBoard/messageBoard.cpp:89",
-      "sets": "*",
-      "times": "*",
-      "region": [
-        0,
-        47,
-        256,
-        1
-      ],
-      "kind": "u8g2gl-only"
-    },
-    {
-      "id": "box-last-row",
-      "cause": "U8G2GL behaviour: a label is clipped to its whole box, so its last row draws (quirk 5, which REPLICATION.md rates doesn't matter)",
-      "what": "The line 2 (0, 48, 256x10): drawText() clips to x + w - 1 and y + h - 1, which U8G2 treats as exclusive corners, so the box's last row is never drawn and a descender reaching it is cut. U8G2GL's label draws its whole box, so the descenders (g, p, y and the like) show whole on that row. Only that row differs.",
-      "firmware": "modules/displayManager/widgets/drawingPrimitives.cpp:138-139 (drawText()'s clip); modules/displayManager/boards/systemBoard/messageBoard.cpp:90",
-      "sets": "*",
-      "times": "*",
-      "region": [
-        0,
-        57,
-        256,
-        1
-      ],
-      "kind": "u8g2gl-only"
-    },
-    {
       "id": "build-line-downloading",
       "cause": "quirk 37, fixed in DB-2 WO6b (a contract)",
       "what": "While downloading, the screen shows the build line (build_label, the build serial), as the loading screen does. The board draws none: getSystemBoard() never gives the firmware update board its context, so its `if (context)` skips setBuildTime(), and the reference keeps that.",
@@ -63,6 +33,43 @@
         11
       ],
       "kind": "u8g2gl-only"
+    },
+    {
+      "id": "body-lines-whole",
+      "cause": "quirk 33, fixed in DB-2 WO6c",
+      "what": "The three body lines sit at y 35, 45 and 55 in 9-row boxes, 3 px higher than the board's 38, 48 and 58, so the third line (the restart countdown, the '* DO NOT REMOVE THE POWER *' warning, the authorisation error's last line) draws whole on the panel instead of being cut at row 63.",
+      "firmware": "modules/displayManager/boards/systemBoard/messageBoard.cpp:86-92 (the body lines at 38, 48, 58)",
+      "sets": [
+        "firmware-update-warning",
+        "firmware-update-failed",
+        "firmware-update-success"
+      ],
+      "times": "*",
+      "region": [
+        0,
+        35,
+        256,
+        29
+      ],
+      "kind": "either"
+    },
+    {
+      "id": "title-whole",
+      "cause": "quirk 32, fixed in DB-2 WO6c (a contract)",
+      "what": "The title is whole: message_title holds up to 47 bytes and the application does not cut it. The board's 32-byte buffer cut it to 31 characters ('The firmware update has complet', 'A new version of the Departures').",
+      "firmware": "modules/displayManager/boards/systemBoard/messageBoard.hpp:39 (char title[32])",
+      "sets": [
+        "firmware-update-warning",
+        "firmware-update-success"
+      ],
+      "times": "*",
+      "region": [
+        0,
+        20,
+        256,
+        14
+      ],
+      "kind": "either"
     }
   ]
 }

@@ -6,7 +6,7 @@
   "values": {
     "firmware_downloading": false,
     "message_header": "Firmware Update Available",
-    "message_title": "A new version of the Departures",
+    "message_title": "A new version of the Departures Board firmware",
     "message_line_1": "will be installed in 30 seconds. This provides:",
     "message_line_2": "\"v3.1.0\"",
     "message_line_3": "* DO NOT REMOVE THE POWER DURING THE UPDATE *",

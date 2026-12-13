@@ -300,8 +300,8 @@ application's data layer, written in [INTERFACES.md](INTERFACES.md) and shown in
 | 29 | TfL's/Bus's no-data box runs off the panel | the JSONs | doesn't matter |
 | 30 | TfL writes "1 mins" | `tflDataSource.cpp:256` | **contract, WO6b** ("1 min") |
 | 31 | TfL/Bus lists pitched at 13 | `serviceListWidget.cpp:179` | kept |
-| 32 | The message title buffer is 32 bytes, so the update title is cut | `messageBoard.hpp:39` | open (approved as fix, in no DB-2 work order; the sets still cut it) |
-| 33 | Success's restart line ("The board will restart in N seconds...") is cut by the panel. It is the third body line, at y 58, like Warning's "* DO NOT REMOVE ..." (DB-1's note said the fourth; `setContent()`'s fifth argument is line 3) | `firmwareUpdateBoard.cpp:172-175`, `messageBoard.cpp:86-92` | **open** (a layout decision for the owner; set `firmware-update-success` shows it) |
+| 32 | The message title buffer is 32 bytes, so the update title is cut | `messageBoard.hpp:39` | **contract, WO6c** (`message_title` holds 47 bytes; the application publishes it whole; entry `title-whole`) |
+| 33 | Success's restart line ("The board will restart in N seconds...") is cut by the panel. It is the third body line, at y 58, like Warning's "* DO NOT REMOVE ..." (DB-1's note said the fourth; `setContent()`'s fifth argument is line 3) | `firmwareUpdateBoard.cpp:172-175`, `messageBoard.cpp:86-92` | **fixed, WO6c** (the body lines at 35, 45, 55 in 9-row boxes; all three draw whole; entry `body-lines-whole`) |
 | 34 | The third line reaches row 63 only through the clip | `drawingPrimitives.cpp:139` | doesn't matter |
 | 35 | The "checkerboard" progress bar is solid | `progressBarWidget.cpp:191-192` | kept |
 | 36 | The build line never shows the build serial (`#ifdef BUILD_TIME` tests a variable) | `displayManager.cpp:318`, `appContext.cpp:450` | **contract, WO6b** (`build_label` carries the serial) |
@@ -352,4 +352,3 @@ By stage (DB-2's work orders): WO2b, the text, clock and progress bar, 416 → 0
    stack until cut-over.
 3. **Hardware testing** on the SSD1322 panel: timing under the real loop, flash and RAM against
    the budget `generate` reports, the real data sources.
-4. **The owner's open decisions:** quirks 32 and 33.

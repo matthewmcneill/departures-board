@@ -143,7 +143,7 @@ extern u8g2gl_subject_string_n<31, 2> ui_subject_message_header;
 void ui_set_message_header(const char* value);
 
 // message_title (string)
-extern u8g2gl_subject_string_n<31, 2> ui_subject_message_title;
+extern u8g2gl_subject_string_n<47, 2> ui_subject_message_title;
 void ui_set_message_title(const char* value);
 
 // message_line_1 (string)

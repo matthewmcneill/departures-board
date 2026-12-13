@@ -59,8 +59,8 @@ u8g2gl_subject_string_n<31, 2> ui_subject_build_label;
 // message_header: 2 observers; 2 object bindings; no frame-dirty observer; 31 usable characters, so max_len + 1 bytes (§8.2).
 u8g2gl_subject_string_n<31, 2> ui_subject_message_header;
 
-// message_title: 2 observers; 2 object bindings; no frame-dirty observer; 31 usable characters, so max_len + 1 bytes (§8.2).
-u8g2gl_subject_string_n<31, 2> ui_subject_message_title;
+// message_title: 2 observers; 2 object bindings; no frame-dirty observer; 47 usable characters, so max_len + 1 bytes (§8.2).
+u8g2gl_subject_string_n<47, 2> ui_subject_message_title;
 
 // message_line_1: 2 observers; 2 object bindings; no frame-dirty observer; 47 usable characters, so max_len + 1 bytes (§8.2).
 u8g2gl_subject_string_n<47, 2> ui_subject_message_line_1;
