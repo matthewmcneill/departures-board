@@ -45,7 +45,8 @@ sample set at one or more times:
 From the repository root, with **U8G2GL's managed Emscripten**: U8G2GL's
 `scripts/with-toolchain.mjs` runs a command in the environment of the toolchain its CLI selects
 (its own managed install), so nothing is sourced by hand and no other project's emsdk is used.
-`--u8g2gl` is a U8G2GL tree whose CLI is built (`npm ci && npm run build` in its `cli/`):
+`--u8g2gl` is required in every mode and has no default: a U8G2GL tree whose CLI is built
+(`npm ci && npm run build` in its `cli/`). Without it the script exits and says what to pass:
 
 ```bash
 node ../U8G2GL-db2wo6/scripts/with-toolchain.mjs \
@@ -66,7 +67,7 @@ pinned commit, read only.
 | `--t` | `0` | The compared time, or a comma-separated list of them, in ms. One run steps from 0 to the last |
 | `--step` | `16.67` | The frame step from 0 to *t*, in ms |
 | `--scale` | `1` | PNG pixels per panel pixel |
-| `--u8g2gl` | `$U8G2GL_ROOT`, else `../U8G2GL-db1cli` (too old now: always give it) | The U8G2GL tree |
+| `--u8g2gl` | none: required | The U8G2GL tree (its built CLI and runtime sources) |
 | `--u8g2` | `$U8G2_SRC` | U8G2 sources at U8G2GL's pinned commit, when its submodule is empty; copied with the runtime sources into `tmp/parity/framework/` |
 | `--project` | this project | A probe: another project directory (a copy with a probe screen) |
 | `--layout` | the screen's | A probe: the legacy layout JSON to render; any `--screen` name is then allowed |
@@ -200,8 +201,20 @@ the firmware (its source in `modules/displayManager/`) is the reference. Each sc
 A differing pixel is accounted for only by an entry that applies to the set and time, whose
 region holds it and whose kind matches, **and whose probe is at parity**. Everything else is
 unexplained. Each probe's verdict is cached in `tmp/parity/probes/<name>/result.json`, keyed
-by every file in the project, and re-run when anything changed; an entry whose probe fails
-(or cannot run) is reported `REFUSED` and its pixels count as unexplained.
+by the probe's definition, every file in the project and the `--u8g2gl` tree, and re-run when
+anything changed; an entry whose probe fails (or cannot run) is reported `REFUSED` and its
+pixels count as unexplained.
+
+The U8G2GL tree's part of the key is its commit (`git rev-parse HEAD`) with its uncommitted
+changes (`git diff HEAD`) and untracked files under `src/`, `include/`, `cli/src/` and `wasm/`;
+a tree that is not a git checkout of its own has those directories' files hashed instead. So a
+runtime change, committed or not, re-runs the probes rather than reusing a verdict made with
+another runtime. `parity-cache.test.mjs` checks it on a scratch tree in
+`tmp/parity/cache-test/` (git and no Emscripten needed):
+
+```bash
+node --test uidesign/u8g2gl/tools/parity/parity-cache.test.mjs
+```
 
 ## Probes (`probes/<name>.json`)
 

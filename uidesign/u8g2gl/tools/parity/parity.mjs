@@ -38,8 +38,9 @@
  *              The verdict is parity when every differing pixel is accounted for.
  *
  * Usage (from the repository root, with Emscripten 5.0.3's em++ on PATH):
- *   node uidesign/u8g2gl/tools/parity/parity.mjs [--screen nr_default] [--set <name>]
- *        [--t <ms>[,<ms>...]] [--step <ms>] [--scale <n>] [--u8g2gl <dir>] [--u8g2 <dir>]
+ *   node uidesign/u8g2gl/tools/parity/parity.mjs --u8g2gl <dir> [--screen nr_default]
+ *        [--set <name>] [--t <ms>[,<ms>...]] [--step <ms>] [--scale <n>] [--u8g2 <dir>]
+ *   --u8g2gl (a U8G2GL tree with its CLI built) is required in every mode.
  *   An ad hoc comparison against another project, layout or mock:
  *        --project <dir> --screen <name> --layout <legacy layout JSON> [--mock <mock JSON>]
  *   The committed probes (probes/<name>.json), one or all:
@@ -65,14 +66,16 @@
  * Exported Functions:
  * - SCREENS, SET_MOCKS: The screen and sample-set tables (README.md mirrors them)
  * - writePng(path, width, height, rgb, scale): A minimal PNG encoder
+ * - u8g2glTreeState(root): The U8G2GL tree's part of a probe's cache key
+ * - fingerprint(def, u8g2gl): A probe's cache key
  */
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { deflateSync } from 'node:zlib';
 
@@ -163,6 +166,10 @@ function parseArgs(argv) {
   opts.times = parseTimes(opts.t);
   opts.step = Number(opts.step);
   opts.scale = Number(opts.scale);
+  // No default tree: an old one gives verdicts for a runtime that is not the one under test.
+  if (opts.u8g2gl === undefined) {
+    throw new Error("--u8g2gl <dir> is required: a U8G2GL tree whose CLI is built ('npm ci && npm run build' in its cli/), for example --u8g2gl ../U8G2GL");
+  }
   if (!opts.times.every((t) => t >= 0) || !(opts.step > 0) || !(opts.scale >= 1)) throw new Error('--t must be >= 0, --step > 0 and --scale >= 1');
   return opts;
 }
@@ -308,9 +315,9 @@ async function renderFirmwareRef(state, times, compared) {
 
 // The U8G2GL tree whose built CLI and runtime sources are used.
 function locateU8g2gl(opt) {
-  const root = resolve(opt ?? process.env.U8G2GL_ROOT ?? join(REPO, '..', 'U8G2GL-db1cli'));
+  const root = resolve(opt);
   if (!existsSync(join(root, 'cli', 'dist', 'node', 'design', 'test-run', 'test-run-build.js'))) {
-    throw new Error(`no built U8G2GL CLI at ${root}/cli/dist: pass --u8g2gl <tree> (or U8G2GL_ROOT), and run 'npm ci && npm run build' in its cli/`);
+    throw new Error(`no built U8G2GL CLI at ${root}/cli/dist: pass --u8g2gl <a U8G2GL tree>, and run 'npm ci && npm run build' in its cli/`);
   }
   return root;
 }
@@ -631,10 +638,61 @@ async function compare(spec, opts) {
 
 // --- Probes ---
 
-// Every input a probe's verdict depends on: its definition, the project's sources (not the
-// generated code), the harness, the converters and the firmware reference.
-function fingerprint(def) {
+// The U8G2GL directories a probe's verdict depends on: the runtime, the CLI that generates
+// and builds, and the harness.
+const U8G2GL_INPUTS = ['src', 'include', join('cli', 'src'), 'wasm'];
+
+/**
+ * @brief The U8G2GL tree's part of a probe's cache key.
+ *
+ * A git checkout: its commit, the uncommitted changes to U8G2GL_INPUTS and their untracked
+ * files. Anything else (a copy, an export): every file in U8G2GL_INPUTS. A tree inside
+ * another repository's work tree is not its own checkout, so it is hashed as files.
+ */
+export function u8g2glTreeState(root) {
+  const hash = createHash('sha256');
+  const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'buffer', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
+
+  // --- Step 1: A checkout of its own: the commit and what differs from it ---
+  let top = '';
+  try {
+    top = git('rev-parse', '--show-toplevel').toString().trim();
+  } catch {
+    // Not in a git work tree.
+  }
+  if (top !== '' && realpathSync(top) === realpathSync(root)) {
+    hash.update(`git ${git('rev-parse', 'HEAD').toString().trim()}\n`);
+    hash.update(git('diff', 'HEAD', '--binary', '--', ...U8G2GL_INPUTS));
+    const untracked = git('ls-files', '--others', '--exclude-standard', '-z', '--', ...U8G2GL_INPUTS).toString().split('\0').filter(Boolean).sort();
+    for (const file of untracked) hash.update(`untracked ${file}\n`).update(readFileSync(join(root, file)));
+    return hash.digest('hex');
+  }
+
+  // --- Step 2: Not a checkout: every file, by its path in the tree ---
+  const walk = (dir) =>
+    readdirSync(dir)
+      .sort()
+      .flatMap((n) => {
+        const p = join(dir, n);
+        return statSync(p).isDirectory() ? walk(p) : [p];
+      });
+  for (const part of U8G2GL_INPUTS) {
+    const dir = join(root, part);
+    if (!existsSync(dir)) continue;
+    for (const file of walk(dir)) hash.update(`file ${relative(root, file)}\n`).update(readFileSync(file));
+  }
+  return hash.digest('hex');
+}
+
+/**
+ * @brief A probe's cache key: every input its verdict depends on.
+ *
+ * Its definition, the project's sources (not the generated code), the harness, the
+ * converters and the firmware reference, and the U8G2GL tree (--u8g2gl) it is run with.
+ */
+export function fingerprint(def, u8g2gl) {
   const hash = createHash('sha256').update(JSON.stringify(def));
+  hash.update(`u8g2gl ${u8g2glTreeState(u8g2gl)}\n`);
   const walk = (dir) =>
     readdirSync(dir)
       .sort()
@@ -726,7 +784,7 @@ function buildProbeProject(def, dir) {
 async function runProbe(name, opts, { force = false, log = console.log } = {}) {
   const def = probeDef(name);
   const dir = join(OUT_DIR, 'probes', name);
-  const key = fingerprint(def);
+  const key = fingerprint(def, locateU8g2gl(opts.u8g2gl));
   const cacheFile = join(dir, 'result.json');
   if (!force && existsSync(cacheFile)) {
     const cached = JSON.parse(readFileSync(cacheFile, 'utf8'));
@@ -928,8 +986,10 @@ async function runAll(opts) {
   if (bad || probesBad) process.exitCode = 2;
 }
 
-
-main().catch((error) => {
-  console.error(`parity: ${error.message}`);
-  process.exit(1);
-});
+// Run only as a command: parity-cache.test.mjs imports the cache key.
+if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+  main().catch((error) => {
+    console.error(`parity: ${error.message}`);
+    process.exit(1);
+  });
+}
